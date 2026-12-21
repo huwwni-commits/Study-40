@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#6b4a2b">
-<meta name="description" content="초등 40일 탐구 시리즈 — 과학 탐구와 사회 탐험 학습 웹 앱">
+<meta name="description" content="초등 40일 탐구 시리즈 — 과학 탐구 · 사회 탐험 · 수학 · 한국사 역사 탐험 학습 웹 앱">
 <title>40일 탐구 · 학습 웹 앱</title>
 <link rel="icon" type="image/png" href="science-40/icon-192.png">
 <link rel="apple-touch-icon" href="science-40/apple-touch-icon.png">
 <style>
-:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--yel:#f2b705;--muted:#9aa4b5}
+:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--hist:#b8860b;--yel:#f2b705;--muted:#9aa4b5}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171c2e;--ink:#eef5f0;--sub:#b5c4ba;--line:#2a3149;--main:#2a1c10;--muted:#7e8aa8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -24,6 +24,7 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.live.science{border-color:var(--sci)}
 .card.live.social{border-color:var(--soc)}
 .card.live.math{border-color:var(--math)}
+.card.live.hist{border-color:var(--hist)}
 .card .ico{width:52px;height:52px;border-radius:14px;vertical-align:middle;margin-right:8px}
 .card .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ec;color:#157a42;margin-bottom:8px}
 .card.soon .tag{background:#fff3cd;color:#8a5a00}
@@ -33,6 +34,7 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.science .go{background:var(--sci)}
 .card.social .go{background:var(--soc)}
 .card.math .go{background:var(--math)}
+.card.hist .go{background:var(--hist)}
 .card.soon{opacity:.72}
 .card.soon .go{background:var(--muted)}
 h3{margin:28px 0 10px;font-size:18px}
@@ -68,6 +70,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
     <h2><img class="ico" src="math-40/icon-192.png" alt="">하루 열 문제 (초등 수학 5-1)</h2>
     <p>초등 수학 5-1을 하루 열 문제씩 40일 동안 풀어 보는 학습 앱.</p>
     <span class="go">하루 열 문제 열기 →</span>
+  </a>
+
+  <a class="card live hist" href="./history-6/">
+    <span class="tag">지금 사용 가능</span>
+    <h2><img class="ico" src="history-6/icon-192.png" alt="">🏺 지호의 역사 탐험</h2>
+    <p>시간 나침반을 타고 구석기·신석기부터 고려 말까지! 6화 한국사 웹툰·퀴즈·유물 카드 수집.</p>
+    <span class="go">역사 탐험 열기 →</span>
   </a>
 
   <h3>📲 휴대폰 홈 화면에 앱처럼 설치하기</h3>
