@@ -8,6 +8,7 @@
 | 🔬 40일 과학 탐구 | https://huwwni-commits.github.io/Study-40/science-40/ |
 | 🧭 40일 사회 탐험 | https://huwwni-commits.github.io/Study-40/social-40/ |
 | 🧮 하루 열 문제 (초등 수학 5-1) | https://huwwni-commits.github.io/Study-40/math-40/ |
+| 🏺 지호의 역사 탐험 (한국사 웹툰 1~6화) | https://huwwni-commits.github.io/Study-40/history-6/ |
 
 ## 폴더 구조
 
@@ -15,6 +16,7 @@
 - `science-40/` — 40일 과학 탐구 PWA (`manifest.webmanifest`, `sw.js`, 아이콘 포함)
 - `social-40/` — 40일 사회 탐험 PWA (`manifest.webmanifest`, `sw.js`, 아이콘 포함)
 - `math-40/` — 하루 열 문제 PWA (`manifest.webmanifest`, `sw.js`, 아이콘 포함)
+- `history-6/` — 🏺 지호의 역사 탐험 PWA (한국사 웹툰·퀴즈·유물 카드, `manifest.webmanifest`, `sw.js`, 아이콘 포함)
 
 ## 홈 화면에 추가
 
@@ -23,6 +25,6 @@
 
 ## 업데이트할 때
 
-- 원본은 워크스페이스의 `mini-apps/science-40/`, `mini-apps/40일-사회-탐험/`, `mini-apps/math-40/` 입니다.
+- 원본은 워크스페이스의 `mini-apps/science-40/`, `mini-apps/40일-사회-탐험/`, `mini-apps/math-40/`, `mini-apps/history-6/` 입니다.
 - 각 앱 `index.html`의 `<head>`에는 PWA용 메타태그(manifest, 아이콘, theme-color)와 아래쪽 service worker 등록 스크립트가 들어 있습니다. 원본 HTML을 다시 복사해 덮어쓸 때는 이 부분을 다시 넣어 주세요.
 - 내용을 바꾼 뒤에는 각 앱의 `sw.js` 맨 위 `CACHE` 이름의 버전을 올려 주세요 (예: `science40-v3` → `science40-v4`).

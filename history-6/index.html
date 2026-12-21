@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="지호의 역사 탐험">
+<meta name="theme-color" content="#f2c230">
+<meta name="description" content="지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 고려 말까지 여행하는 한국사 웹툰 · 퀴즈 · 유물 카드 수집 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>지호의 역사 탐험</title>
+<style>
+/* 지호의 역사 탐험 — 지호와 아빠의 시간 나침반 한국사 웹툰
+   표지: 금빛 여권 + 시간 소용돌이 표지 그림. 본문: 만화 칸(말풍선·시대 배경 일러스트·역사 확인 메모)
+   + 📜 오늘의 역사 기본 지식 + 아빠의 깜짝 퀴즈(정·오답 지호 사진 리액션) + 유물 카드 6종 수집.
+   외부 인터넷 없이 data.js 와 assets/ 안의 그림만 읽어요. 폰트는 내장 Pretendard · Jua · Black Han Sans · Hahmlet 이름만 씁니다. */
+
+:root{
+  color-scheme: light dark;
+  --bg:#fff6e2; --card:#fffdf7; --ink:#1c1710; --sub:#6b5c45; --line:#e7d6b0;
+  --gold:#f2c230; --gold-deep:#8a5a00; --red:#d9482b;
+  --ok:#177a42; --bad:#c9342b; --ok-ink:#177a42; --bad-ink:#c9342b;
+  --frame:#17130f; --era:#8a6a35; --paper:#fffdf5; --paper-ink:#1c1710;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17130f; --card:#221c14; --ink:#f5eedd; --sub:#c7b99f; --line:#3b3122; --ok-ink:#5fd196; --bad-ink:#ff8a80}
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:48px;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+img{max-width:100%}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2,h3{margin:0;line-height:1.15}
+.small{font-size:14px;color:var(--sub)}
+.hide{display:none!important}
+
+/* ── 홈: 금빛 여권 표지 ── */
+header.cover{background:var(--gold);color:#1b1508;border-bottom:4px solid var(--frame);padding:max(16px,env(safe-area-inset-top)) 0 22px}
+.cover .brand{display:flex;align-items:center;gap:8px}
+.cover h1{font:400 clamp(34px,10vw,50px)/1.05 "Black Han Sans",sans-serif;letter-spacing:-.5px}
+.cover .sub{margin:6px 0 0;font:400 18px/1.35 "Jua",sans-serif;word-break:keep-all}
+.heroCard{margin-top:14px;border:3px solid var(--frame);border-radius:14px;overflow:hidden;background:#13254a;box-shadow:5px 5px 0 var(--frame)}
+.heroCard img{display:block;width:100%;height:auto}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{background:rgba(27,21,8,.14);border:2px solid rgba(27,21,8,.35);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.stat b{font:400 20px "Jua",sans-serif;margin:0 2px}
+.go{display:block;width:100%;margin-top:14px;background:var(--red);color:#fff;font:400 23px "Jua",sans-serif;min-height:60px;border:3px solid var(--frame);box-shadow:4px 4px 0 var(--frame);padding:8px 12px}
+.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--frame)}
+
+main.home{padding-top:6px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+main.home section{padding-top:24px}
+main.home h2{font:400 25px/1.3 "Jua",sans-serif;margin-bottom:12px}
+
+.who{display:flex;gap:14px;align-items:center;background:var(--card);border:3px solid var(--frame);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--line)}
+.who .art{flex:none;width:112px;background:var(--gold);border:3px solid var(--frame);border-radius:14px;overflow:hidden}
+.who .art img{display:block;width:100%;height:auto}
+.who .row{margin:0 0 10px;font-size:15.5px;line-height:1.55;word-break:keep-all}
+.who .row:last-child{margin-bottom:0}
+.who .row b{display:block;font:400 19px/1.25 "Jua",sans-serif;margin-bottom:2px}
+.who .row span{color:var(--sub)}
+
+.eps{display:grid;gap:12px}
+.ep{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:3px solid var(--frame);border-radius:18px;padding:8px 12px 8px 8px;box-shadow:4px 4px 0 var(--line);min-height:76px}
+.ep:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.ep .ic{display:block;width:84px;height:76px;border-radius:12px;border:2.5px solid var(--frame);overflow:hidden;background:#13254a}
+.ep .ic img{display:block;width:100%;height:100%;object-fit:cover}
+.ep b{display:block;font:400 19px/1.25 "Jua",sans-serif;word-break:keep-all}
+.ep small{display:block;color:var(--sub);font-size:13.5px;line-height:1.4;margin-top:2px}
+.ep .tag{font:400 14px "Jua",sans-serif;padding:3px 10px;border-radius:99px;background:var(--gold);color:#1b1508;border:2px solid var(--frame);white-space:nowrap}
+.ep .tag.done{background:#1f9d55;color:#fff}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.cd{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:6px 6px 9px;text-align:center;box-shadow:3px 3px 0 var(--line);overflow:hidden}
+.cd img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:9px;border:2px solid var(--frame)}
+.cd b{display:block;font:400 15.5px/1.25 "Jua",sans-serif;margin-top:4px;word-break:keep-all}
+.cd small{display:block;color:var(--sub);font-size:12px;line-height:1.3;margin-top:1px;word-break:keep-all}
+.cd.no{border-style:dashed;border-color:var(--sub);box-shadow:none;opacity:.7;background:var(--card)}
+.cd.no .qm{display:grid;place-items:center;aspect-ratio:1/1;border-radius:9px;border:2px dashed var(--sub);font:400 40px "Jua",sans-serif;color:var(--sub);background:var(--bg)}
+main.home .foot{color:var(--sub);font-size:14px;padding-top:22px;line-height:1.55}
+
+/* ── 읽기 화면: 밤색 만화책 바탕 ── */
+body.reading{background:#14110c;color:#f5eedd}
+.bar{position:sticky;top:0;z-index:6;background:var(--gold);color:#1b1508;border-bottom:3px solid var(--frame);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.bar button{min-height:40px;padding:0 12px;background:#fff;color:#1b1508;font:400 17px "Jua",sans-serif;border:2.5px solid var(--frame);border-radius:12px;flex:none}
+.bar span{font:400 19px/1.2 "Jua",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{height:6px;background:var(--frame)}
+.prog i{display:block;height:100%;width:0;background:var(--red)}
+main.reader{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));--era:#8a6a35}
+.eph{padding:26px 0 8px}
+.eph .no{font:400 18px "Jua",sans-serif;color:#ffd84a}
+.eph h2{font:400 clamp(32px,9vw,46px)/1.08 "Black Han Sans",sans-serif;color:#fff;margin:4px 0 10px;word-break:keep-all}
+.eph .era{display:inline-block;font:400 15px "Jua",sans-serif;background:var(--era);color:#fff;padding:4px 12px;border-radius:99px;border:2px solid #17130f}
+.cut{margin:20px 0 30px}
+.cap{display:inline-block;background:var(--gold);color:#1b1508;border:2.5px solid var(--frame);border-radius:8px;padding:5px 12px;font:400 18px/1.4 "Jua",sans-serif;margin-bottom:10px;box-shadow:3px 3px 0 #000}
+.fr{border:3px solid var(--frame);border-radius:10px;overflow:hidden;background:#fff;box-shadow:5px 5px 0 #000}
+.says{display:flex;flex-direction:column;gap:28px;padding:12px 12px 16px;background:#fffdf5}
+.b{--bc:#fff;position:relative;max-width:88%;background:var(--bc);color:#1c1710;border:2.5px solid var(--frame);border-radius:18px;padding:6px 14px 8px;font:400 18px/1.38 "Jua",sans-serif;word-break:keep-all;align-self:flex-start}
+.b i{display:block;font:700 12px/1.3 "Pretendard",sans-serif;font-style:normal;color:#6a5f4a}
+.b::before,.b::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,15% 100%)}
+.b::before{left:22px;bottom:-13px;width:20px;height:13px;background:var(--frame)}
+.b::after{left:25px;bottom:-9px;width:14px;height:9px;background:var(--bc)}
+.b.r{align-self:flex-end;margin:0 6px 0 0}
+.b.r::before,.b.r::after{left:auto;clip-path:polygon(0 0,100% 0,85% 100%)}
+.b.r::before{right:22px}.b.r::after{right:25px}
+.b.J{--bc:#fff1b0}.b.D{--bc:#dbe8ff}
+
+.ph{position:relative;aspect-ratio:4/3;overflow:hidden;container-type:inline-size;background:#1d2740;border-top:3px solid var(--frame)}
+.ph img.bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .pp{position:absolute;z-index:2;bottom:0;left:1%;height:74%;width:auto;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 8px rgba(0,0,0,.5));pointer-events:none}
+.lbl{position:absolute;right:2.6cqw;top:2.6cqw;background:rgba(14,16,24,.88);color:#fff;border-radius:2cqw;padding:1.6cqw 3.2cqw 2cqw;text-align:right;max-width:62%}
+.lbl b{display:block;font:400 6.2cqw/1.1 "Black Han Sans",sans-serif;color:#fff;word-break:keep-all}
+.lbl small{display:block;font:400 3.3cqw/1.3 "Jua",sans-serif;color:#ffd84a;margin-top:.4cqw;word-break:keep-all}
+.lbl.lb{top:auto;bottom:2.6cqw}
+
+/* 역사 확인 카드 (사실 패널) — 어두운 남색 판 + 컨테이너 글자 크기 */
+.ph.isf{aspect-ratio:auto;min-height:64cqw;background:#111a33;border-top:3px solid var(--frame)}
+.ph.isf .pp{width:37%;height:auto;left:0;bottom:0}
+.fct{position:relative;z-index:1;min-height:100%;background:linear-gradient(160deg,#22315c,#111a33);color:#fff;padding:4.4cqw 4cqw 4.4cqw 38%;display:flex;flex-direction:column;justify-content:center;gap:1.8cqw}
+.fct h4{margin:0;font:400 5.2cqw/1.15 "Black Han Sans",sans-serif;color:#ffd84a;word-break:keep-all}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:1.8cqw}
+.chips>div{background:rgba(255,255,255,.1);border:.4cqw solid rgba(255,216,74,.6);border-radius:1.6cqw;padding:1.3cqw 1.6cqw}
+.chips b{display:block;font:400 4.2cqw/1.05 "Black Han Sans",sans-serif;color:#ffd84a;word-break:keep-all}
+.chips span{font:400 2.9cqw/1.25 "Jua",sans-serif;word-break:keep-all}
+.cmp{width:100%;border-collapse:collapse;word-break:keep-all;font:400 3.1cqw/1.2 "Jua",sans-serif}
+.cmp th{font:400 4.2cqw/1.1 "Black Han Sans",sans-serif;color:#ffd84a;padding:1cqw .6cqw;border-bottom:.4cqw solid rgba(255,216,74,.5)}
+.cmp td{padding:1cqw .6cqw;border-bottom:.3cqw solid rgba(255,255,255,.15)}
+.laws{display:flex;flex-direction:column;gap:1.4cqw}
+.laws div{background:rgba(255,255,255,.1);border-left:1cqw solid #ff7a5c;border-radius:1.2cqw;padding:1.4cqw 1.8cqw;font:400 3.4cqw/1.25 "Jua",sans-serif;word-break:keep-all}
+.laws b{color:#ffd84a;margin-right:1.4cqw}
+.tl{display:flex;flex-direction:column;gap:1cqw;border-left:.8cqw solid #ffd84a;padding-left:2.6cqw}
+.tl div{display:flex;align-items:baseline;gap:2cqw}
+.tl b{font:400 4.2cqw/1.1 "Black Han Sans",sans-serif;color:#ffd84a;min-width:17cqw;flex:none}
+.tl span{font:400 3.2cqw/1.22 "Jua",sans-serif;word-break:keep-all}
+.tl .hot b,.tl .hot span{color:#ff7a5c}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:.7cqw}
+.pyr div{background:#c9a227;color:#16161c;border-radius:1.2cqw;padding:.6cqw 1.4cqw;text-align:center;font:400 3.7cqw/1.1 "Black Han Sans",sans-serif}
+.pyr div:nth-child(2){background:#e0b84a}.pyr div:nth-child(3){background:#f0d27a}.pyr div:nth-child(4){background:#f6e3ad}.pyr div:nth-child(5){background:#d9ddd0}
+.pyr small{display:block;font:400 2.4cqw/1.2 "Jua",sans-serif}
+
+.chk{margin-top:10px;background:#fff1b8;color:#1c1710;border:2.5px solid var(--frame);border-radius:8px;padding:9px 13px;font-size:15.5px;line-height:1.55;box-shadow:3px 3px 0 #000;word-break:keep-all}
+.chk b{display:block;font:400 16.5px "Jua",sans-serif;color:#8a4b00}
+
+/* 📜 오늘의 역사 기본 지식 (양피지 카드) */
+.know{margin:34px 0 0;background:var(--paper);color:var(--paper-ink);border:3px solid var(--frame);border-radius:16px;padding:16px 17px 15px;box-shadow:5px 5px 0 #000}
+.know h3{font:700 23px/1.3 "Hahmlet",serif;color:#7a4b00;margin:0 0 4px;display:flex;align-items:center;gap:6px}
+.know .ksub{margin:0 0 4px;font-size:13.5px;color:#7b6a50;font-weight:600}
+.know .ks{margin-top:13px;padding-top:14px;border-top:2px dashed #e0cfa6}
+.know h4{font:400 16px/1.35 "Jua",sans-serif;margin:0 0 5px;color:var(--era);filter:brightness(.82)}
+.know p{margin:0;font-size:16.5px;line-height:1.75;font-weight:600;word-break:keep-all}
+.know ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.know li b{display:inline-block;font:400 15px/1.4 "Jua",sans-serif;color:#fff;background:var(--era);border-radius:8px;padding:2px 9px;margin-bottom:3px}
+.know li span{display:block;font-size:15.5px;line-height:1.6;font-weight:600;word-break:keep-all}
+.know .ks.tip{background:#fff3c4;border:2px solid #e0b83a;border-radius:14px;padding:10px 13px 11px;margin-top:15px}
+.know .ks.tip h4{color:#8a5a00;filter:none}
+.know .ks.tip p{font-size:15.5px;line-height:1.65;font-weight:700}
+
+/* 아빠의 깜짝 퀴즈 */
+.qz{margin:30px 0 0}
+.qz h3{font:400 28px/1.2 "Jua",sans-serif;color:#fff}
+.qz .qzsub{margin:6px 0 2px;color:#cbbf9f;font-size:14.5px}
+.q{background:var(--paper);color:var(--paper-ink);border:3px solid var(--frame);border-radius:16px;padding:14px 15px;margin:16px 0;box-shadow:5px 5px 0 #000}
+.q p{font:400 19.5px/1.42 "Jua",sans-serif;margin:0 0 10px;word-break:keep-all}
+.q .op{display:grid;gap:9px}
+.q button{background:#fff;color:#1c1710;border:2.5px solid var(--frame);text-align:left;padding:9px 13px;font-size:17px;font-weight:700;line-height:1.35;border-radius:12px;min-height:48px;display:flex;gap:9px;align-items:center}
+.q button::before{content:attr(data-n);flex:none;width:27px;height:27px;border-radius:50%;background:#f1e7cc;color:#5b4a2a;display:grid;place-items:center;font:700 14px "Pretendard",sans-serif}
+.q button.ok{background:var(--ok);border-color:#0f5c31;color:#fff}
+.q button.ok::before{background:rgba(255,255,255,.28);color:#fff}
+.q button.no{background:var(--bad);border-color:#8f241d;color:#fff}
+.q button.no::before{background:rgba(255,255,255,.28);color:#fff}
+.q button:disabled{cursor:default}
+.q .ex{margin-top:10px;font-size:15.5px;line-height:1.55;font-weight:600;color:#5b5548;min-height:1px;word-break:keep-all}
+.q .ex .vd{font:400 19px "Jua",sans-serif;margin-right:4px}
+.q .ex.ok .vd{color:var(--ok)}
+.q .ex.no .vd{color:var(--bad)}
+.q.done .ex{border-top:2px dashed #e0cfa6;padding-top:8px}
+
+/* 정·오답 지호 사진 리액션 (assets/ch/react_smile.webp / react_frown.webp) */
+.react{display:flex;justify-content:center;margin:12px 0 2px}
+.react[hidden]{display:none!important}
+.react .rph{width:clamp(112px,32vw,150px);aspect-ratio:1/1;border-radius:22px;border:4px solid var(--frame);overflow:hidden;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25);transform:rotate(-2.5deg)}
+.react.ok .rph{border-color:var(--ok);box-shadow:0 6px 0 rgba(23,122,66,.34)}
+.react.bad .rph{border-color:var(--bad);transform:rotate(2.5deg);box-shadow:0 6px 0 rgba(201,52,43,.3)}
+.react .rph img{display:block;width:100%;height:100%;object-fit:cover;animation:rpop .46s cubic-bezier(.2,1.5,.4,1) both}
+.react.bad .rph img{animation:rpop .46s cubic-bezier(.2,1.5,.4,1) both,rshake .45s .42s ease-in-out 1}
+@keyframes rpop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
+@keyframes rshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.react .rph img{animation:none}}
+
+/* 유물 카드 획득 */
+.prize{display:none;margin:20px 0 0;text-align:center;background:var(--gold);color:#1b1508;border:3px solid var(--frame);border-radius:16px;padding:16px 14px 14px;box-shadow:5px 5px 0 #000}
+.prize.on{display:block}
+.prize img{display:block;width:150px;max-width:56%;height:auto;aspect-ratio:1/1;object-fit:cover;margin:0 auto 8px;border-radius:14px;border:3px solid var(--frame);box-shadow:4px 4px 0 var(--frame)}
+.prize b{display:block;font:400 24px/1.25 "Jua",sans-serif;word-break:keep-all}
+.prize small{display:block;margin-top:4px;font-size:14px;font-weight:700;color:#5b4300}
+
+.credit{color:#a89a7e;font-size:13px;line-height:1.55;margin-top:26px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0}
+.nav button{background:#fffdf5;color:#1c1710;font:400 19px "Jua",sans-serif;border:3px solid var(--frame);box-shadow:4px 4px 0 #000;min-height:54px}
+.nav button.nx{background:var(--red);color:#fff}
+.nav button[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1508;color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:15px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+
+@media (prefers-reduced-motion:no-preference){
+  .bar button,.ep,.nav button{transition:transform .08s}
+  .bar button:active,.nav button:active{transform:scale(.98)}
+}
+/* 넓은 화면(태블릿·PC 보기 링크) */
+@media (min-width:760px){
+  html[data-wide] .wrap{max-width:860px}
+  html[data-wide] main.home{max-width:860px}
+  html[data-wide] .eps{grid-template-columns:1fr 1fr}
+  html[data-wide] main.reader{max-width:680px}
+  html[data-wide] .who .art{width:150px}
+  html[data-wide] .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (max-width:400px){
+  .cover h1{font-size:32px}
+  .who .art{width:96px}
+  .who .row{font-size:14.5px}
+  .ep{grid-template-columns:72px minmax(0,1fr) auto;gap:9px}
+  .ep .ic{width:72px;height:68px}
+  .ep b{font-size:17px}
+  .ep .tag{font-size:12.5px;padding:2px 8px}
+  .fct{padding-left:36%}
+  .ph.isf .pp{width:35%}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap" style="padding-top:40px;font:400 22px 'Jua',sans-serif">지호의 역사 탐험을 여는 중…</div></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('app');
+
+/* ── 저장: 항목마다 localStorage 키 하나 ──
+   hist6_read_<에피소드>  "1"  (읽은 화)
+   hist6_card_<에피소드>  "1"  (퀴즈를 모두 맞혀 얻은 유물 카드)
+   hist6_quiz_<에피소드>_q<번호> "1"  (맞힌 문제)
+   바뀔 때만 저장하고, 시작할 때는 읽기만 해요. */
+const KEY = {
+  read: id => 'hist6_read_' + id,
+  card: id => 'hist6_card_' + id,
+  quiz: (id, i) => 'hist6_quiz_' + id + '_q' + i
+};
+const REACT = { ok: 'assets/ch/react_smile.webp', bad: 'assets/ch/react_frown.webp' };
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+};
+const sv = { read:{}, cards:{}, quiz:{} };
+
+function loadState(){
+  EPISODES.forEach(e => {
+    if(store.get(KEY.read(e.id)) === '1') sv.read[e.id] = 1;
+    if(store.get(KEY.card(e.id)) === '1') sv.cards[e.id] = 1;
+    sv.quiz[e.id] = e.quiz.map((_, i) => store.get(KEY.quiz(e.id, i)) === '1');
+  });
+}
+function saveQuiz(e, i){
+  sv.quiz[e.id][i] = 1;
+  store.set(KEY.quiz(e.id, i), '1');
+  if(sv.quiz[e.id].every(Boolean) && !sv.cards[e.id]){
+    sv.cards[e.id] = 1;
+    store.set(KEY.card(e.id), '1');
+    const prize = $('prize'); if(prize) prize.classList.add('on');
+  }
+}
+
+/* ── 홈 화면 ── */
+function home(){
+  document.body.className = '';
+  const readN = EPISODES.filter(e => sv.read[e.id]).length;
+  const cardN = EPISODES.filter(e => sv.cards[e.id]).length;
+  const next = EPISODES.find(e => !sv.read[e.id]) || EPISODES[0];
+  const started = readN > 0;
+  app.innerHTML =
+  `<header class="cover"><div class="wrap">
+    <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>지호의 역사 탐험</h1></div>
+    <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 고려까지</p>
+    <div class="heroCard"><img src="assets/bg/cover.webp" width="1000" height="750" alt="시간 소용돌이 앞에서 빛나는 시간 나침반을 든 지호와 아빠"></div>
+    <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/6</span><span class="stat">유물 카드 <b>${cardN}</b>/6</span></div>
+    <button class="go" id="go" type="button">${started ? `이어 읽기 · ${next.no}화 ${esc(next.title)}` : '1화부터 읽기'}</button>
+  </div></header>
+  <main class="wrap home">
+    <section><h2>주인공 소개</h2>
+      <div class="who">
+        <div class="art"><img src="assets/ch/duo_show.webp" width="495" height="640" alt="지호와 아빠 캐릭터"></div>
+        <div>
+          <p class="row"><b>손지호 · 11살</b><span>궁금한 건 절대 못 참는 초등학생 탐험가. 궁금한 게 생기면 바로 아빠한테 물어봐요.</span></p>
+          <p class="row"><b>아빠</b><span>지호의 역사 선생님. 시간 나침반을 타고 함께 여행하며 질문에 답해 줘요.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section><h2>에피소드</h2>
+      <div class="eps">${EPISODES.map(e => `
+        <button class="ep" data-ep="${e.id}" type="button">
+          <span class="ic"><img src="${e.thumb}" width="960" height="720" alt=""></span>
+          <span><b>${e.no}화 · ${esc(e.title)}</b><small>${esc(e.era)} · ${esc(e.years)}</small></span>
+          <span class="tag${sv.read[e.id] ? ' done' : ''}">${sv.read[e.id] ? '다 읽었어요' : '읽기'}</span>
+        </button>`).join('')}
+      </div>
+    </section>
+
+    <section><h2>내 유물 카드 ${cardN}/6</h2>
+      <div class="cards">${EPISODES.map(e => sv.cards[e.id]
+        ? `<div class="cd"><img src="${e.cardImg}" width="420" height="420" alt="${esc(e.card)}"><b>${esc(e.card)}</b><small>${esc(e.cardSub)}</small></div>`
+        : `<div class="cd no"><div class="qm" aria-hidden="true">?</div><b>???</b><small>퀴즈를 풀면 열려요</small></div>`).join('')}
+      </div>
+      <p class="foot">각 화 끝의 퀴즈를 모두 맞히면 유물 카드를 받아요. 읽은 기록과 카드는 이 기기에만 저장돼요.</p>
+    </section>
+  </main>`;
+  $('go').onclick = () => { location.hash = next.id; };
+  app.querySelectorAll('.ep[data-ep]').forEach(b => b.onclick = () => { location.hash = b.dataset.ep; });
+  scrollTo(0, 0);
+}
+
+/* ── 만화 컷 그리기 ── */
+const who = w => w === 'J' ? '지호' : '아빠';
+function panelHTML(p){
+  const bubbles = (p.say || []).map(([w, t]) =>
+    `<div class="b ${w === 'J' ? 'J l' : 'D r'}"><i>${who(w)}</i>${esc(t)}</div>`).join('');
+  let media;
+  if(p.fact){
+    media = `<div class="fct">${FACTS[p.fact] || ''}</div>`;
+  } else {
+    const alt = p.label ? p.label[0] : (p.cap || '웹툰 장면');
+    media = `<img class="bgi" src="${p.bg}" alt="${esc(alt)}" loading="lazy">` +
+      (p.label ? `<span class="lbl${p.lpos === 'b' ? ' lb' : ''}"><b>${esc(p.label[0])}</b><small>${esc(p.label[1])}</small></span>` : '');
+  }
+  return `<figure class="cut">
+    ${p.cap ? `<div class="cap">${esc(p.cap)}</div>` : ''}
+    <div class="fr">
+      <div class="says">${bubbles}</div>
+      <div class="ph${p.fact ? ' isf' : ''}">${media}${p.pp ? `<img class="pp" src="${p.pp}" alt="" aria-hidden="true">` : ''}</div>
+    </div>
+    ${p.note ? `<div class="chk"><b>역사 확인 · ${esc(p.note[0])}</b>${esc(p.note[1])}</div>` : ''}
+  </figure>`;
+}
+
+function knowHTML(k){
+  if(!k) return '';
+  const pts = (k.points || []).map(p => `<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join('');
+  return `<h3>📜 오늘의 역사 기본 지식</h3>
+    <p class="ksub">${esc(k.sub || '')}</p>
+    <div class="ks why"><h4>🔎 왜 그럴까? · 시대 흐름과 배경</h4><p>${esc(k.why)}</p></div>
+    <div class="ks pt"><h4>📌 헷갈리지 않게 · 핵심 포인트</h4><ul>${pts}</ul></div>
+    <div class="ks tip"><h4>💡 오늘과의 연결 · 상식 팁</h4><p>${esc(k.tip)}</p></div>`;
+}
+
+/* ── 읽기 화면 ── */
+function reader(i){
+  const e = EPISODES[i];
+  document.body.className = 'reading';
+  if(!sv.read[e.id]){ sv.read[e.id] = 1; store.set(KEY.read(e.id), '1'); }
+
+  app.innerHTML = `<div class="bar"><div class="wrap"><button id="back" type="button">← 목록</button><span>${e.no}화 · ${esc(e.title)}</span></div><div class="prog"><i id="pg"></i></div></div>
+  <main class="wrap reader" style="--era:${e.color}">
+    <div class="eph"><div class="no">${e.no}화</div><h2>${esc(e.title)}</h2><span class="era">${esc(e.era)} · ${esc(e.years)}</span></div>
+    ${e.panels.map(panelHTML).join('')}
+    <section class="know" id="know">${knowHTML(Object.assign({sub: e.no + '화 · ' + e.era + ' (' + e.years + ')'}, e.know))}</section>
+    <div class="qz">
+      <h3>아빠의 깜짝 퀴즈</h3>
+      <p class="qzsub">모든 문제를 맞히면 유물 카드 <b>${esc(e.card)}</b>이(가) 열려요!</p>
+      ${e.quiz.map((q, qi) => `<div class="q" data-q="${qi}">
+        <p>${qi + 1}. ${esc(q.q)}</p>
+        <div class="op">${q.o.map((o, oi) => `<button type="button" data-o="${oi}" data-n="${oi + 1}">${esc(o)}</button>`).join('')}</div>
+        <div class="react" hidden><div class="rph"><img alt="" decoding="async"></div></div>
+        <div class="ex"></div>
+      </div>`).join('')}
+    </div>
+    <div class="prize${sv.cards[e.id] ? ' on' : ''}" id="prize">
+      <img src="${e.cardImg}" width="420" height="420" alt="${esc(e.card)} 유물 카드">
+      <b>유물 카드 획득! ${esc(e.card)}</b>
+      <small>목록 화면의 유물 카드에 모였어요.</small>
+    </div>
+    <p class="credit">그림: 이 미니앱을 위해 새로 그린 한국사 웹툰 일러스트 · 원본 아티팩트 「지호의 역사 탐험」을 이어받아 보강했어요.</p>
+    <div class="nav">
+      <button id="list" type="button">목록으로</button>
+      <button class="nx" id="nx" type="button" ${i + 1 < EPISODES.length ? '' : 'hidden'}>${i + 2}화 보기 →</button>
+    </div>
+  </main>`;
+
+  /* 퀴즈: 이미 맞힌 문제는 그 상태로 되살리고, 남은 문제는 눌러서 풀어요 */
+  app.querySelectorAll('.q').forEach(qd => {
+    const qi = +qd.dataset.q, q = e.quiz[qi];
+    const ex = qd.querySelector('.ex');
+    const reactBox = qd.querySelector('.react');
+    const reactImg = reactBox.querySelector('img');
+    const showReact = ok => {
+      reactBox.className = 'react ' + (ok ? 'ok' : 'bad');
+      reactImg.src = REACT[ok ? 'ok' : 'bad'];
+      reactImg.alt = ok ? '정답을 맞히고 활짝 웃는 지호' : '오답이 아쉬워 찡그린 지호';
+      reactBox.hidden = false;
+    };
+    const buttons = [...qd.querySelectorAll('button[data-o]')];
+    if(sv.quiz[e.id][qi]){
+      qd.classList.add('done');
+      buttons.forEach(b => { b.disabled = true; if(+b.dataset.o === q.a) b.classList.add('ok'); });
+      ex.className = 'ex ok';
+      ex.innerHTML = `<b class="vd">정답!</b> ${esc(q.e)}`;
+      showReact(true);
+      return;
+    }
+    buttons.forEach(b => b.onclick = () => {
+      if(qd.classList.contains('done')) return;
+      const right = +b.dataset.o === q.a;
+      showReact(right);
+      if(right){
+        b.classList.add('ok');
+        qd.classList.add('done');
+        buttons.forEach(x => { x.disabled = true; if(x !== b && x.classList.contains('no')) x.classList.remove('no'); });
+        ex.className = 'ex ok';
+        ex.innerHTML = `<b class="vd">정답!</b> ${esc(q.e)}`;
+        saveQuiz(e, qi);
+      } else {
+        b.classList.add('no');
+        ex.className = 'ex no';
+        ex.innerHTML = '<b class="vd">아쉬워요!</b> 다시 골라 볼까요?';
+      }
+    });
+  });
+
+  $('back').onclick = $('list').onclick = () => { location.hash = ''; };
+  if(i + 1 < EPISODES.length) $('nx').onclick = () => { location.hash = EPISODES[i + 1].id; };
+  scrollTo(0, 0);
+  updateProgress();
+}
+
+/* 진행 막대 */
+function updateProgress(){
+  const el = $('pg'); if(!el) return;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  el.style.width = (h > 0 ? Math.min(100, Math.max(0, scrollY / h * 100)) : 0) + '%';
+}
+addEventListener('scroll', updateProgress, { passive: true });
+addEventListener('resize', updateProgress);
+
+/* 경로: #ep1 ~ #ep6 → 읽기, 그 밖에는 홈 */
+function route(){
+  const id = location.hash.replace(/^#/, '');
+  const i = EPISODES.findIndex(e => e.id === id);
+  if(i >= 0) reader(i); else home();
+}
+addEventListener('hashchange', route);
+
+loadState();
+route();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
+}
+</script>
+</body>
+</html>
