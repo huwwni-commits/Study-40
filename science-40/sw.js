@@ -1,5 +1,5 @@
 /** 40일 과학 탐구 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'science40-v1';
+const CACHE = 'science40-v2';
 const CORE = [
   "./",
   "./index.html",
