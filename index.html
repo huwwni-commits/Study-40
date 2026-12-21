@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#6b4a2b">
+<meta name="description" content="초등 40일 탐구 시리즈 — 과학 탐구와 사회 탐험 학습 웹 앱">
+<title>40일 탐구 · 학습 웹 앱</title>
+<link rel="icon" type="image/png" href="science-40/icon-192.png">
+<link rel="apple-touch-icon" href="science-40/apple-touch-icon.png">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--yel:#f2b705;--muted:#9aa4b5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171c2e;--ink:#eef5f0;--sub:#b5c4ba;--line:#2a3149;--main:#2a1c10;--muted:#7e8aa8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{background:var(--main);color:#fff;padding:max(30px,env(safe-area-inset-top)) 20px 28px;text-align:center}
+header .logo{width:84px;height:84px;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.25);display:inline-block}
+h1{font:800 30px/1.2 "Jua","Black Han Sans","Pretendard",sans-serif;margin:14px 0 6px;letter-spacing:-.5px}
+header p{margin:0;opacity:.9;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom))}
+.card{display:block;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;text-decoration:none;color:inherit;margin-bottom:14px;box-shadow:0 3px 0 var(--line)}
+.card.live{border-color:var(--main)}
+.card .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ec;color:#157a42;margin-bottom:8px}
+.card.soon .tag{background:#fff3cd;color:#8a5a00}
+.card h2{margin:0 0 6px;font-size:22px}
+.card p{margin:0;color:var(--sub);font-size:15px}
+.card .go{margin-top:14px;display:inline-block;background:var(--main);color:#fff;font-weight:700;padding:12px 20px;border-radius:14px}
+.card.soon{opacity:.72}
+.card.soon .go{background:var(--muted)}
+h3{margin:28px 0 10px;font-size:18px}
+ol.tip{margin:0;padding-left:22px;color:var(--sub);font-size:15px}
+ol.tip li{margin-bottom:8px}
+ol.tip b{color:var(--ink)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="science-40/icon-192.png" alt="40일 탐구 아이콘">
+  <h1>40일 탐구</h1>
+  <p>매일 하나씩, 웹툰과 퀴즈로 배우는 초등 탐구 시리즈</p>
+</header>
+<main>
+  <a class="card live" href="./science-40/">
+    <span class="tag">지금 사용 가능</span>
+    <h2>🔬 40일 과학 탐구</h2>
+    <p>초4·5학년 과학 200문제를 40일 동안 웹툰과 퀴즈로 탐구해요.</p>
+    <span class="go">과학 탐구 열기 →</span>
+  </a>
+
+  <div class="card soon" aria-disabled="true">
+    <span class="tag">준비 중</span>
+    <h2>🧭 40일 사회 탐험</h2>
+    <p>초등 사회 핵심을 40일 동안 떠나는 학습 여행 — 곧 이곳에서 열려요.</p>
+    <span class="go">곧 열림</span>
+  </div>
+
+  <h3>📲 휴대폰 홈 화면에 앱처럼 설치하기</h3>
+  <ol class="tip">
+    <li><b>안드로이드(크롬)</b>: 위에서 앱을 연 뒤 오른쪽 위 <b>⋮ 메뉴 → 앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 누르세요.</li>
+    <li><b>아이폰(사파리)</b>: 앱을 연 뒤 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르세요.</li>
+    <li>한 번 추가하면 아이콘을 눌러 전체 화면 앱처럼 열리고, 인터넷이 없어도 켜집니다.</li>
+    <li>받는 사람은 깃허브 가입이나 로그인이 필요 없어요 — 이 링크만 보내면 됩니다.</li>
+  </ol>
+
+  <footer>공부 기록은 이 기기의 브라우저에만 저장돼요.</footer>
+</main>
+</body>
+</html>
