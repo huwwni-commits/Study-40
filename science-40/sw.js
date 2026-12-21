@@ -1,5 +1,5 @@
 /** 40일 과학 탐구 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'science40-v2';
+const CACHE = 'science40-v3';
 const CORE = [
   "./",
   "./index.html",
@@ -26,7 +26,9 @@ const CORE = [
   "./munchi_explain.webp",
   "./munchi_look.webp",
   "./munchi_show.webp",
-  "./munchi_wow.webp"
+  "./munchi_wow.webp",
+  "./react_smile.webp",
+  "./react_frown.webp"
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
