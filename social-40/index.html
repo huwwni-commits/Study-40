@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="40일 사회 탐험">
+<meta name="theme-color" content="#1a7d52">
+<meta name="description" content="초등 사회 핵심을 40일 동안 웹툰과 퀴즈로 탐험하는 학습 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>40일 사회 탐험</title>
+<style>
+/* 40일 사회 탐험 — 지호와 뭉치 쌤의 사회 탐험 여권
+   이 화면이 될 수 있는 것 세 가지: ① 탐험 도장 여권 ② 만화 잡지(웹툰) ③ 교과서 개념 노트.
+   고른 것: '탐험 도장 여권 + 웹툰 잡지'. 초록 표지 헤더, 누를수록 도장이 차는 40칸 도장판,
+   검은 만화 칸 위 말풍선·효과음·핵심 배지, 노란 개념 메모와 테이프 붙은 기본 지식 카드.
+   바탕은 창백한 초록 종이(#f3f8f4), 밤에는 #0f1613.
+   외부 인터넷은 쓰지 않아요: data.js · assets/ch/*.png · assets/bg/*.jpg 만 읽습니다.
+   폰트는 피클 미니앱 내장 Pretendard · Jua · Black Han Sans 를 이름으로 씁니다. */
+
+:root{
+  color-scheme:light dark;
+  --bg:#f3f8f4; --card:#fff; --ink:#17201b; --sub:#4f5d55; --line:#d9e6dd;
+  --u1:#1a7d52; --u2:#2b6cb0; --u3:#c0562b; --u0:#8a5cc2;
+  --yel:#f2b705; --ok:#177a42; --bad:#c9342b; --ok-ink:#177a42; --bad-ink:#c9342b;
+  --main:var(--u1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1613; --card:#18221d; --ink:#eef5f0; --sub:#b5c4ba; --line:#2c3a32; --ok-ink:#5fd196; --bad-ink:#ff8a80}
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:50px;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+header{background:var(--main);color:#fff;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));transition:background .3s}
+.top{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+h1{font:400 clamp(28px,8vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;flex:1}
+.back{background:rgba(255,255,255,.22);color:#fff;padding:0 14px;font-weight:700}
+.stats{max-width:640px;margin:10px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:rgba(0,0,0,.18);border-radius:12px;padding:5px 12px;font-weight:700;font-size:15px}
+.stat b{font:400 21px "Jua",sans-serif;margin-right:3px}
+
+main{max-width:640px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom))}
+h2{font:400 24px/1.3 "Jua",sans-serif;margin:6px 0 10px}
+.small{font-size:14px;color:var(--sub)}
+.hide{display:none!important}
+
+.today{background:var(--card);border:3px solid var(--ink);border-radius:20px;overflow:hidden}
+.hero{position:relative;display:grid;place-items:center;font-size:72px;height:130px;background:var(--main);background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.25) 0 30px,transparent 31px),radial-gradient(circle at 85% 75%,rgba(255,255,255,.18) 0 46px,transparent 47px);border-bottom:3px solid var(--ink)}
+.hero .hem{line-height:1}
+.hero .hmascot{position:absolute;right:10px;bottom:-4px;height:104px;width:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.32));pointer-events:none}
+.hero .hmascot.left{left:12px;right:auto;height:112px}
+.in{padding:16px 18px 18px}
+.tag{display:inline-block;font:400 15px "Jua",sans-serif;color:#fff;background:var(--main);border-radius:999px;padding:2px 12px}
+.go{width:100%;background:var(--main);color:#fff;font:400 24px "Jua",sans-serif;min-height:60px;margin-top:12px}
+.go.ghost{background:var(--line);color:var(--ink);font:700 17px "Pretendard",sans-serif;min-height:50px}
+
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:700 13px "Pretendard",sans-serif;background:var(--card);border:2px dashed var(--line);color:var(--sub)}
+.cell.ok{border:2px solid transparent;color:#fff;font:400 15px "Jua",sans-serif;background:var(--c)}
+.cell.ok.p{border:2px solid var(--c);background:var(--card);color:var(--c)}
+.cell.now{border:3px solid var(--yel);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:5px;vertical-align:-1px}
+
+.concept{background:var(--card);border:3px solid var(--ink);border-radius:20px;overflow:hidden}
+.concept ol{margin:0;padding:14px 18px 6px 18px;list-style:none;counter-reset:c}
+.concept li{counter-increment:c;display:flex;gap:12px;align-items:flex-start;font-size:19px;font-weight:700;line-height:1.5;padding:10px 0;border-bottom:2px dashed var(--line);word-break:keep-all}
+.concept li:last-child{border:0}
+.concept li::before{content:counter(c);flex:none;width:32px;height:32px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:400 18px "Jua",sans-serif;margin-top:1px}
+
+.prog{display:flex;justify-content:space-between;font-weight:700;color:var(--sub);margin-bottom:8px}
+.dots{display:flex;gap:6px;margin-bottom:10px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--main)}
+.qcard{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
+.qcard .em{font-size:38px;line-height:1}
+.qtext{font:400 22px/1.4 "Jua",sans-serif}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{background:var(--card);border:2px solid var(--line);padding:12px 14px;font-size:18px;font-weight:700;text-align:left;display:flex;gap:10px;align-items:center;line-height:1.4}
+.opt i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:15px}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.right i,.opt.wrong i{background:rgba(255,255,255,.3)}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.verdict{font:400 26px "Black Han Sans",sans-serif;text-align:center;margin:16px 0 8px}
+.verdict.r{color:var(--ok-ink)}.verdict.w{color:var(--bad-ink)}
+.note{background:#fff4c2;color:#2b2410;border:3px solid #1b1b1b;border-radius:16px;padding:12px 16px;font-size:18px;font-weight:700;line-height:1.6}
+.note b{display:block;font:400 16px "Jua",sans-serif;color:#7a5200;margin-bottom:2px}
+.result{text-align:center}
+.stamp{width:150px;height:150px;margin:6px auto 12px;border-radius:50%;border:6px double var(--main);color:var(--main);display:grid;place-items:center;font:400 28px/1.15 "Black Han Sans",sans-serif;transform:rotate(-10deg);white-space:pre-line}
+@media (prefers-color-scheme:dark){.stamp{color:var(--ink)} .cell.ok.p{color:var(--ink)}}
+
+.li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
+.li b{display:block}
+.ans{color:var(--ok-ink);font-weight:700}
+.dayh{margin:22px 0 6px;font:400 20px "Jua",sans-serif;display:flex;gap:8px;align-items:center;scroll-margin-top:10px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.rate{display:grid;gap:8px;margin:8px 0 4px}
+.bar{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.bar div{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar div i{display:block;height:100%;background:var(--c)}
+@media (prefers-reduced-motion:no-preference){.opt,.go,.back{transition:transform .08s}.opt:active,.go:active,.back:active{transform:scale(.98)}}
+
+.pin{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:22px 18px;text-align:center}
+.pin input{width:100%;max-width:240px;font:400 36px "Jua",sans-serif;letter-spacing:18px;text-align:center;padding:10px 0 10px 18px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.pin input:focus{outline:3px solid var(--yel);border-color:var(--yel)}
+.pin .err{color:var(--bad-ink);font-weight:700;min-height:26px;margin:8px 0 0}
+
+/* ── 웹툰(만화 잡지) 구역 ── */
+.toon{background:#14161c;border-radius:20px;padding:14px 10px 18px;margin:0 -6px}
+.cover{color:#fff;text-align:center;padding:8px 6px 8px}
+.cover .ep{font:400 15px "Jua",sans-serif;color:#ffd54a}
+.cover h2{font:400 clamp(28px,8vw,40px)/1.1 "Black Han Sans",sans-serif;margin:6px 0 0;color:#fff}
+.cover .small{color:#c9cbd6}
+.cover .cast{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:2px 0 0}
+.cover .cast img{height:78px;width:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.cover .cast img:first-child{height:96px}
+.cutno{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 0;padding:0 2px;min-height:30px}
+.cutno .num{font:700 13px "Pretendard",sans-serif;color:#0f1318;background:#ffd54a;border-radius:999px;padding:3px 11px;letter-spacing:.02em}
+.cutno .sfx{font:400 23px "Black Han Sans",sans-serif;color:#ffd54a;letter-spacing:.02em;transform:rotate(-4deg);text-shadow:2px 2px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 3px 0 #000}
+.cut{position:relative;aspect-ratio:1/1.02;border:3px solid #000;outline:2px solid #fff;outline-offset:-5px;border-radius:10px;overflow:hidden;margin:6px 0 0;background:#223 var(--ph) no-repeat;background-size:var(--bs,cover);background-position:var(--bp,center);box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+.cut .ray{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.26),transparent 42%,transparent 58%,rgba(0,0,0,.38));pointer-events:none}
+.credit{color:#9da3b4;font-size:13px;margin:14px 4px 0;line-height:1.5}
+.cut .scene{position:absolute;left:5%;bottom:21%;font-size:clamp(50px,15vw,96px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));letter-spacing:-6px;transform:rotate(-4deg)}
+.cut .tagb{position:absolute;z-index:2;left:4%;bottom:5%;max-width:64%;background:#fff;color:#111;border:3px solid #111;border-radius:10px;padding:4px 12px;font:400 clamp(19px,5.6vw,28px)/1.15 "Black Han Sans",sans-serif;transform:rotate(-2deg);box-shadow:4px 4px 0 #111}
+.cut .tagb::before{content:"✦ ";color:#e0a800}
+.cut .mascot{position:absolute;right:1%;bottom:-1%;height:52%;max-width:54%;width:auto;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.bubs{position:absolute;left:4%;right:4%;top:4%;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.bb{position:relative;max-width:82%;background:#fff;color:#111;border:2.5px solid #111;border-radius:18px;padding:5px 12px 7px;font:400 clamp(15px,4.4vw,19px)/1.35 "Jua",sans-serif;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.bb.j{background:#dff1ff;align-self:flex-end}
+.bb b{display:flex;align-items:center;gap:4px;font:700 12px "Pretendard",sans-serif;color:#555;margin-bottom:1px}
+.bb b .av{width:20px;height:20px;border-radius:50%;border:1.5px solid #111;background:#fff;object-fit:cover;flex:none}
+.bb::after{content:"";position:absolute;right:24px;bottom:-10px;width:14px;height:14px;background:inherit;border-right:2.5px solid #111;border-bottom:2.5px solid #111;transform:rotate(45deg)}
+.memo{position:relative;background:#ffe66b;color:#2a2205;border-radius:4px;padding:11px 14px 10px;margin:20px 4px 0;font-size:17px;font-weight:700;line-height:1.55;box-shadow:3px 3px 0 rgba(0,0,0,.5);transform:rotate(-.5deg)}
+.memo::before{content:"";position:absolute;left:50%;top:-8px;width:58px;height:16px;background:rgba(255,255,255,.62);border-left:1px dashed rgba(0,0,0,.25);border-right:1px dashed rgba(0,0,0,.25);transform:translateX(-50%) rotate(-2deg);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.memo b{font:400 15px "Jua",sans-serif;color:#8a5a00;margin-right:6px}
+.toon .concept{margin-top:18px}
+
+/* ── 📚 오늘의 기본 지식 카드 ── */
+.know{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px 16px;margin:20px 0 0;color:var(--ink)}
+.know h3{font:400 21px/1.3 "Jua",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:6px}
+.know .ks{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.know .ks:first-of-type{border-top:0;margin-top:2px;padding-top:0}
+.know h4{font:400 16px/1.35 "Jua",sans-serif;margin:0 0 4px;color:var(--sub)}
+.know p{margin:0;font-size:16.5px;line-height:1.72;font-weight:600;word-break:keep-all}
+.know ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.know li b{display:inline-block;font:400 15px/1.4 "Jua",sans-serif;color:#fff;background:var(--main);border-radius:8px;padding:2px 9px;margin-bottom:2px}
+.know li span{display:block;font-size:16px;line-height:1.55;font-weight:600;word-break:keep-all}
+.know .ks.tip{background:#fff7d6;color:#2b2410;border:2px solid #e0b83a;border-radius:14px;padding:10px 12px;margin-top:14px}
+.know .ks.tip h4{color:#8a5a00}
+.know .ks.tip p{font-size:16px;line-height:1.62;font-weight:700}
+
+/* 넓은 화면(태블릿·PC 보기 링크): 도장판은 한 줄에 10칸, 공부 화면은 읽기 좋은 폭으로 가운데 */
+@media (min-width:760px){
+  html[data-wide] .top, html[data-wide] .stats{max-width:860px}
+  html[data-wide] main{max-width:860px}
+  html[data-wide] .board{grid-template-columns:repeat(10,minmax(0,1fr))}
+  html[data-wide] #learn, html[data-wide] #quiz, html[data-wide] #done, html[data-wide] #lock{max-width:640px;margin-left:auto;margin-right:auto}
+}
+@media (max-width:400px){
+  h1{font-size:27px}
+  .back{padding:0 10px;font-size:14px;min-height:44px}
+  .board{gap:5px}
+  .cell{font-size:12px}
+  .cell.ok{font-size:14px}
+  .hero .hmascot{height:92px}
+  .hero .hmascot.left{height:100px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>40일 사회 탐험</h1><button class="back hide" id="back" type="button">← 처음</button><button class="back" id="mAll2" type="button">부모용 전체 보기</button></div>
+<div class="stats"><div class="stat"><b id="sDays">0</b>/40일</div><div class="stat"><b id="sRight">0</b>문제 맞힘</div><div class="stat"><b id="sStreak">0</b>일 연속</div></div>
+</header>
+<main>
+<section id="home">
+<div class="today" id="todayBox"></div>
+<button class="go ghost" id="mAll" style="margin-top:12px" type="button">📖 부모용 전체 보기 (40일 개념·기본 지식·문제·정답)</button>
+<h2 style="margin-top:22px">탐험 도장판</h2>
+<div class="board" id="board"></div>
+<div class="legend small"><span style="--c:var(--u1)">국토여행</span><span style="--c:var(--u2)">지리 탐구</span><span style="--c:var(--u3)">법과 인권</span><span style="--c:var(--u0)">전체 복습</span></div>
+<p class="small">진한 도장은 만점, 흐린 도장은 완료예요. 하루에 한 번 웹툰과 새 문제 5개가 열려요. 기록은 내 기기에 저장돼요.</p>
+<div id="rateBox"></div>
+<button class="go ghost" id="mWrong" type="button">오답 노트 <span id="wrongN"></span></button>
+</section>
+
+<section id="learn" class="hide">
+<div class="prog"><span id="lDay"></span><span>오늘의 웹툰</span></div>
+<div class="toon">
+<div class="cover">
+  <div class="ep" id="lUnit"></div>
+  <h2 id="lTitle"></h2>
+  <div class="cast"><img src="assets/ch/jiho_base.png" alt="지호"><img src="assets/ch/dog_base.png" alt="뭉치 쌤"></div>
+  <div class="small">🐶 뭉치 쌤 · 지호와 함께하는 탐험 교실 · 아래로 내려 보세요 ↓</div>
+</div>
+<div id="lCuts"></div>
+<div class="know" id="lKnow"></div>
+<div class="concept"><div class="in" style="padding-bottom:0"><span class="tag">오늘의 정리</span></div><ol id="lList"></ol></div>
+<p class="credit" id="lCredit"></p>
+</div>
+<button class="go" id="lGo" type="button">문제 풀기 →</button>
+</section>
+
+<section id="quiz" class="hide">
+<div class="prog"><span id="qDay"></span><span id="qPos"></span></div>
+<div class="dots" id="qDots"></div>
+<div class="qcard"><span class="em" id="qEm"></span><div class="qtext" id="qText"></div></div>
+<div class="opts" id="qOpts"></div>
+<div id="after" class="hide">
+<div class="verdict" id="verdict"></div>
+<div class="note"><b>✏️ 이것만 기억해요</b><span id="qExp"></span></div>
+<button class="go" id="qNext" type="button"></button>
+</div>
+</section>
+
+<section id="done" class="hide">
+<div class="result"><div class="stamp" id="dStamp"></div><h2 id="dMsg"></h2><p class="small" id="dSub"></p></div>
+<button class="go" id="dHome" type="button">도장판 보기</button>
+</section>
+
+<section id="lock" class="hide">
+<form class="pin" id="pForm" autocomplete="off">
+<div style="font-size:48px">🔒</div>
+<h2 id="pTitle"></h2>
+<p class="small" id="pSub"></p>
+<input id="pIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="비밀번호 4자리">
+<p class="err" id="pErr" role="alert"></p>
+<button class="go" id="pOk" type="submit">확인</button>
+</form>
+</section>
+
+<section id="all" class="hide">
+<h2>전체 내용 (부모용)</h2>
+<p class="small">40일 · 200문제. 날마다 웹툰, 개념 카드 3줄, 📚 오늘의 기본 지식, 문제 5개와 해설이 있어요. 초록 글씨가 정답이에요. 이 화면은 진도에 영향을 주지 않아요.</p>
+<button class="go ghost" id="pChange" style="margin:0 0 12px" type="button">🔑 부모용 비밀번호 바꾸기</button>
+<div class="nav" id="aNav"></div>
+<div id="aList"></div>
+</section>
+
+<section id="wrong" class="hide">
+<h2>오답 노트</h2>
+<p class="small">다시 풀어서 맞히면 오답 노트에서 빠져요.</p>
+<div id="wList"></div>
+<button class="go" id="wGo" type="button">오답 다시 풀기</button>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── 저장: 항목마다 localStorage 키 하나 ──
+   social40_progress_day_N  {"score":5,"date":"2026-12-21"}   (N = 1~40)
+   social40_wrong_QID       "1"  (아직 틀린 문제만)
+   social40_pin             부모용 비밀번호 해시
+   바뀔 때만 저장하고, 시작할 때는 읽기만 해요. */
+const KEY = {
+  day: i => 'social40_progress_day_' + (i + 1),
+  wrong: id => 'social40_wrong_' + id,
+  pin: 'social40_pin'
+};
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const sv = { done:{}, dates:{}, wrong:{} };
+
+function loadState(){
+  for(let i = 0; i < DATA.length; i++){
+    const raw = store.get(KEY.day(i));
+    if(raw === null) continue;
+    try{
+      const o = JSON.parse(raw);
+      if(o && typeof o === 'object'){
+        sv.done[i] = Math.max(0, Math.min(5, Number(o.score) || 0));
+        if(typeof o.date === 'string') sv.dates[i] = o.date;
+      } else if(typeof o === 'number'){
+        sv.done[i] = o;
+      }
+    }catch(e){
+      const n = Number(raw);
+      if(raw !== '' && !Number.isNaN(n)) sv.done[i] = n;
+    }
+  }
+  ALLQ.forEach(q => { if(store.get(KEY.wrong(q.id)) === '1') sv.wrong[q.id] = 1; });
+}
+function saveDay(day, score){
+  const rec = { score: score, date: today() };
+  sv.done[day] = score;
+  sv.dates[day] = rec.date;
+  store.set(KEY.day(day), JSON.stringify(rec));
+}
+function markWrong(id, on){
+  if(on){ sv.wrong[id] = 1; store.set(KEY.wrong(id), '1'); }
+  else { delete sv.wrong[id]; store.del(KEY.wrong(id)); }
+}
+
+/* ── 날짜와 통계 ── */
+const dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dk(new Date());
+const nextDay = () => { for(let i = 0; i < DATA.length; i++) if(sv.done[i] === undefined) return i; return -1; };
+const doneToday = () => Object.values(sv.dates).includes(today());
+const streak = () => {
+  const ds = new Set(Object.values(sv.dates));
+  let n = 0;
+  const d = new Date();
+  if(!ds.has(dk(d))) d.setDate(d.getDate() - 1);
+  while(ds.has(dk(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+};
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const setMain = u => document.documentElement.style.setProperty('--main', UNITS[u][2]);
+
+/* ── 화면 전환 ── */
+let st = { view: 'home' };
+const views = ['home', 'learn', 'quiz', 'done', 'wrong', 'all', 'lock'];
+function show(v){
+  st.view = v;
+  views.forEach(x => $(x).classList.toggle('hide', x !== v));
+  $('back').classList.toggle('hide', v === 'home');
+  $('mAll2').classList.toggle('hide', v !== 'home');
+  scrollTo(0, 0);
+}
+function stats(){
+  $('sDays').textContent = Object.keys(sv.done).length;
+  $('sRight').textContent = Object.values(sv.done).reduce((a, b) => a + b, 0);
+  $('sStreak').textContent = streak();
+  const w = Object.keys(sv.wrong).length;
+  $('wrongN').textContent = w ? `(${w}문제)` : '';
+}
+
+/* ── 홈: 오늘의 탐험과 도장판 ── */
+function home(){
+  stats();
+  const n = nextDay();
+  let h;
+  if(n < 0){
+    setMain(0);
+    h = `<div class="hero"><span class="hem">🏆</span><img class="hmascot left" src="assets/ch/jiho_cheer.png" alt=""><img class="hmascot" src="assets/ch/cheer.png" alt=""></div><div class="in"><span class="tag">40일 완주!</span><h2>5학년 1학기 사회 200문제를 모두 풀었어요</h2><button class="go" data-a="wrong">오답 노트 다시 보기</button></div>`;
+  } else {
+    const d = DATA[n];
+    setMain(d.u);
+    if(doneToday()) h = `<div class="hero"><span class="hem">🎖️</span><img class="hmascot" src="assets/ch/cheer.png" alt=""></div><div class="in"><span class="tag">오늘 탐험 완료!</span><h2>내일은 ${n + 1}일째 · ${esc(d.t)}</h2><p class="small">틀린 문제는 오답 노트에서 다시 풀 수 있어요.</p></div>`;
+    else h = `<div class="hero"><span class="hem">${d.em}</span><img class="hmascot" src="assets/ch/dog_base.png" alt=""></div><div class="in"><span class="tag">${n + 1}일째 · ${esc(UNITS[d.u][0])}</span><h2>${esc(d.t)}</h2><p class="small">뭉치 쌤의 웹툰 보기 → 기본 지식 → 문제 5개 풀기</p><button class="go" data-a="start">오늘 공부 시작</button></div>`;
+  }
+  $('todayBox').innerHTML = h;
+  $('board').innerHTML = DATA.map((d, i) => {
+    const s = sv.done[i];
+    const cls = 'cell' + (s !== undefined ? ' ok' + (s === 5 ? '' : ' p') : '') + (i === n && !doneToday() ? ' now' : '');
+    const label = s !== undefined ? s + '/5' : String(i + 1);
+    return `<div class="${cls}" style="--c:${UNITS[d.u][1]}" title="${esc(d.t)}" aria-label="${i + 1}일 ${esc(d.t)}${s !== undefined ? ', ' + s + '문제 맞힘' : ''}">${label}</div>`;
+  }).join('');
+  const r = [1, 2, 3].map(u => {
+    let t = 0, c = 0;
+    DATA.forEach((d, i) => { if(d.u === u && sv.done[i] !== undefined){ t += 5; c += sv.done[i]; } });
+    return [u, t, c];
+  }).filter(x => x[1]);
+  $('rateBox').innerHTML = r.length
+    ? `<h2 style="font-size:20px">단원별 정답률</h2><div class="rate">${r.map(([u, t, c]) => {
+        const p = Math.round(c / t * 100);
+        return `<div class="bar" style="--c:${UNITS[u][1]}"><span>${['', '국토여행', '지리 탐구', '법과 인권'][u]}</span><div><i style="width:${p}%"></i></div><span>${p}%</span></div>`;
+      }).join('')}</div>`
+    : '';
+  show('home');
+}
+$('todayBox').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]')?.dataset.a;
+  if(a === 'start') learn(nextDay());
+  if(a === 'wrong') wrongList();
+});
+
+/* ── 📚 오늘의 기본 지식 카드 (웹툰 아래·부모용 전체 보기에서 같이 보여요) ── */
+function knowHTML(d){
+  const k = d.k;
+  if(!k) return '';
+  const pts = (k.points || []).map(p => `<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join('');
+  return `<h3>📚 오늘의 기본 지식</h3>` +
+    `<div class="ks why"><h4>🔎 왜 그럴까? · 원리와 배경</h4><p>${esc(k.why)}</p></div>` +
+    `<div class="ks pt"><h4>📌 헷갈리지 않게 · 핵심 포인트</h4><ul>${pts}</ul></div>` +
+    `<div class="ks tip"><h4>💡 생활 속 예시 · 상식 팁</h4><p>${esc(k.tip)}</p></div>`;
+}
+
+/* ── 웹툰: 뭉치 쌤과 지호의 탐험 교실 ── */
+const POSE = { cheer:1, look:1, map:1, point:1, pray:1, show:1, wow:1 };
+const SFX = { point:'요기!', look:'응?', show:'짜잔!', cheer:'와~!', wow:'우와!', map:'찾았다!', pray:'' };
+const bub = s => { if(!s) return ''; const j = s.startsWith('지:'); return `<div class="bb${j ? ' j' : ''}"><b><img class="av" src="assets/ch/${j ? 'face_jiho' : 'face_dog'}.png" alt="">${j ? '지호' : '뭉치 쌤'}</b>${esc(s.slice(2))}</div>`; };
+const VIEW = [['cover', 'center'], ['190%', '25% 35%'], ['190%', '80% 60%'], ['190%', '50% 85%']];
+function learn(n, pre){
+  const d = DATA[n];
+  setMain(d.u);
+  st = { view: 'learn', day: n, pre: !!pre };
+  $('lDay').textContent = `${n + 1}일째`;
+  $('lUnit').textContent = `${n + 1}일째 · ${UNITS[d.u][0]}`;
+  $('lTitle').textContent = d.t;
+  $('lCuts').innerHTML = d.w.map((p, i) => {
+    const [po, sc, s1, s2, lb] = p;
+    const pose = POSE[po] ? po : 'point';
+    return `<div class="cutno"><span class="num">컷 ${i + 1}</span>${SFX[pose] ? `<span class="sfx">${SFX[pose]}</span>` : ''}</div>` +
+      `<div class="cut" style="--ph:url('${d.ph}');--bs:${VIEW[i][0]};--bp:${VIEW[i][1]}">` +
+      `<div class="ray"></div>` +
+      (sc ? `<div class="scene" aria-hidden="true">${esc(sc)}</div>` : '') +
+      (lb ? `<div class="tagb">${esc(lb)}</div>` : '') +
+      `<img class="mascot" src="assets/ch/${pose}.png" alt="강아지 뭉치 쌤">` +
+      `<div class="bubs">${bub(s1)}${bub(s2)}</div></div>` +
+      (d.m.includes(i) ? `<div class="memo"><b>개념 확인</b>${esc(d.c[d.m.indexOf(i)])}</div>` : '');
+  }).join('');
+  $('lKnow').innerHTML = knowHTML(d);
+  $('lList').innerHTML = d.c.map(x => `<li><span>${esc(x)}</span></li>`).join('');
+  $('lCredit').textContent = '그림: 뭉치 쌤 · 지호 웹툰 캐릭터와 배경 일러스트는 이 미니앱을 위해 새로 만든 그림이에요.';
+  $('lGo').textContent = pre ? '← 전체 보기로 돌아가기' : '다 읽었어요! 문제 풀기 →';
+  show('learn');
+}
+$('lGo').addEventListener('click', () => st.pre ? allView() : begin(st.day));
+
+/* ── 문제 풀기 ── */
+function begin(n){
+  setMain(DATA[n].u);
+  st = { view: 'quiz', day: n, ids: ALLQ.filter(q => q.day === n).map(q => q.id), i: 0, score: 0, ans: null, order: null };
+  show('quiz');
+  draw();
+}
+function draw(){
+  const q = ALLQ[st.ids[st.i]];
+  if(!st.order) st.order = shuffle([0, 1, 2, 3]);
+  $('qDay').textContent = st.day === -1 ? '오답 다시 풀기' : `${st.day + 1}일째 · ${DATA[st.day].t}`;
+  $('qPos').textContent = `${st.i + 1} / ${st.ids.length}`;
+  $('qDots').innerHTML = st.ids.map((_, j) => `<i class="${j <= st.i ? 'on' : ''}"></i>`).join('');
+  $('qEm').textContent = DATA[q.day].em;
+  $('qText').textContent = q.q;
+  $('qOpts').innerHTML = st.order.map((k, j) => `<button class="opt" data-k="${k}"><i>${j + 1}</i><span>${esc(q.o[k])}</span></button>`).join('');
+  $('after').classList.add('hide');
+  if(st.ans !== null) reveal(false);
+}
+$('qOpts').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if(!b || st.ans !== null) return;
+  st.ans = +b.dataset.k;
+  const q = ALLQ[st.ids[st.i]];
+  if(st.ans === 0){ st.score++; markWrong(q.id, false); }
+  else markWrong(q.id, true);
+  reveal(true);
+});
+function reveal(scroll){
+  const q = ALLQ[st.ids[st.i]], ok = st.ans === 0;
+  [...$('qOpts').children].forEach(x => {
+    const k = +x.dataset.k;
+    if(k === 0) x.classList.add('right');
+    else if(k === st.ans) x.classList.add('wrong');
+  });
+  $('verdict').textContent = ok ? '정답이에요!' : `아쉬워요! 정답은 '${q.o[0]}'`;
+  $('verdict').className = 'verdict ' + (ok ? 'r' : 'w');
+  $('qExp').textContent = q.e;
+  $('qNext').textContent = st.i < st.ids.length - 1 ? '다음 문제 →' : '결과 보기';
+  $('after').classList.remove('hide');
+  if(scroll) $('after').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('qNext').addEventListener('click', () => {
+  st.i++; st.ans = null; st.order = null;
+  if(st.i < st.ids.length){ draw(); scrollTo(0, 0); } else finish();
+});
+
+function finish(){
+  const n = st.ids.length;
+  if(st.day >= 0){
+    saveDay(st.day, st.score);
+    $('dStamp').textContent = `${st.day + 1}일째\n${st.score === n ? '만점!' : '참 잘했어요'}`;
+    $('dMsg').textContent = `${n}문제 중 ${st.score}문제 맞혔어요`;
+    $('dSub').textContent = st.day < DATA.length - 1 ? `내일은 '${DATA[st.day + 1].t}'이(가) 열려요` : '40일 탐험을 모두 마쳤어요!';
+  } else {
+    $('dStamp').textContent = `${st.score}/${n}`;
+    $('dMsg').textContent = '오답 다시 풀기 끝!';
+    $('dSub').textContent = Object.keys(sv.wrong).length ? `아직 남은 오답 ${Object.keys(sv.wrong).length}문제` : '오답 노트가 텅 비었어요 👏';
+  }
+  stats();
+  show('done');
+}
+$('dHome').addEventListener('click', home);
+$('back').addEventListener('click', home);
+
+/* ── 오답 노트 ── */
+function wrongList(){
+  setMain(0);
+  const ids = Object.keys(sv.wrong).map(Number).sort((a, b) => a - b);
+  $('wList').innerHTML = ids.length
+    ? ids.map(i => { const q = ALLQ[i]; return `<div class="li"><span class="small">${q.day + 1}일째 · ${esc(DATA[q.day].t)}</span><b>${esc(q.q)}</b><span class="ans">정답: ${esc(q.o[0])}</span></div>`; }).join('')
+    : '<p class="small">틀린 문제가 없어요!</p>';
+  $('wGo').classList.toggle('hide', !ids.length);
+  show('wrong');
+}
+$('mWrong').addEventListener('click', wrongList);
+$('wGo').addEventListener('click', () => {
+  const ids = shuffle(Object.keys(sv.wrong).map(Number)).slice(0, 10);
+  if(!ids.length) return;
+  st = { view: 'quiz', day: -1, ids, i: 0, score: 0, ans: null, order: null };
+  show('quiz');
+  draw();
+});
+
+/* ── 부모용 전체 보기 ── */
+function allView(){
+  $('aNav').innerHTML = DATA.map((d, i) => `<a href="#" data-d="${i}" style="border-bottom:3px solid ${UNITS[d.u][1]}">${i + 1}일</a>`).join('');
+  $('aList').innerHTML = DATA.map((d, i) =>
+    `<div class="dayh" id="ad${i}"><span>${d.em}</span><span>${i + 1}일 · ${esc(d.t)}</span></div>` +
+    `<button class="go ghost" data-w="${i}" style="min-height:44px;margin:4px 0" type="button">📖 ${i + 1}일 웹툰 보기</button>` +
+    `<div class="small">${esc(UNITS[d.u][0])}</div>` +
+    `<div class="li" style="border-color:${UNITS[d.u][1]}"><b>개념 카드</b>${d.c.map(x => '· ' + esc(x)).join('<br>')}</div>` +
+    `<div class="know" style="margin-top:8px">${knowHTML(d)}</div>` +
+    ALLQ.filter(q => q.day === i).map((q, j) =>
+      `<div class="li"><b>${j + 1}. ${esc(q.q)}</b><span class="small">${q.o.map((o, k) => k ? esc(o) : `<span class="ans">${esc(o)} ✓</span>`).join(' · ')}</span><div class="small" style="margin-top:4px">💡 ${esc(q.e)}</div></div>`
+    ).join('')
+  ).join('');
+  show('all');
+}
+function pinHash(v){
+  let x = 0; const s = 'pin:' + v;
+  for(let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0;
+  return 'h' + (x >>> 0).toString(16).padStart(8, '0');
+}
+const getPin = () => store.get(KEY.pin);
+const setPin = v => store.set(KEY.pin, v);
+let pin = { mode: 'check', first: '' };
+function lock(mode){
+  pin = { mode, first: '' };
+  setMain(0);
+  const t = {
+    check: ['부모용 비밀번호', '전체 문제와 정답을 보려면 비밀번호 4자리를 입력하세요.'],
+    set: ['비밀번호 정하기', '처음 한 번만 부모님이 정해 주세요. 정답 화면을 열 때마다 물어봐요.'],
+    old: ['비밀번호 바꾸기', '지금 비밀번호를 먼저 입력하세요.'],
+    new: ['새 비밀번호', '새 비밀번호 4자리를 입력하세요.']
+  }[mode];
+  $('pTitle').textContent = t[0];
+  $('pSub').textContent = t[1];
+  $('pErr').textContent = '';
+  $('pIn').value = '';
+  show('lock');
+  setTimeout(() => $('pIn').focus(), 50);
+}
+function openAll(){ getPin() ? lock('check') : lock('set'); }
+$('pForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('pIn').value.trim();
+  if(!/^\d{4}$/.test(v)){ $('pErr').textContent = '숫자 4자리를 입력하세요.'; return; }
+  const hv = pinHash(v);
+  if(pin.mode === 'check'){
+    if(hv === getPin()) allView();
+    else { $('pErr').textContent = '비밀번호가 맞지 않아요.'; $('pIn').value = ''; }
+  } else if(pin.mode === 'old'){
+    if(hv === getPin()) lock('new');
+    else { $('pErr').textContent = '비밀번호가 맞지 않아요.'; $('pIn').value = ''; }
+  } else if(!pin.first){
+    pin.first = v;
+    $('pSub').textContent = '확인을 위해 한 번 더 입력하세요.';
+    $('pErr').textContent = '';
+    $('pIn').value = '';
+  } else if(pin.first === v){
+    setPin(hv);
+    allView();
+  } else {
+    pin.first = '';
+    $('pErr').textContent = '두 번 입력한 숫자가 달라요. 처음부터 다시 입력하세요.';
+    $('pSub').textContent = pin.mode === 'set' ? '비밀번호 4자리를 정해 주세요.' : '새 비밀번호 4자리를 입력하세요.';
+    $('pIn').value = '';
+  }
+});
+$('mAll').addEventListener('click', openAll);
+$('mAll2').addEventListener('click', openAll);
+$('pChange').addEventListener('click', () => lock('old'));
+$('aList').addEventListener('click', e => {
+  const b = e.target.closest('[data-w]');
+  if(b) learn(+b.dataset.w, true);
+});
+$('aNav').addEventListener('click', e => {
+  const a = e.target.closest('[data-d]');
+  if(!a) return;
+  e.preventDefault();
+  $('ad' + a.dataset.d).scrollIntoView();
+});
+
+/* 시작: 저장된 기록은 읽기만 하고 첫 화면을 그려요 */
+loadState();
+home();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
+}
+</script>
+</body>
+</html>
