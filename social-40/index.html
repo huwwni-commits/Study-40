@@ -273,7 +273,7 @@ const KEY = {
   pin: 'social40_pin'
 };
 /* 정·오답 리액션 사진(지호 사진). 사진 파일을 넣은 뒤 { ok: 'assets/ch/react_smile.png', bad: 'assets/ch/react_frown.png' } 로 바꿔요. 비어 있으면 반응 없이 조용히 숨김 */
-const REACT = {};
+const REACT = { ok: 'assets/ch/react_smile.png', bad: 'assets/ch/react_frown.png' };
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },

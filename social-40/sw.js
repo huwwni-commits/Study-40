@@ -1,5 +1,5 @@
 /** 40일 사회 탐험 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'social40-v2';
+const CACHE = 'social40-v3';
 const CORE = [
   "./",
   "./index.html",
@@ -32,7 +32,9 @@ const CORE = [
   "./assets/ch/point.png",
   "./assets/ch/pray.png",
   "./assets/ch/show.png",
-  "./assets/ch/wow.png"
+  "./assets/ch/wow.png",
+  "./assets/ch/react_smile.png",
+  "./assets/ch/react_frown.png"
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
