@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="40일 사회 탐험">
+<meta name="theme-color" content="#1a7d52">
+<meta name="description" content="초등 사회 핵심을 40일 동안 웹툰과 퀴즈로 탐험하는 학습 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>40일 사회 탐험</title>
 <style>
 /* 40일 사회 탐험 — 지호와 뭉치 쌤의 사회 탐험 여권
@@ -611,6 +619,11 @@ $('aNav').addEventListener('click', e => {
 loadState();
 home();
 })();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
+}
 </script>
 </body>
 </html>
