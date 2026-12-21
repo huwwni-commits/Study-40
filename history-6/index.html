@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="지호의 역사 탐험">
 <meta name="theme-color" content="#f2c230">
-<meta name="description" content="지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 고려 말까지 여행하는 한국사 웹툰 · 퀴즈 · 유물 카드 수집 앱">
+<meta name="description" content="지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 조선·근현대사까지 12화를 여행하는 한국사 웹툰 · 퀴즈 · 유물 카드 수집 앱">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -18,7 +18,7 @@
 <style>
 /* 지호의 역사 탐험 — 지호와 아빠의 시간 나침반 한국사 웹툰
    표지: 금빛 여권 + 시간 소용돌이 표지 그림. 본문: 만화 칸(말풍선·시대 배경 일러스트·역사 확인 메모)
-   + 📜 오늘의 역사 기본 지식 + 아빠의 깜짝 퀴즈(정·오답 지호 사진 리액션) + 유물 카드 6종 수집.
+   + 📜 오늘의 역사 기본 지식 + 아빠의 깜짝 퀴즈(정·오답 지호 사진 리액션) + 유물 카드 12종 수집.
    외부 인터넷 없이 data.js 와 assets/ 안의 그림만 읽어요. 폰트는 내장 Pretendard · Jua · Black Han Sans · Hahmlet 이름만 씁니다. */
 
 :root{
@@ -290,9 +290,9 @@ function home(){
   app.innerHTML =
   `<header class="cover"><div class="wrap">
     <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>지호의 역사 탐험</h1></div>
-    <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 고려까지</p>
+    <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 근현대사까지</p>
     <div class="heroCard"><img src="assets/bg/cover.webp" width="1000" height="750" alt="시간 소용돌이 앞에서 빛나는 시간 나침반을 든 지호와 아빠"></div>
-    <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/6</span><span class="stat">유물 카드 <b>${cardN}</b>/6</span></div>
+    <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/${EPISODES.length}</span><span class="stat">유물 카드 <b>${cardN}</b>/${EPISODES.length}</span></div>
     <button class="go" id="go" type="button">${started ? `이어 읽기 · ${next.no}화 ${esc(next.title)}` : '1화부터 읽기'}</button>
   </div></header>
   <main class="wrap home">
@@ -316,7 +316,7 @@ function home(){
       </div>
     </section>
 
-    <section><h2>내 유물 카드 ${cardN}/6</h2>
+    <section><h2>내 유물 카드 ${cardN}/${EPISODES.length}</h2>
       <div class="cards">${EPISODES.map(e => sv.cards[e.id]
         ? `<div class="cd"><img src="${e.cardImg}" width="420" height="420" alt="${esc(e.card)}"><b>${esc(e.card)}</b><small>${esc(e.cardSub)}</small></div>`
         : `<div class="cd no"><div class="qm" aria-hidden="true">?</div><b>???</b><small>퀴즈를 풀면 열려요</small></div>`).join('')}
@@ -450,7 +450,7 @@ function updateProgress(){
 addEventListener('scroll', updateProgress, { passive: true });
 addEventListener('resize', updateProgress);
 
-/* 경로: #ep1 ~ #ep6 → 읽기, 그 밖에는 홈 */
+/* 경로: #ep1 ~ #ep12 → 읽기, 그 밖에는 홈 */
 function route(){
   const id = location.hash.replace(/^#/, '');
   const i = EPISODES.findIndex(e => e.id === id);
