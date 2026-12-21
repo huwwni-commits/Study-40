@@ -8,7 +8,7 @@
 | 🔬 40일 과학 탐구 | https://huwwni-commits.github.io/Study-40/science-40/ |
 | 🧭 40일 사회 탐험 | https://huwwni-commits.github.io/Study-40/social-40/ |
 | 🧮 하루 열 문제 (초등 수학 5-1) | https://huwwni-commits.github.io/Study-40/math-40/ |
-| 🏺 지호의 역사 탐험 (한국사 웹툰 1~6화) | https://huwwni-commits.github.io/Study-40/history-6/ |
+| 🏺 지호의 역사 탐험 (한국사 웹툰 1~12화 · 구석기~근현대사) | https://huwwni-commits.github.io/Study-40/history-6/ |
 
 ## 폴더 구조
 
