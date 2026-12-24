@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="뾰로통한 책 탐험대 캐릭터 (임시)">
+  <!-- 임시 자리표시 캐릭터. 정식 대표 캐릭터가 정해지면 이 파일만 바꾸면 돼요. -->
+  <rect width="400" height="400" rx="56" fill="#fde8e5"/>
+  <path d="M70 300 Q200 250 330 300 L330 330 Q200 285 70 330 Z" fill="#b07a45"/>
+  <path d="M200 120 Q140 92 86 104 L86 292 Q140 280 200 306 Z" fill="#fffdf7" stroke="#c9342b" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M200 120 Q260 92 314 104 L314 292 Q260 280 200 306 Z" fill="#fffdf7" stroke="#c9342b" stroke-width="10" stroke-linejoin="round"/>
+  <line x1="200" y1="120" x2="200" y2="306" stroke="#c9342b" stroke-width="8"/>
+  <path d="M126 170 L166 182" stroke="#221b12" stroke-width="8" stroke-linecap="round"/>
+  <path d="M274 170 L234 182" stroke="#221b12" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="148" cy="200" r="12" fill="#221b12"/>
+  <circle cx="252" cy="200" r="12" fill="#221b12"/>
+  <path d="M170 254 Q200 234 230 254" fill="none" stroke="#221b12" stroke-width="9" stroke-linecap="round"/>
+  <path d="M286 150 q10 18 0 26 q-10 -8 0 -26 Z" fill="#7cc4e8"/>
+  <path d="M200 120 L200 72 L232 86 L200 100" fill="#f2b705" stroke="#8a5a2d" stroke-width="5" stroke-linejoin="round"/>
+</svg>
