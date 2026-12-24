@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="웃는 책 탐험대 캐릭터 (임시)">
+  <!-- 임시 자리표시 캐릭터. 정식 대표 캐릭터가 정해지면 이 파일만 바꾸면 돼요. -->
+  <rect width="400" height="400" rx="56" fill="#e1f1e8"/>
+  <path d="M70 300 Q200 250 330 300 L330 330 Q200 285 70 330 Z" fill="#b07a45"/>
+  <path d="M200 120 Q140 92 86 104 L86 292 Q140 280 200 306 Z" fill="#fffdf7" stroke="#1c7a52" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M200 120 Q260 92 314 104 L314 292 Q260 280 200 306 Z" fill="#fffdf7" stroke="#1c7a52" stroke-width="10" stroke-linejoin="round"/>
+  <line x1="200" y1="120" x2="200" y2="306" stroke="#1c7a52" stroke-width="8"/>
+  <circle cx="148" cy="190" r="14" fill="#221b12"/>
+  <circle cx="252" cy="190" r="14" fill="#221b12"/>
+  <circle cx="153" cy="185" r="4" fill="#fff"/>
+  <circle cx="257" cy="185" r="4" fill="#fff"/>
+  <circle cx="122" cy="226" r="14" fill="#f2b705" opacity=".55"/>
+  <circle cx="278" cy="226" r="14" fill="#f2b705" opacity=".55"/>
+  <path d="M164 232 Q200 270 236 232" fill="none" stroke="#221b12" stroke-width="9" stroke-linecap="round"/>
+  <path d="M200 120 L200 72 L232 86 L200 100" fill="#f2b705" stroke="#8a5a2d" stroke-width="5" stroke-linejoin="round"/>
+</svg>
