@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="science-40/icon-192.png">
 <link rel="apple-touch-icon" href="science-40/apple-touch-icon.png">
 <style>
-:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--hist:#b8860b;--vocab:#1E7A56;--wsci:#2E7D5B;--wsoc:#B5541C;--wvoc:#1E7A56;--yel:#f2b705;--muted:#9aa4b5}
+:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--hist:#b8860b;--vocab:#1E7A56;--read:#7448b8;--wsci:#2E7D5B;--wsoc:#B5541C;--wvoc:#1E7A56;--yel:#f2b705;--muted:#9aa4b5}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171c2e;--ink:#eef5f0;--sub:#b5c4ba;--line:#2a3149;--main:#2a1c10;--muted:#7e8aa8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -37,10 +37,13 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.math{border-color:var(--math)}
 .card.hist{border-color:var(--hist)}
 .card.vocab{border-color:var(--vocab)}
+.card.reading{border-color:var(--read)}
 .card.wscience{border-color:var(--wsci)}
 .card.wsocial{border-color:var(--wsoc)}
 .card.wvocab{border-color:var(--wvocab)}
 .card .ico{width:52px;height:52px;border-radius:14px;vertical-align:middle;margin-right:8px;object-fit:cover}
+.card .ico.emoji{display:inline-grid;place-items:center;background:#efe7fb;font-size:28px;line-height:1}
+@media (prefers-color-scheme:dark){.card .ico.emoji{background:#2c2347}}
 .card .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ec;color:#157a42;margin-bottom:8px}
 .card.soon .tag{background:#fff3cd;color:#8a5a00}
 .card h3{margin:0 0 6px;font-size:21px;display:flex;align-items:center}
@@ -51,6 +54,7 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.math .go{background:var(--math)}
 .card.hist .go{background:var(--hist)}
 .card.vocab .go{background:var(--vocab)}
+.card.reading .go{background:var(--read)}
 .card.wscience .go{background:var(--wsci)}
 .card.wsocial .go{background:var(--wsoc)}
 .card.wvocab .go{background:var(--wvocab)}
@@ -110,6 +114,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
       <h3><img class="ico" src="vocab-80/icon-192.png" alt="">🔤 40일 영단어 탐험</h3>
       <p>초4~5 필수 어휘 하루 2단어 · 80단어. 발음 mp3 듣기와 2컷 만화, 퀴즈로 익혀요.</p>
       <span class="go">영단어 탐험 열기 →</span>
+    </a>
+
+    <a class="card live reading" href="./reading-sample/">
+      <span class="tag">샘플 1권 체험</span>
+      <h3><span class="ico emoji" aria-hidden="true">📚</span>지호의 책 탐험대 (샘플)</h3>
+      <p>12권 독서토론·논술 커리큘럼 미리보기 — 3번 책 『소리 질러, 운동장』으로 읽기 전 질문·읽는 중 질문·토론·논술 4단계를 체험해요.</p>
+      <span class="go">책 탐험대 열기 →</span>
     </a>
   </section>
 

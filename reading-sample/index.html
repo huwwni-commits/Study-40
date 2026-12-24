@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c7a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="지호의 책 탐험대">
+<title>지호의 책 탐험대 (샘플)</title>
+<style>
+/* 지호의 책 탐험대 (샘플) — 독서토론·논술 1권 체험 미니앱
+   이 화면이 될 수 있는 것 세 가지: ① 나무 책장 ② 모눈 독서 노트 ③ 운동장 스코어보드.
+   고른 것: '따뜻한 나무 책장 + 독서 노트' — 서재에는 주제 색으로 꽂힌 12권이 나무 선반에
+   나란히 꽂혀 있고, 질문 카드는 종이 카드, 논술 칸은 줄 노트, 완료 도장은 빨간 잉크 낙관.
+   바탕은 따뜻한 천 종이(#f6efe1), 밤에는 #14110d. 글씨는 제목 Jua · 본문 Pretendard.
+   외부 인터넷은 쓰지 않아요: data.js · assets/react_smile.webp · assets/react_frown.webp 만 읽습니다. */
+
+:root{
+  color-scheme: light dark;
+  --bg:#f6efe1; --card:#fffdf7; --card2:#fbf5e8;
+  --ink:#221b12; --sub:#6a5d4a; --line:#e2d5bd; --line2:#efe5d2;
+  --main:#1c7a52; --main-d:#156040; --main-soft:#e1f1e8; --accent-ink:#1c7a52;
+  --yellow:#f2b705; --yellow-soft:#fff3c4;
+  --red:#c9342b; --red-soft:#fde8e5;
+  --ok:#177a42; --ok-soft:#e1f4e9;
+  --wood:#b07a45; --wood-d:#8a5a2d;
+  --shadow:0 3px 0 rgba(138,90,45,.10);
+  --lineh:28px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14110d; --card:#201b14; --card2:#1a1610;
+    --ink:#f4ecdf; --sub:#c6b9a4; --line:#3d3226; --line2:#2c241b;
+    --main:#237a53; --main-d:#1a6040; --main-soft:#17301f; --accent-ink:#7fd6a8;
+    --yellow:#f2b705; --yellow-soft:#3a3014;
+    --red:#d9554c; --red-soft:#3a1c19;
+    --ok:#5fd196; --ok-soft:#15301f;
+    --wood:#8f6236; --wood-d:#66441f;
+    --shadow:0 3px 0 rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;border-radius:14px;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hide{display:none!important}
+
+/* ── 머리말 ── */
+header{position:sticky;top:0;z-index:30;background:var(--main);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.top{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.back{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;line-height:1}
+.back:active{transform:scale(.95)}
+#topTitle{flex:1;min-width:0;margin:0;font:400 clamp(21px,5.6vw,26px)/1.15 "Jua","Pretendard",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-tag{flex:none;font-weight:700;font-size:12px;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(34px + env(safe-area-inset-bottom))}
+.small{font-size:13.5px;color:var(--sub);line-height:1.5}
+h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-title .cnt{font:700 12px/1.3 "Pretendard",sans-serif;color:var(--sub);background:var(--card);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+
+/* ── 버튼 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:14px;font:700 16px/1.25 "Pretendard",sans-serif;border:2px solid transparent;background:var(--card2);color:var(--ink);transition:transform .06s, filter .15s;text-align:center}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.primary{background:var(--main);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.primary:active{filter:brightness(.94)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--card);border-color:var(--red);color:var(--red)}
+.btn.danger.solid{background:var(--red);color:#fff}
+.btn.big{width:100%;min-height:56px;font:400 21px "Jua","Pretendard",sans-serif}
+.btn.small{min-height:44px;padding:7px 14px;font-size:14.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.done{background:var(--main-soft);color:var(--accent-ink);border-color:var(--main);box-shadow:none}
+.linkbtn{min-height:44px;padding:6px 8px;font:700 13.5px "Pretendard",sans-serif;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;border-radius:10px}
+
+.pill{display:inline-block;font:700 12px/1.35 "Pretendard",sans-serif;color:var(--accent-ink);background:var(--main-soft);padding:4px 10px;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.chip{font:700 12.5px/1.35 "Pretendard",sans-serif;color:var(--sub);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+
+/* ── 책 표지(책등) ── */
+.cover{position:relative;display:flex;flex-direction:column;color:#fff;overflow:hidden;border-radius:5px 10px 10px 5px;padding:9px 8px 9px 14px;
+  background:linear-gradient(155deg, rgba(255,255,255,.20), rgba(0,0,0,.24)), var(--c,#1a7d52);
+  box-shadow:inset 7px 0 0 rgba(0,0,0,.18), inset -2px 0 0 rgba(255,255,255,.22), 0 4px 8px rgba(0,0,0,.20);
+  text-align:left;transition:transform .08s}
+.cover .no{font:700 10.5px/1 "Pretendard",sans-serif;opacity:.85;letter-spacing:.03em}
+.cover .em{font-size:24px;line-height:1;margin:5px 0 4px}
+.cover .nm{font:400 13px/1.22 "Jua","Pretendard",sans-serif;word-break:keep-all}
+.cover .au{font:600 10.5px/1.2 "Pretendard",sans-serif;opacity:.92;margin-top:auto;padding-top:4px}
+.cover .ribbon{position:absolute;top:5px;right:-1px;background:var(--yellow);color:#3a2a00;font:700 9.5px/1 "Pretendard",sans-serif;padding:4px 6px;border-radius:6px 0 0 6px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cover .ribbon.soon{background:rgba(255,255,255,.92);color:#3a2f20}
+.hero-cover{flex:none;width:108px;aspect-ratio:3/4.25;padding:11px 10px 11px 17px}
+.hero-cover .no{font-size:11.5px}
+.hero-cover .em{font-size:34px;margin:8px 0 6px}
+.hero-cover .nm{font-size:15px;line-height:1.25}
+.hero-cover .au{font-size:11.5px}
+.hero-cover .ribbon{font-size:10px;padding:4px 7px;top:7px}
+
+/* ── 서재(홈) ── */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.hero-top{display:flex;gap:14px;align-items:flex-start}
+.hero-info{flex:1;min-width:0}
+.hero-info h2{font:400 24px/1.2 "Jua","Pretendard",sans-serif;margin:6px 0 3px;word-break:keep-all}
+.meta{font-size:13px;color:var(--sub);margin:0;line-height:1.45}
+.sum{font-size:14.5px;line-height:1.55;margin:8px 0 0;word-break:keep-all}
+.prog{margin-top:14px}
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:14px;margin-bottom:6px}
+.prog-head b{font:400 19px "Jua","Pretendard",sans-serif}
+.bar{height:10px;border-radius:999px;background:var(--line2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--main),#4bb37f);border-radius:999px;transition:width .35s}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;border-radius:12px;background:var(--card2);border:1.5px dashed var(--line);font:700 12px/1.2 "Pretendard",sans-serif;color:var(--sub);text-align:center}
+.st b{font:400 16px "Jua","Pretendard",sans-serif;display:block;line-height:1.1}
+.st.done{background:var(--main);border:1.5px solid var(--main);color:#fff}
+.st.done b::after{content:" ✓"}
+.st.now{border:2px solid var(--yellow);background:var(--yellow-soft);color:var(--ink)}
+.cta-row{display:grid;gap:8px;margin-top:14px}
+.cta-row .btn.ghost{min-height:46px}
+.hero-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+.sec{margin-top:26px}
+.shelves{display:grid;gap:14px;margin-top:12px}
+.shelf{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 12px 12px;box-shadow:var(--shadow)}
+.shelf-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.theme-chip{font:400 14px/1.2 "Jua","Pretendard",sans-serif;color:#fff;background:var(--c);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.shelf-head h3{font:400 18px/1.2 "Jua","Pretendard",sans-serif;margin:0}
+.theme-q{flex-basis:100%;margin:0;font-size:13px;color:var(--sub);line-height:1.45}
+.shelf-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end;padding:0 3px 13px;position:relative}
+.shelf-books::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:9px;border-radius:4px;background:linear-gradient(180deg,var(--wood),var(--wood-d));box-shadow:0 3px 4px rgba(0,0,0,.18)}
+.bk{display:block;padding:0;background:none;border:0;text-align:left;border-radius:8px 8px 4px 4px}
+.bk .cover{width:100%;aspect-ratio:3/4.3}
+.bk .cover .nm{font-size:clamp(11px,3.25vw,13.5px)}
+.bk.now .cover{outline:3px solid var(--yellow);outline-offset:2px}
+.bk.soon .cover{filter:saturate(.82) brightness(.97)}
+.bk:active .cover{transform:translateY(2px)}
+.bk.now:active .cover{transform:translateY(2px)}
+
+/* ── 책 소개 & 4단계 지도 ── */
+.brief{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.bi-top{display:flex;gap:14px;align-items:flex-start}
+.brief .sum,.brief .why{margin-top:12px}
+.brief .sum b,.why b{display:block;font:400 15px/1.3 "Jua","Pretendard",sans-serif;color:var(--accent-ink);margin-bottom:2px}
+.brief .sum{font-size:14.5px;line-height:1.55;margin-bottom:0}
+.why{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
+.why p{margin:0}
+.map{display:grid;gap:8px}
+.map-step{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;min-height:68px;box-shadow:var(--shadow);width:100%}
+.map-step:active{transform:translateY(1px)}
+.mp-no{flex:none;width:40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:400 20px "Jua","Pretendard",sans-serif}
+.mp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mp-main b{font:400 18px/1.25 "Jua","Pretendard",sans-serif;color:var(--ink)}
+.mp-main small{font-size:12.5px;line-height:1.4;color:var(--sub)}
+.mp-state{flex:none;font:700 11.5px/1.2 "Pretendard",sans-serif;color:var(--sub);background:var(--card2);border-radius:999px;padding:5px 8px;white-space:nowrap}
+.map-step.done .mp-no{background:var(--ok)}
+.map-step.done .mp-state{color:var(--ok);background:var(--ok-soft)}
+.map-step.next{border:2px solid var(--yellow);background:var(--yellow-soft)}
+.map-step.next .mp-state{color:var(--ink);background:rgba(255,255,255,.55)}
+
+/* ── 단계 바로 가기 ── */
+.stepnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.stepnav button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:700 12px/1.2 "Pretendard",sans-serif;color:var(--sub);padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stepnav button b{font:400 17px/1.1 "Jua","Pretendard",sans-serif;display:block}
+.stepnav button.on{border-color:var(--main);background:var(--main);color:#fff}
+.stepnav button.done:not(.on){border-color:var(--main);color:var(--accent-ink);background:var(--main-soft)}
+
+/* ── 단계 머리 & 질문 카드 ── */
+.stage-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.sh-no{flex:none;width:44px;height:44px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:400 22px "Jua","Pretendard",sans-serif}
+.stage-head h2{font:400 23px/1.2 "Jua","Pretendard",sans-serif;margin:1px 0 2px}
+.stage-head .small{margin:0}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--shadow)}
+.qcard.dur.read{border-color:var(--main);background:linear-gradient(0deg,var(--main-soft),var(--main-soft)) padding-box,var(--card) border-box}
+.qno{display:inline-block;font:400 14px/1.2 "Jua","Pretendard",sans-serif;color:#fff;background:var(--main);border-radius:999px;padding:4px 11px}
+.type-chip{font:700 11.5px/1.2 "Pretendard",sans-serif;color:var(--accent-ink);background:var(--main-soft);border-radius:999px;padding:4px 9px}
+.qtext{font:700 16.5px/1.5 "Pretendard",sans-serif;margin:6px 0 10px;word-break:keep-all}
+.ta{width:100%;min-height:76px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font:16px/1.55 "Pretendard",sans-serif;padding:10px 12px;display:block;word-break:normal;overflow-wrap:anywhere}
+.ta::placeholder{color:var(--sub);opacity:.78}
+.ta:focus{outline:3px solid var(--yellow);outline-offset:1px;border-color:var(--main)}
+.stage-foot{display:grid;gap:8px;margin-top:14px}
+
+.dur-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.range-chip{font:700 12.5px/1.35 "Pretendard",sans-serif;color:var(--accent-ink);background:var(--main-soft);padding:5px 10px;border-radius:12px;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:5px 12px 5px 7px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:700 13.5px "Pretendard",sans-serif;color:var(--sub)}
+.toggle .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent;background:var(--card2);line-height:1}
+.toggle[aria-checked="true"]{border-color:var(--main);color:var(--accent-ink);background:var(--main-soft)}
+.toggle[aria-checked="true"] .tick{background:var(--main);border-color:var(--main);color:#fff}
+
+/* ── 토론 ── */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:5px;margin-top:10px}
+.seg-btn{min-height:56px;border-radius:12px;font:700 14px/1.2 "Pretendard",sans-serif;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.seg-btn small{font-weight:600;font-size:10.5px;opacity:.85;line-height:1.2}
+.seg-btn.on{background:var(--main);color:#fff}
+.timer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;text-align:center;box-shadow:var(--shadow)}
+.timer-face{font:400 52px/1 "Jua","Pretendard",sans-serif;letter-spacing:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.timer-face.run{color:var(--accent-ink)}
+.timer-face.end{color:var(--red)}
+.timer-bar{height:8px;border-radius:999px;background:var(--line2);overflow:hidden;margin:10px 0}
+.timer-bar i{display:block;height:100%;width:100%;background:var(--yellow);transition:width .25s linear}
+.timer-btns{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px}
+.timer-btns .btn{min-height:48px;padding:8px 4px;font-size:14px}
+.side-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.side{min-height:62px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font:700 16px/1.2 "Pretendard",sans-serif;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:var(--ink)}
+.side small{font-weight:600;font-size:11.5px;color:var(--sub);line-height:1.25}
+.side.pro[aria-pressed="true"]{background:#2b6cb0;border-color:#2b6cb0;color:#fff}
+.side.pro[aria-pressed="true"] small{color:rgba(255,255,255,.92)}
+.side.con[aria-pressed="true"]{background:#b34e24;border-color:#b34e24;color:#fff}
+.side.con[aria-pressed="true"] small{color:rgba(255,255,255,.92)}
+
+/* ── 논술 ── */
+.brief .kind{display:inline-block;font:400 14px/1.25 "Jua","Pretendard",sans-serif;color:#fff;background:var(--main);padding:5px 11px;border-radius:999px}
+.topic{font:400 20px/1.4 "Jua","Pretendard",sans-serif;margin:10px 0 10px;word-break:keep-all}
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brief-box{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;color:var(--sub)}
+.brief-box b{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin-bottom:1px}
+.brief-box .big{font:400 19px "Jua","Pretendard",sans-serif;color:var(--ink)}
+.cond-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.cond-tags span{font-size:12.5px;font-weight:700;background:var(--yellow-soft);color:var(--ink);border-radius:8px;padding:4px 9px}
+.editor{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.counter{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:8px}
+.counter b{font:400 18px "Jua","Pretendard",sans-serif;color:var(--ink)}
+.essay-bar i{background:linear-gradient(90deg,#d99e00,var(--yellow))}
+.essay-bar i.ok{background:linear-gradient(90deg,var(--main),#4bb37f)}
+.essay-bar .mark{position:absolute;top:-2px;bottom:-2px;left:70%;width:2px;background:var(--ink);opacity:.45}
+.ta.essay-ta{min-height:290px;font-size:16px;line-height:var(--lineh);padding:8px 12px;border-radius:12px;
+  background-color:var(--card2);
+  background-image:repeating-linear-gradient(180deg, transparent 0 27px, var(--line2) 27px 28px);
+  background-position:0 7px}
+.ta.essay-ta:focus{background-color:var(--card)}
+.checks{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+.checks h3{font:400 18px "Jua","Pretendard",sans-serif;margin:0 0 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.checks h3 .cnt2{font:700 12.5px "Pretendard",sans-serif;color:var(--sub)}
+.chk{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 0;cursor:pointer;font-size:15.5px;font-weight:600;border-bottom:1px dashed var(--line);position:relative}
+.chk:last-child{border-bottom:0}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chk .box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--card2);display:grid;place-items:center;color:transparent;font-size:16px;font-weight:800;line-height:1}
+.chk input:checked + .box{background:var(--main);border-color:var(--main);color:#fff}
+.chk input:focus-visible + .box{outline:3px solid var(--yellow);outline-offset:2px}
+.chk.auto{cursor:default;color:var(--sub);font-weight:700}
+.chk.auto .box{border-style:dashed;color:var(--sub);font-weight:700}
+.chk.auto.ok{color:var(--accent-ink)}
+.chk.auto.ok .box{background:var(--ok-soft);border:2px solid var(--ok);color:var(--ok)}
+.chk.auto small{font-weight:600;font-size:12px;color:var(--sub)}
+.submit-row{margin-top:14px;display:grid;gap:6px}
+
+.react-banner{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--main);border-radius:18px;padding:12px;margin-top:12px;box-shadow:var(--shadow)}
+.react-banner.frown{border-color:var(--red)}
+.react-img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--line)}
+.react-banner .rb-title{font:400 19px/1.35 "Jua","Pretendard",sans-serif;display:block}
+.react-banner p{font-size:13.5px;margin:3px 0 8px;line-height:1.5;color:var(--sub)}
+.react-banner .row{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── 완료 화면 ── */
+.done-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 16px 18px;text-align:center;box-shadow:var(--shadow)}
+.stamp-wrap{position:relative;width:168px;height:168px;margin:0 auto 12px}
+.done-photo{width:168px;height:168px;object-fit:cover;border-radius:22px;border:3px solid var(--main);display:block}
+.done-photo.frown{border-color:var(--red)}
+.stamp{position:absolute;right:-18px;bottom:-12px;border:3px solid var(--red);color:var(--red);background:rgba(255,253,247,.93);font:400 21px/1.2 "Jua","Pretendard",sans-serif;padding:6px 12px;border-radius:10px;letter-spacing:2px;animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@media (prefers-color-scheme:dark){.stamp{background:rgba(32,27,20,.93)}}
+@keyframes stampIn{0%{transform:rotate(-12deg) scale(2.4);opacity:0}70%{transform:rotate(-12deg) scale(.94);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
+.done-card h2{font:400 28px/1.2 "Jua","Pretendard",sans-serif;margin:8px 0 4px}
+.done-msg{font-size:14.5px;color:var(--sub);margin:0 auto 10px;max-width:310px;line-height:1.55}
+.done-quote{background:var(--card2);border-left:4px solid var(--main);border-radius:8px;padding:9px 12px;text-align:left;font-size:13.5px;line-height:1.55;margin:10px 0;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+.done-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 14px}
+.done-actions{display:grid;gap:8px}
+.done-actions .btn.ghost{min-height:46px}
+
+/* ── 기록 보관함 ── */
+.arc-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.arc-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-top:10px;box-shadow:var(--shadow)}
+.arc-card h3{font:400 19px/1.3 "Jua","Pretendard",sans-serif;margin:0 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.arc-meta{font-size:12px;color:var(--sub);font-weight:600;line-height:1.4}
+.arc-item{padding:10px 0;border-bottom:1px dashed var(--line)}
+.arc-item:last-child{border-bottom:0;padding-bottom:2px}
+.arc-q{font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px;color:var(--ink);word-break:keep-all}
+.arc-a{font-size:14.5px;line-height:1.6;white-space:pre-wrap;margin:0;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+.arc-a.empty{color:var(--sub);font-style:italic}
+.arc-essay{font-size:15px;line-height:1.72;white-space:pre-wrap;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:6px;word-break:normal;overflow-wrap:anywhere}
+.danger{margin-top:20px;background:var(--card);border:1.5px solid var(--red);border-radius:18px;padding:14px}
+.danger h3{font:400 18px "Jua","Pretendard",sans-serif;margin:0 0 2px;color:var(--red)}
+.danger .btn{margin-top:2px}
+.confirm{margin-top:10px;background:var(--red-soft);border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+.confirm .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+/* ── 책 소개 모달 ── */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal-back{position:absolute;inset:0;background:rgba(20,15,8,.55)}
+.sheet{position:relative;width:100%;max-width:480px;max-height:86vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:slideUp .22s ease-out}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}
+.sheet .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:18px;font-weight:800;display:grid;place-items:center}
+.sheet h3{font:400 23px/1.3 "Jua","Pretendard",sans-serif;margin:8px 30px 4px 0;word-break:keep-all}
+.sheet .meta{margin-bottom:8px}
+.sheet .sum{font-size:15px;margin:8px 0}
+.modal-note{background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin:10px 0 12px}
+.modal-note b{display:block;font:400 15px "Jua","Pretendard",sans-serif;margin-bottom:2px}
+.sheet .btn.big{font-size:19px;min-height:52px}
+@media (min-width:520px){.modal{align-items:center;padding:16px}.sheet{border-radius:22px}}
+
+/* ── 토스트 ── */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:calc(100vw - 32px);background:#221b12;color:#fff;font:700 14px/1.45 "Pretendard",sans-serif;padding:11px 16px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center;animation:toastIn .2s}
+@media (prefers-color-scheme:dark){.toast{background:#f4ecdf;color:#221b12}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ── 넓은 화면 ── */
+@media (min-width:760px){
+  html[data-wide] .top, html[data-wide] main{max-width:880px}
+  html[data-wide] .shelves{grid-template-columns:1fr 1fr}
+  html[data-wide] #view-intro, html[data-wide] #view-pre, html[data-wide] #view-during,
+  html[data-wide] #view-debate, html[data-wide] #view-essay, html[data-wide] #view-done,
+  html[data-wide] #view-archive, html[data-wide] .stepnav{max-width:680px;margin-left:auto;margin-right:auto}
+  html[data-wide] .hero-top{gap:18px}
+  html[data-wide] .hero-cover{width:124px}
+  html[data-wide] .bk .cover .no{font-size:12px}
+  html[data-wide] .bk .cover .em{font-size:32px}
+  html[data-wide] .bk .cover .nm{font-size:16px}
+  html[data-wide] .bk .cover .au{font-size:12.5px}
+  html[data-wide] .bk .cover .ribbon{font-size:11px;padding:5px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button id="btnBack" class="back hide" aria-label="뒤로 가기">←</button>
+    <h1 id="topTitle">지호의 책 탐험대</h1>
+    <span id="topTag" class="top-tag">샘플 1권</span>
+  </div>
+</header>
+
+<main id="app">
+  <nav id="stepNav" class="stepnav hide" aria-label="4단계 바로 가기"></nav>
+  <section id="view-home" class="view"></section>
+  <section id="view-intro" class="view hide"></section>
+  <section id="view-pre" class="view hide"></section>
+  <section id="view-during" class="view hide"></section>
+  <section id="view-debate" class="view hide"></section>
+  <section id="view-essay" class="view hide"></section>
+  <section id="view-done" class="view hide"></section>
+  <section id="view-archive" class="view hide"></section>
+</main>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-back" id="modalBack"></div>
+  <div class="sheet" role="document">
+    <button class="x" id="modalClose" aria-label="닫기">✕</button>
+    <span class="pill" id="modalPill"></span>
+    <h3 id="modalTitle"></h3>
+    <p class="meta" id="modalMeta"></p>
+    <p class="sum" id="modalSum"></p>
+    <div class="modal-note" id="modalNote"></div>
+    <button class="btn primary big" id="modalOk">알겠어요</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── 저장: 바뀔 때만 항목별 키 하나씩 localStorage에 저장 ──
+   read12.book.sori.pre.q0 / pre.q1 / pre.q2 / pre.done
+   read12.book.sori.during.g0 / during.a0 / during.done
+   read12.book.sori.debate.mode / debate.d0.side / debate.d0.note / debate.d0.text / debate.done
+   read12.book.sori.essay.text / essay.c0~2 / essay.done
+   시작할 때는 읽기만 하고, 페이지가 열릴 때 덮어쓰지 않습니다. */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
+  keys(){
+    const out = [];
+    try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.indexOf('read12.') === 0) out.push(k); } }catch(e){}
+    return out;
+  }
+};
+const ss = {
+  get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+};
+
+const D = window.READING12;
+const THEMES = D.themes;
+const BOOKS = D.books;
+const B = BOOKS.find(b => b.id === 'sori');
+const PREFIX = 'read12.book.sori.';
+const K = {
+  preQ: i => PREFIX + 'pre.q' + i,
+  preDone: PREFIX + 'pre.done',
+  durG: i => PREFIX + 'during.g' + i,
+  durA: i => PREFIX + 'during.a' + i,
+  durDone: PREFIX + 'during.done',
+  mode: PREFIX + 'debate.mode',
+  debSide: i => PREFIX + 'debate.d' + i + '.side',
+  debNote: i => PREFIX + 'debate.d' + i + '.note',
+  debText: i => PREFIX + 'debate.d' + i + '.text',
+  debDone: PREFIX + 'debate.done',
+  essText: PREFIX + 'essay.text',
+  essC: i => PREFIX + 'essay.c' + i,
+  essDone: PREFIX + 'essay.done'
+};
+const state = {
+  pre: { q: ['', '', ''], done: null },
+  during: { g: [false, false, false], a: ['', '', ''], done: null },
+  debate: { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null },
+  essay: { text: '', c: [false, false, false], done: null }
+};
+const jparse = raw => { if(!raw) return null; try{ const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; } };
+
+function loadState(){
+  for(let i = 0; i < 3; i++){
+    state.pre.q[i] = store.get(K.preQ(i)) || '';
+    state.during.a[i] = store.get(K.durA(i)) || '';
+    state.during.g[i] = store.get(K.durG(i)) === '1';
+    state.debate.side[i] = store.get(K.debSide(i)) || '';
+    state.debate.note[i] = store.get(K.debNote(i)) || '';
+    state.debate.text[i] = store.get(K.debText(i)) || '';
+    state.essay.c[i] = store.get(K.essC(i)) === '1';
+  }
+  state.pre.done = jparse(store.get(K.preDone));
+  state.during.done = jparse(store.get(K.durDone));
+  state.debate.done = jparse(store.get(K.debDone));
+  state.essay.done = jparse(store.get(K.essDone));
+  state.essay.text = store.get(K.essText) || '';
+  const m = store.get(K.mode);
+  if(m === 'together' || m === 'alone') state.debate.mode = m;
+}
+
+const isoNow = () => new Date().toISOString();
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
+const ESSAY_NEED = Math.ceil(B.essay.length * 0.7);
+
+/* ── 단계와 진행 ── */
+const STAGES = [
+  { k: 'pre', no: '①', nav: '읽기 전', name: '읽기 전 질문', desc: '질문 3개 · 책을 펼치기 전에 내 생각 열기' },
+  { k: 'during', no: '②', nav: '읽는 중', name: '읽는 중 질문', desc: '구간 3개 · 읽은 구간 체크 + 짧은 생각' },
+  { k: 'debate', no: '③', nav: '토론', name: '토론', desc: '주제 3개 · 부모와 함께(3분 타이머) 또는 혼자 쓰기' },
+  { k: 'essay', no: '④', nav: '논술', name: '논술 쓰기', desc: '제안문 · 400자(70%=280자) · 조건 3가지' }
+];
+const stageDone = k => k === 'pre' ? !!state.pre.done : k === 'during' ? !!state.during.done : k === 'debate' ? !!state.debate.done : !!state.essay.done;
+const doneCount = () => STAGES.filter(s => stageDone(s.k)).length;
+function nextStage(){
+  if(!state.pre.done) return 'pre';
+  if(!state.during.done) return 'during';
+  if(!state.debate.done) return 'debate';
+  if(!state.essay.done) return 'essay';
+  return 'done';
+}
+
+/* ── 책 표지 그리기 ── */
+function coverHTML(b, cls){
+  const t = themeOf(b.theme);
+  return `<div class="cover ${cls || ''}" style="--c:${t.color}">
+    <span class="no">${String(b.no).padStart(2, '0')}</span>
+    <span class="em" aria-hidden="true">${b.emoji}</span>
+    <span class="nm">${esc(b.coverTitle || b.title)}</span>
+    <span class="au">${esc(b.author)}</span>
+    ${b.sample ? '<span class="ribbon">샘플</span>' : '<span class="ribbon soon">추가 예정</span>'}
+  </div>`;
+}
+
+/* ── 서재(홈) ── */
+function renderHome(){
+  const t = themeOf(B.theme);
+  const n = doneCount();
+  const pct = Math.round(n / 4 * 100);
+  const next = nextStage();
+  const nextMeta = STAGES.find(s => s.k === next);
+  let mainLabel = '책 펼치기', mainGo = 'intro';
+  if(n === 4){ mainLabel = '완성한 글 다시 보기'; mainGo = 'done'; }
+  else if(n > 0){ mainLabel = '이어서 하기 — ' + nextMeta.nav; mainGo = next; }
+
+  $('view-home').innerHTML = `
+  <article class="hero">
+    <div class="hero-top">
+      ${coverHTML(B, 'hero-cover')}
+      <div class="hero-info">
+        <span class="pill">${t.emoji} ${esc(t.name)} · 3번 책 샘플</span>
+        <h2>${esc(B.title)}</h2>
+        <p class="meta">${esc(B.authorFull)}<br>${esc(B.publisherShort)} · ${esc(B.pages)}</p>
+        <p class="sum">${esc(B.summary)}</p>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="prog-head"><b>${n} / 4 단계</b><span>${pct}%</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-label="4단계 진행"><i style="width:${pct}%"></i></div>
+      <div class="steps4">
+        ${STAGES.map(s => `<div class="st ${stageDone(s.k) ? 'done' : ''} ${(!stageDone(s.k) && n < 4 && next === s.k) ? 'now' : ''}"><b>${s.no}</b>${s.nav}</div>`).join('')}
+      </div>
+    </div>
+    <div class="cta-row">
+      <button class="btn primary big" data-go="${mainGo}">${mainLabel}</button>
+      <button class="btn ghost" data-go="intro">책 소개 · 4단계 지도</button>
+    </div>
+    <div class="hero-foot">
+      <button class="linkbtn" data-act="sample">✨ 예시 답안 채워 보기</button>
+      <button class="linkbtn" data-go="archive">📚 기록 보관함</button>
+    </div>
+  </article>
+
+  <section class="sec">
+    <h2 class="sec-title">12권 커리큘럼 미리보기 <span class="cnt">4묶음 × 3권</span></h2>
+    <p class="small" style="margin:0 0 4px">4개 주제 묶음 × 3권, 모두 12권이에요. 3번 책으로 먼저 4단계를 체험해 보고, 나머지 11권은 샘플 이후 차례로 추가될 예정이에요. 책을 누르면 한 줄 소개를 볼 수 있어요.</p>
+    <div class="shelves">
+      ${THEMES.map(th => `
+        <section class="shelf" style="--c:${th.color}">
+          <div class="shelf-head">
+            <span class="theme-chip">${th.emoji} ${esc(th.name)}</span>
+            <h3>${esc(th.sub)}</h3>
+            <p class="theme-q">중심 질문 — “${esc(th.q)}”</p>
+          </div>
+          <div class="shelf-books">
+            ${BOOKS.filter(b => b.theme === th.id).map(b => b.sample
+              ? `<button class="bk now" data-go="intro" aria-label="${esc(b.title)} — 샘플 열기">${coverHTML(b)}</button>`
+              : `<button class="bk soon" data-book="${b.id}" aria-label="${esc(b.title)} — 한 줄 소개 보기">${coverHTML(b)}</button>`
+            ).join('')}
+          </div>
+        </section>`).join('')}
+    </div>
+  </section>
+  <p class="small" style="text-align:center;margin:16px 0 0">12권 × 4단계(읽기 전 3 · 읽는 중 3 · 토론 3 · 논술 1) = 모두 120문항</p>`;
+}
+
+/* ── 책 소개 & 4단계 지도 ── */
+function renderIntro(){
+  const t = themeOf(B.theme);
+  const next = nextStage();
+  const nm = STAGES.find(s => s.k === next);
+  let cta;
+  if(next === 'done') cta = '완성 화면 보기';
+  else if(doneCount() === 0) cta = '① 읽기 전 질문 시작하기';
+  else cta = nm.no + ' ' + nm.name + ' 이어하기';
+
+  $('view-intro').innerHTML = `
+  <article class="brief">
+    <div class="bi-top">
+      ${coverHTML(B, 'hero-cover')}
+      <div class="hero-info">
+        <span class="pill">${t.emoji} ${esc(t.name)} · 3번 책</span>
+        <h2>${esc(B.title)}</h2>
+        <p class="meta">${esc(B.authorFull)}<br>${esc(B.publisher)}</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">📄 ${esc(B.pages)}</span>
+      <span class="chip">🎯 난이도 ${esc(B.level)}</span>
+      <span class="chip">🏷 ${esc(B.isbn)}</span>
+    </div>
+    <p class="sum"><b>한 줄 소개</b>${esc(B.summary)}</p>
+    <div class="why"><b>왜 이 책을 골랐어요?</b><p>${esc(B.why)}</p></div>
+  </article>
+
+  <h2 class="sec-title" style="margin-top:20px">4단계 지도</h2>
+  <div class="map">
+    ${STAGES.map(s => {
+      const done = stageDone(s.k);
+      const isNext = (!done && s.k === next);
+      const stTxt = done ? '완료 ✓' : (isNext ? '이어서 ▶' : '시작 전');
+      return `<button class="map-step ${done ? 'done' : ''} ${isNext ? 'next' : ''}" data-go="${s.k}">
+        <span class="mp-no">${done ? '✓' : s.no}</span>
+        <span class="mp-main"><b>${s.name}</b><small>${s.desc}</small></span>
+        <span class="mp-state">${stTxt}</span>
+      </button>`;
+    }).join('')}
+  </div>
+  <button class="btn primary big" style="margin-top:14px" data-go="${next}">${cta}</button>`;
+}
+
+/* ── 단계 바로 가기 ── */
+const STAGE_VIEWS = ['pre', 'during', 'debate', 'essay'];
+function refreshStepNav(){
+  const nav = $('stepNav');
+  if(!nav) return;
+  nav.innerHTML = STAGES.map(s => `<button class="${cur === s.k ? 'on' : ''} ${stageDone(s.k) ? 'done' : ''}" data-go="${s.k}" ${cur === s.k ? 'aria-current="step"' : ''}><b>${s.no}${stageDone(s.k) && cur !== s.k ? '✓' : ''}</b>${s.nav}</button>`).join('');
+}
+
+/* ── 완료 배너 ── */
+const NEXT_META = {
+  pre: { next: 'during', label: '② 읽는 중 질문으로 →', title: '좋아! ①단계 통과', msg: '읽기 전에 내 생각을 잘 열었어. 이제 책을 펼쳐 보자!' },
+  during: { next: 'debate', label: '③ 토론으로 →', title: '좋아! ②단계 통과', msg: '세 구간을 차근차근 읽고 생각을 적었구나! 이제 규칙과 공정함을 이야기해 보자.' },
+  debate: { next: 'essay', label: '④ 논술 쓰기로 →', title: '좋아! ③단계 통과', msg: '여러 입장에서 생각해 봤어. 이제 내 생각을 한 편의 글로 써 보자!' }
+};
+const BANNER_ID = { pre: 'preBanner', during: 'duringBanner', debate: 'debateBanner' };
+function doneBannerHTML(k){
+  const m = NEXT_META[k];
+  const rec = k === 'pre' ? state.pre.done : k === 'during' ? state.during.done : state.debate.done;
+  return `<div class="react-banner">
+    <img class="react-img" src="assets/react_smile.webp" alt="지호가 활짝 웃는 사진">
+    <div style="flex:1;min-width:0">
+      <b class="rb-title">${m.title}</b>
+      <p>${m.msg}${rec && rec.at ? `<br><span class="arc-meta">${fmtDate(rec.at)} 완료</span>` : ''}</p>
+      <button class="btn primary small" data-go="${m.next}">${m.label}</button>
+    </div>
+  </div>`;
+}
+const DONE_TOAST = { pre: '①단계 완료! 좋아, 이제 책을 펼쳐 보자.', during: '②단계 완료! 세 구간을 모두 읽었어.', debate: '③단계 완료! 이제 논술로 가 보자.' };
+function setDone(k){
+  const rec = { done: true, at: isoNow() };
+  if(k === 'pre'){ state.pre.done = rec; store.set(K.preDone, JSON.stringify(rec)); refreshPre(); }
+  if(k === 'during'){ state.during.done = rec; store.set(K.durDone, JSON.stringify(rec)); refreshDuring(); }
+  if(k === 'debate'){ state.debate.done = rec; store.set(K.debDone, JSON.stringify(rec)); refreshDebate(); }
+  refreshStepNav();
+  updateTopTag();
+  toast(DONE_TOAST[k]);
+  const b = $(BANNER_ID[k]);
+  if(b && b.firstElementChild) setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+
+/* ── ① 읽기 전 질문 ── */
+function renderPre(){
+  $('view-pre').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">①</span>
+    <div><h2>읽기 전 질문</h2><p class="small">책을 펼치기 전에 내 생각을 먼저 적어 보자. 정답은 없어요.</p></div>
+  </div>
+  ${B.pre.map((q, i) => `
+    <div class="qcard">
+      <span class="qno">Q${i + 1}</span>
+      <p class="qtext">${esc(q)}</p>
+      <textarea class="ta" data-field="pre" data-i="${i}" rows="3" aria-label="질문 ${i + 1} 답 쓰기" placeholder="한두 문장으로 자유롭게 써 보세요">${esc(state.pre.q[i])}</textarea>
+    </div>`).join('')}
+  <div class="stage-foot">
+    <button class="btn primary big" id="preDoneBtn" data-act="preDone"></button>
+    <div id="preBanner"></div>
+  </div>`;
+  refreshPre();
+}
+function refreshPre(){
+  const done = !!state.pre.done;
+  const btn = $('preDoneBtn');
+  if(btn){ btn.textContent = done ? '①단계 완료했어요 ✓' : '①단계 완료'; btn.classList.toggle('done', done); }
+  const b = $('preBanner');
+  if(b) b.innerHTML = done ? doneBannerHTML('pre') : '';
+}
+
+/* ── ② 읽는 중 질문 ── */
+function renderDuring(){
+  $('view-during').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">②</span>
+    <div><h2>읽는 중 질문</h2><p class="small">구간을 읽을 때마다 '읽었어요'를 체크하고, 짧게 생각을 적어 보자.</p></div>
+  </div>
+  <div class="prog-head" style="margin-top:8px"><span>읽은 구간</span><span><b id="durCount">0</b> / 3</span></div>
+  <div class="bar" style="margin-bottom:8px"><i id="durBar" style="width:0%"></i></div>
+  ${B.during.map((d, i) => `
+    <div class="qcard dur" id="durCard${i}">
+      <div class="dur-top">
+        <span class="range-chip">${esc(d.range)} · ${esc(d.pages)}</span>
+        <button class="toggle" role="switch" aria-checked="${state.during.g[i] ? 'true' : 'false'}" data-toggle="during" data-i="${i}">
+          <span class="tick">✓</span> 이 구간 읽었어요
+        </button>
+      </div>
+      <p class="qtext">${esc(d.q)}</p>
+      <textarea class="ta" data-field="dur" data-i="${i}" rows="3" aria-label="구간 ${i + 1} 생각 쓰기" placeholder="짧게 생각을 적어 보세요">${esc(state.during.a[i])}</textarea>
+    </div>`).join('')}
+  <div class="stage-foot">
+    <button class="btn primary big" id="durDoneBtn" data-act="durDone"></button>
+    <div id="duringBanner"></div>
+  </div>`;
+  refreshDuring();
+}
+function refreshDuring(){
+  const cnt = state.during.g.filter(Boolean).length;
+  const dc = $('durCount'); if(dc) dc.textContent = cnt;
+  const db = $('durBar'); if(db) db.style.width = Math.round(cnt / 3 * 100) + '%';
+  for(let i = 0; i < 3; i++){
+    const btn = document.querySelector('[data-toggle="during"][data-i="' + i + '"]');
+    if(btn) btn.setAttribute('aria-checked', String(state.during.g[i]));
+    const card = $('durCard' + i);
+    if(card) card.classList.toggle('read', state.during.g[i]);
+  }
+  const done = !!state.during.done;
+  const b = $('durDoneBtn');
+  if(b){ b.textContent = done ? '②단계 완료했어요 ✓' : '②단계 완료'; b.classList.toggle('done', done); }
+  const ban = $('duringBanner');
+  if(ban) ban.innerHTML = done ? doneBannerHTML('during') : '';
+}
+function toggleDuring(i){
+  state.during.g[i] = !state.during.g[i];
+  if(state.during.g[i]) store.set(K.durG(i), '1'); else store.del(K.durG(i));
+  refreshDuring();
+}
+
+/* ── ③ 토론 ── */
+function renderDebate(){
+  $('view-debate').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">③</span>
+    <div><h2>토론</h2><p class="small">부모님과 함께 이야기하거나, 혼자 내 생각을 써 봐. 정답보다 '왜 그렇게 생각했는지'가 중요해.</p></div>
+  </div>
+  <div class="seg" aria-label="토론 방식">
+    <button class="seg-btn" data-mode="together" aria-pressed="false">👪 함께 토론 모드<small>부모님과 · 찬반 + 3분 타이머</small></button>
+    <button class="seg-btn" data-mode="alone" aria-pressed="false">✏️ 혼자 답 쓰기<small>내 생각을 글로</small></button>
+  </div>
+  <div id="timerBox" class="timer">
+    <div id="timerFace" class="timer-face">03:00</div>
+    <div class="timer-bar"><i id="timerBar"></i></div>
+    <div class="timer-btns">
+      <button class="btn primary" data-act="tmStart" id="tmStart">▶ 시작</button>
+      <button class="btn ghost" data-act="tmPause" id="tmPause">⏸ 일시정지</button>
+      <button class="btn ghost" data-act="tmReset" id="tmReset">↺ 초기화</button>
+    </div>
+    <p class="small" style="margin:8px 0 0">한 주제를 이야기할 때 3분을 재 보세요.</p>
+  </div>
+  ${B.debate.map((d, i) => {
+    const pc = !!d.sides;
+    return `
+    <div class="qcard" id="debCard${i}">
+      <div class="dur-top" style="margin-bottom:2px">
+        <span class="qno">토론 ${i + 1}</span>
+        <span class="type-chip">${pc ? '찬·반' : '이야기해요'}</span>
+      </div>
+      <p class="qtext">${esc(d.q)}</p>
+      <div class="tg-block" id="tgBlock${i}">
+        ${pc ? `<div class="side-row">
+          <button class="side pro" data-side="pro" data-i="${i}" aria-pressed="${state.debate.side[i] === 'pro'}">찬성<small>${esc(d.sides.pro)}</small></button>
+          <button class="side con" data-side="con" data-i="${i}" aria-pressed="${state.debate.side[i] === 'con'}">반대<small>${esc(d.sides.con)}</small></button>
+        </div>` : `<p class="small" style="margin:0 0 8px">찬성·반대로 갈리는 주제가 아니라, 함께 이야기해 보는 주제예요.</p>`}
+        <textarea class="ta" data-field="debnote" data-i="${i}" rows="2" aria-label="토론 ${i + 1} 우리 의견 메모" placeholder="우리 의견: 누가 어떤 말을 했나요?">${esc(state.debate.note[i])}</textarea>
+      </div>
+      <div class="al-block" id="alBlock${i}">
+        <textarea class="ta" data-field="debtext" data-i="${i}" rows="3" aria-label="토론 ${i + 1} 내 생각 쓰기" placeholder="내 생각을 자유롭게 써 보세요">${esc(state.debate.text[i])}</textarea>
+      </div>
+    </div>`;
+  }).join('')}
+  <div class="stage-foot">
+    <button class="btn primary big" id="debDoneBtn" data-act="debDone"></button>
+    <div id="debateBanner"></div>
+  </div>`;
+  applyMode();
+  refreshDebate();
+}
+function applyMode(){
+  const together = state.debate.mode !== 'alone';
+  document.querySelectorAll('.seg-btn').forEach(b => {
+    const on = b.dataset.mode === (together ? 'together' : 'alone');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  for(let i = 0; i < 3; i++){
+    const tg = $('tgBlock' + i), al = $('alBlock' + i);
+    if(tg) tg.classList.toggle('hide', !together);
+    if(al) al.classList.toggle('hide', together);
+  }
+  const tb = $('timerBox');
+  if(tb) tb.classList.toggle('hide', !together);
+  renderTimer();
+}
+function refreshDebate(){
+  const done = !!state.debate.done;
+  const b = $('debDoneBtn');
+  if(b){ b.textContent = done ? '③단계 완료했어요 ✓' : '③단계 완료'; b.classList.toggle('done', done); }
+  const ban = $('debateBanner');
+  if(ban) ban.innerHTML = done ? doneBannerHTML('debate') : '';
+}
+function setMode(mode){
+  if(mode !== 'together' && mode !== 'alone') return;
+  state.debate.mode = mode;
+  store.set(K.mode, mode);
+  if(mode === 'alone') pauseTimer();
+  applyMode();
+}
+function pickSide(i, side){
+  const v = state.debate.side[i] === side ? '' : side;
+  state.debate.side[i] = v;
+  if(v) store.set(K.debSide(i), v); else store.del(K.debSide(i));
+  const card = $('debCard' + i);
+  if(card) card.querySelectorAll('.side').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.side === v)));
+}
+
+/* ── 3분 타이머 ── */
+const timer = { left: 180, running: false, id: null, end: 0 };
+const fmtT = sec => String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+function renderTimer(){
+  const face = $('timerFace');
+  if(!face) return;
+  face.textContent = fmtT(timer.left);
+  face.classList.toggle('run', timer.running);
+  face.classList.toggle('end', timer.left === 0 && !timer.running);
+  const bar = $('timerBar');
+  if(bar) bar.style.width = (timer.left / 180 * 100) + '%';
+  const st = $('tmStart');
+  if(st){
+    st.textContent = timer.running ? '▶ 진행 중' : (timer.left === 0 ? '▶ 다시 시작' : (timer.left < 180 ? '▶ 계속' : '▶ 시작'));
+    st.disabled = timer.running;
+  }
+  const pa = $('tmPause');
+  if(pa) pa.disabled = !timer.running;
+}
+function startTimer(){
+  if(timer.running) return;
+  if(timer.left <= 0) timer.left = 180;
+  timer.running = true;
+  timer.end = Date.now() + timer.left * 1000;
+  clearInterval(timer.id);
+  timer.id = setInterval(tickTimer, 200);
+  renderTimer();
+}
+function tickTimer(){
+  const ms = timer.end - Date.now();
+  if(ms <= 0){
+    clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 0;
+    renderTimer();
+    toast('3분이 다 됐어요! 이제 이야기를 정리해 보세요.');
+    return;
+  }
+  const sec = Math.ceil(ms / 1000);
+  if(sec !== timer.left){ timer.left = sec; renderTimer(); }
+}
+function pauseTimer(){
+  if(!timer.running) return;
+  clearInterval(timer.id); timer.id = null;
+  timer.running = false;
+  timer.left = Math.max(0, Math.ceil((timer.end - Date.now()) / 1000));
+  renderTimer();
+}
+function resetTimer(){
+  clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
+  renderTimer();
+}
+
+/* ── ④ 논술 쓰기 ── */
+function renderEssay(){
+  const e = B.essay;
+  $('view-essay').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">④</span>
+    <div><h2>논술 쓰기</h2><p class="small">오늘 읽은 책을 바탕으로 내 생각을 한 편의 글로 써 보자.</p></div>
+  </div>
+  <article class="brief">
+    <span class="kind">${esc(e.kind)}</span>
+    <h3 class="topic">${esc(e.topic)}</h3>
+    <div class="brief-grid">
+      <div class="brief-box"><b>분량 기준</b><span class="big">${e.length}자</span><br>70% ${ESSAY_NEED}자 이상이면 '완성'</div>
+      <div class="brief-box"><b>조건</b>${e.conditions.length}가지 — 아래 체크리스트로 확인해요</div>
+    </div>
+    <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+  </article>
+  <article class="editor">
+    <div class="counter">
+      <span><b id="cntWith">0</b>자 (공백 포함) · <b id="cntNo">0</b>자 (공백 제외)</span>
+      <span id="cntGoal">기준 ${e.length}자 · 70% ${ESSAY_NEED}자</span>
+    </div>
+    <div class="bar essay-bar" aria-hidden="true"><i id="essayBar" style="width:0%"></i><span class="mark"></span></div>
+    <textarea class="ta essay-ta" id="essayText" data-field="essay" aria-label="논술 본문" placeholder="여기에 논술을 써 보세요. 제안 → 이유와 근거 → 실천 방법 순서로 쓰면 좋아요.">${esc(state.essay.text)}</textarea>
+    <div class="chips">
+      <button class="linkbtn" data-act="sample" style="font-size:13px">✨ 예시 답안으로 채워 보기</button>
+      <span class="arc-meta" id="essaySaved">쓰는 대로 자동 저장돼요</span>
+    </div>
+  </article>
+  <article class="checks">
+    <h3>조건 체크리스트 <span class="cnt2" id="condCount">0 / ${e.conditions.length}</span></h3>
+    ${e.conditions.map((c, i) => `
+      <label class="chk">
+        <input type="checkbox" data-check="essay" data-i="${i}" ${state.essay.c[i] ? 'checked' : ''}>
+        <span class="box">✓</span>
+        <span>${esc(c)}</span>
+      </label>`).join('')}
+    <div class="chk auto" id="autoRow">
+      <span class="box" id="autoBox">…</span>
+      <span>분량 70% 이상 <small id="autoNote"></small></span>
+    </div>
+  </article>
+  <div id="essayShort"></div>
+  <div class="submit-row">
+    <button class="btn primary big" data-act="essaySubmit">제출하고 완성하기</button>
+    <p class="small" style="text-align:center;margin:0">분량이 조금 모자라도 그대로 제출할 수 있어요.</p>
+  </div>`;
+  updateEssayLive();
+}
+function essayCounts(){
+  const txt = state.essay.text || '';
+  return { withSp: txt.length, noSp: txt.replace(/\s/g, '').length };
+}
+function updateEssayLive(){
+  const cw = $('cntWith');
+  if(!cw) return;
+  const { withSp, noSp } = essayCounts();
+  cw.textContent = withSp;
+  $('cntNo').textContent = noSp;
+  const ok = withSp >= ESSAY_NEED;
+  const bar = $('essayBar');
+  if(bar){ bar.style.width = Math.min(100, withSp / B.essay.length * 100) + '%'; bar.classList.toggle('ok', ok); }
+  $('autoRow').classList.toggle('ok', ok);
+  $('autoBox').textContent = ok ? '✓' : '…';
+  $('autoNote').textContent = ok ? `(${withSp}자 — 충족!)` : `(70% ${ESSAY_NEED}자까지 ${ESSAY_NEED - withSp}자 남았어요)`;
+  $('condCount').textContent = state.essay.c.filter(Boolean).length + ' / ' + B.essay.conditions.length;
+  const sv = $('essaySaved');
+  if(sv) sv.textContent = withSp > 0 ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
+}
+function saveEssayDone(short){
+  const { withSp, noSp } = essayCounts();
+  const rec = { done: true, at: isoNow(), short: !!short, chars: withSp, charsNo: noSp };
+  state.essay.done = rec;
+  store.set(K.essDone, JSON.stringify(rec));
+  go('done');
+}
+function submitEssay(){
+  const { withSp } = essayCounts();
+  if(withSp >= ESSAY_NEED){
+    saveEssayDone(false);
+    return;
+  }
+  const box = $('essayShort');
+  box.innerHTML = `<div class="react-banner frown">
+    <img class="react-img" src="assets/react_frown.webp" alt="지호가 뾰로통한 표정">
+    <div style="flex:1;min-width:0">
+      <b class="rb-title">조금만 더 써 볼까?</b>
+      <p>지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자.</p>
+      <div class="row">
+        <button class="btn primary small" data-act="writeMore">한 줄 더 쓰기</button>
+        <button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>
+      </div>
+    </div>
+  </div>`;
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ── 완료 화면 ── */
+function renderDone(){
+  const rec = state.essay.done;
+  const txt = state.essay.text || '';
+  const { withSp, noSp } = essayCounts();
+  const short = rec ? !!rec.short : withSp < ESSAY_NEED;
+  const clean = txt.trim().replace(/\s+/g, ' ');
+  const first = clean.slice(0, 70) + (clean.length > 70 ? '…' : '');
+  const cc = state.essay.c.filter(Boolean).length;
+  const allDone = doneCount() === 4;
+
+  $('view-done').innerHTML = `
+  <div class="done-card">
+    <div class="stamp-wrap">
+      <img class="done-photo ${short ? 'frown' : ''}" src="assets/${short ? 'react_frown' : 'react_smile'}.webp" alt="${short ? '지호가 뾰로통한 표정' : '지호가 환하게 웃는 사진'}">
+      <div class="stamp">완성!</div>
+    </div>
+    <h2>${short ? '끝까지 썼어!' : '한 편 완성!'}</h2>
+    <p class="done-msg">${short
+      ? '분량은 조금 아쉽지만 끝까지 써 냈구나! 다음엔 한 줄만 더 붙여 보자.'
+      : '제안문을 멋지게 완성했어! 내 생각을 글로 잘 정리했구나. 스스로 한 번 더 읽어 보자.'}</p>
+    ${clean ? `<div class="done-quote">“${esc(first)}”</div>` : ''}
+    <div class="done-stats">
+      <span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>
+      <span class="chip">🎯 기준 ${B.essay.length}자</span>
+      <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
+      ${allDone ? '<span class="chip" style="color:var(--ok)">🏆 4단계 모두 완료</span>' : ''}
+    </div>
+    <div class="done-actions">
+      <button class="btn primary big" data-go="archive">기록 보관함에서 전체 보기</button>
+      <button class="btn ghost" data-go="essay">내 논술 다시 보기</button>
+      <button class="btn ghost" data-go="home">서재로 돌아가기</button>
+    </div>
+    ${rec && rec.at ? `<p class="arc-meta" style="margin:10px 0 0">${fmtDate(rec.at)} 완성</p>` : ''}
+  </div>`;
+}
+
+/* ── 기록 보관함 ── */
+function renderArchive(){
+  const e = B.essay;
+  const rec = state.essay.done;
+  const { withSp, noSp } = essayCounts();
+  const cc = state.essay.c.filter(Boolean).length;
+  const sideName = s => s === 'pro' ? '찬성' : s === 'con' ? '반대' : '';
+
+  $('view-archive').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">📚</span>
+    <div><h2>기록 보관함</h2><p class="small">${esc(B.title)} — 내가 쓴 답을 한눈에 다시 볼 수 있어요.</p></div>
+  </div>
+  <div class="arc-top">
+    ${STAGES.map(s => `<div class="st ${stageDone(s.k) ? 'done' : ''}"><b>${s.no}</b>${s.nav}</div>`).join('')}
+  </div>
+
+  <article class="arc-card">
+    <h3>① 읽기 전 질문 <span class="arc-meta">${state.pre.done ? fmtDate(state.pre.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
+    ${B.pre.map((q, i) => `
+      <div class="arc-item">
+        <p class="arc-q">Q${i + 1}. ${esc(q)}</p>
+        <p class="arc-a ${state.pre.q[i].trim() ? '' : 'empty'}">${state.pre.q[i].trim() ? esc(state.pre.q[i]) : '아직 쓰지 않았어요.'}</p>
+      </div>`).join('')}
+  </article>
+
+  <article class="arc-card">
+    <h3>② 읽는 중 질문 <span class="arc-meta">${state.during.done ? fmtDate(state.during.done.at) + ' 완료' : '아직 완료 전'} · 읽은 구간 ${state.during.g.filter(Boolean).length}/3</span></h3>
+    ${B.during.map((d, i) => `
+      <div class="arc-item">
+        <p class="arc-meta" style="margin-bottom:2px">${state.during.g[i] ? '읽음 ✓' : '아직 안 읽음'} · ${esc(d.range)} (${esc(d.pages)})</p>
+        <p class="arc-q">${esc(d.q)}</p>
+        <p class="arc-a ${state.during.a[i].trim() ? '' : 'empty'}">${state.during.a[i].trim() ? esc(state.during.a[i]) : '아직 쓰지 않았어요.'}</p>
+      </div>`).join('')}
+  </article>
+
+  <article class="arc-card">
+    <h3>③ 토론 <span class="arc-meta">${state.debate.done ? fmtDate(state.debate.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
+    ${B.debate.map((d, i) => {
+      const side = state.debate.side[i], note = state.debate.note[i].trim(), text = state.debate.text[i].trim();
+      const has = !!(side || note || text);
+      return `
+      <div class="arc-item">
+        <p class="arc-q">토론 ${i + 1}. ${esc(d.q)}</p>
+        ${!has ? '<p class="arc-a empty">아직 답이 없어요.</p>' : `
+          ${side ? `<p class="arc-meta">입장: ${sideName(side)} — ${esc((d.sides && d.sides[side]) || '')}</p>` : ''}
+          ${note ? `<p class="arc-a"><span class="arc-meta">함께 토론 메모</span><br>${esc(state.debate.note[i])}</p>` : ''}
+          ${text ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">혼자 쓴 답</span><br>${esc(state.debate.text[i])}</p>` : ''}
+        `}
+      </div>`;
+    }).join('')}
+  </article>
+
+  <article class="arc-card">
+    <h3>④ 논술 <span class="arc-meta">${rec ? (rec.short ? '제출됨(분량 아쉬움) · ' : '완성 · ') + fmtDate(rec.at) : '아직 제출 전'}</span></h3>
+    <div class="arc-item">
+      <p class="arc-q">${esc(e.kind)} — ${esc(e.topic)}</p>
+      <p class="arc-meta">공백 포함 ${withSp}자 · 공백 제외 ${noSp}자 · 조건 ${cc}/${e.conditions.length}</p>
+      <p class="arc-a" style="margin-top:4px">${e.conditions.map((c, i) => `${state.essay.c[i] ? '✅' : '⬜'} ${esc(c)}`).join('　')}</p>
+      ${state.essay.text.trim()
+        ? `<div class="arc-essay">${esc(state.essay.text)}</div>`
+        : '<p class="arc-a empty" style="margin-top:6px">아직 논술을 쓰지 않았어요.</p>'}
+    </div>
+  </article>
+
+  <div class="danger">
+    <h3>처음부터 다시 하기</h3>
+    <p class="small" style="margin:0 0 10px">이 기기에 저장된 이 샘플 앱의 답안과 완료 표시를 모두 지워요.</p>
+    <button class="btn danger" id="btnReset" data-act="resetShow">전체 기록 초기화</button>
+    <div id="resetConfirm" class="confirm hide">
+      <p style="margin:0"><b>정말 모두 지울까요?</b><br>읽기 전·읽는 중·토론·논술에 쓴 답과 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
+      <div class="row">
+        <button class="btn ghost" data-act="resetCancel">취소</button>
+        <button class="btn danger solid" data-act="resetGo">모두 지우기</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── 예시 답안 채우기 (빈 칸만 채워요) ── */
+function fillSample(){
+  const S = B.sample;
+  let kept = 0;
+  for(let i = 0; i < 3; i++){
+    if(!state.pre.q[i].trim()){ state.pre.q[i] = S.pre[i]; store.set(K.preQ(i), S.pre[i]); } else kept++;
+    if(!state.during.a[i].trim()){ state.during.a[i] = S.during[i]; store.set(K.durA(i), S.during[i]); } else kept++;
+    if(!state.during.g[i]){ state.during.g[i] = true; store.set(K.durG(i), '1'); }
+    if(!state.debate.note[i].trim()){ state.debate.note[i] = S.debateNote[i]; store.set(K.debNote(i), S.debateNote[i]); } else kept++;
+    if(!state.debate.text[i].trim()){ state.debate.text[i] = S.debateText[i]; store.set(K.debText(i), S.debateText[i]); } else kept++;
+    if(B.debate[i].sides && !state.debate.side[i]){ state.debate.side[i] = S.debateSide[i]; store.set(K.debSide(i), S.debateSide[i]); }
+  }
+  if(!state.essay.text.trim()){ state.essay.text = S.essay; store.set(K.essText, S.essay); } else kept++;
+  for(let i = 0; i < B.essay.conditions.length; i++){
+    if(!state.essay.c[i]){ state.essay.c[i] = true; store.set(K.essC(i), '1'); }
+  }
+  if(!state.pre.done){ const r = { done: true, at: isoNow(), sample: true }; state.pre.done = r; store.set(K.preDone, JSON.stringify(r)); }
+  if(!state.during.done){ const r = { done: true, at: isoNow(), sample: true }; state.during.done = r; store.set(K.durDone, JSON.stringify(r)); }
+  if(!state.debate.done){ const r = { done: true, at: isoNow(), sample: true }; state.debate.done = r; store.set(K.debDone, JSON.stringify(r)); }
+  go(cur);
+  toast(kept > 0 ? '빈 칸만 예시 답안으로 채웠어요. ④ 논술에서 제출을 눌러 보세요!' : '예시 답안을 채웠어요! ④ 논술에서 제출을 눌러 보세요!');
+}
+
+/* ── 전체 초기화 ── */
+function resetAll(){
+  store.keys().forEach(k => store.del(k));
+  state.pre = { q: ['', '', ''], done: null };
+  state.during = { g: [false, false, false], a: ['', '', ''], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null };
+  state.essay = { text: '', c: [false, false, false], done: null };
+  clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
+  go('home');
+  toast('기록을 모두 지웠어요. 처음부터 다시 시작해요!');
+}
+
+/* ── 책 소개 모달 ── */
+function openBookModal(id){
+  const b = BOOKS.find(x => x.id === id);
+  if(!b) return;
+  const t = themeOf(b.theme);
+  $('modalPill').textContent = `${t.emoji} ${t.name} · ${b.no}번 책`;
+  $('modalTitle').textContent = b.title;
+  $('modalMeta').textContent = `${b.authorFull || b.author} · ${b.publisher} · ${b.pages}쪽 · 난이도 ${b.level}`;
+  $('modalSum').textContent = b.summary;
+  $('modalNote').innerHTML = `<b>샘플 이후 추가 예정</b>이 책의 4단계 질문(읽기 전 3 · 읽는 중 3 · 토론 3 · 논술 1)은 3번 책 샘플『소리 질러, 운동장』을 확인한 뒤 차례로 채워질 예정이에요. 묶음 중심 질문: “${esc(t.q)}”`;
+  $('modal').classList.remove('hide');
+  $('modalOk').focus();
+}
+function closeModal(){ $('modal').classList.add('hide'); }
+
+/* ── 화면 전환 ── */
+const PARENT = { home: null, intro: 'home', pre: 'intro', during: 'intro', debate: 'intro', essay: 'intro', done: 'intro', archive: 'home' };
+const TITLES = { home: '지호의 책 탐험대', intro: '책 소개', pre: '① 읽기 전 질문', during: '② 읽는 중 질문', debate: '③ 토론', essay: '④ 논술 쓰기', done: '완성!', archive: '기록 보관함' };
+let cur = 'home';
+function updateTopTag(){
+  const tag = $('topTag');
+  if(!tag) return;
+  if(cur === 'home') tag.textContent = '샘플 1권';
+  else if(cur === 'archive') tag.textContent = '기록';
+  else if(cur === 'done') tag.textContent = '완성';
+  else tag.textContent = doneCount() + '/4 단계';
+}
+function go(view){
+  if(!TITLES[view]) view = 'home';
+  if(cur === 'debate' && view !== 'debate') pauseTimer();
+  cur = view;
+  ss.set('read12.ui.view', view);
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hide'));
+  const el = $('view-' + view);
+  if(el) el.classList.remove('hide');
+  $('stepNav').classList.toggle('hide', STAGE_VIEWS.indexOf(view) === -1);
+  $('btnBack').classList.toggle('hide', !PARENT[view]);
+  $('topTitle').textContent = TITLES[view];
+  if(view === 'home') renderHome();
+  else if(view === 'intro') renderIntro();
+  else if(view === 'pre') renderPre();
+  else if(view === 'during') renderDuring();
+  else if(view === 'debate') renderDebate();
+  else if(view === 'essay') renderEssay();
+  else if(view === 'done') renderDone();
+  else if(view === 'archive') renderArchive();
+  refreshStepNav();
+  updateTopTag();
+  window.scrollTo(0, 0);
+}
+
+/* ── 토스트 ── */
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.remove('hide');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hide'), 2800);
+}
+
+/* ── 동작 처리 ── */
+function doAct(act){
+  switch(act){
+    case 'sample': fillSample(); break;
+    case 'preDone': if(state.pre.done) toast('①단계는 이미 완료했어요!'); else setDone('pre'); break;
+    case 'durDone': if(state.during.done) toast('②단계는 이미 완료했어요!'); else setDone('during'); break;
+    case 'debDone': if(state.debate.done) toast('③단계는 이미 완료했어요!'); else setDone('debate'); break;
+    case 'essaySubmit': submitEssay(); break;
+    case 'writeMore': $('essayShort').innerHTML = ''; if($('essayText')) $('essayText').focus(); break;
+    case 'submitAnyway': saveEssayDone(true); break;
+    case 'tmStart': startTimer(); break;
+    case 'tmPause': pauseTimer(); break;
+    case 'tmReset': resetTimer(); break;
+    case 'resetShow': if($('resetConfirm')) $('resetConfirm').classList.remove('hide'); if($('btnReset')) $('btnReset').classList.add('hide'); break;
+    case 'resetCancel': if($('resetConfirm')) $('resetConfirm').classList.add('hide'); if($('btnReset')) $('btnReset').classList.remove('hide'); break;
+    case 'resetGo': resetAll(); break;
+  }
+}
+
+/* ── 이벤트 (한 곳에서 위임) ── */
+document.addEventListener('click', e => {
+  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-act]');
+  if(!tg) return;
+  if(tg.dataset.go){ go(tg.dataset.go); return; }
+  if(tg.dataset.book){ openBookModal(tg.dataset.book); return; }
+  if(tg.dataset.side){ pickSide(Number(tg.dataset.i), tg.dataset.side); return; }
+  if(tg.dataset.mode){ setMode(tg.dataset.mode); return; }
+  if(tg.dataset.toggle === 'during'){ toggleDuring(Number(tg.dataset.i)); return; }
+  if(tg.dataset.act){ doAct(tg.dataset.act); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(!t || !t.dataset || !t.dataset.field) return;
+  const i = Number(t.dataset.i);
+  if(t.dataset.field === 'pre'){ state.pre.q[i] = t.value; store.set(K.preQ(i), t.value); }
+  else if(t.dataset.field === 'dur'){ state.during.a[i] = t.value; store.set(K.durA(i), t.value); }
+  else if(t.dataset.field === 'debnote'){ state.debate.note[i] = t.value; store.set(K.debNote(i), t.value); }
+  else if(t.dataset.field === 'debtext'){ state.debate.text[i] = t.value; store.set(K.debText(i), t.value); }
+  else if(t.dataset.field === 'essay'){ state.essay.text = t.value; store.set(K.essText, t.value); updateEssayLive(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t && t.dataset && t.dataset.check === 'essay'){
+    const i = Number(t.dataset.i);
+    state.essay.c[i] = t.checked;
+    if(t.checked) store.set(K.essC(i), '1'); else store.del(K.essC(i));
+    updateEssayLive();
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('modal').classList.contains('hide')) closeModal();
+});
+
+/* ── 시작 ── */
+function init(){
+  loadState();
+  $('btnBack').addEventListener('click', () => { const p = PARENT[cur]; if(p) go(p); });
+  $('modalBack').addEventListener('click', closeModal);
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalOk').addEventListener('click', closeModal);
+  const saved = ss.get('read12.ui.view');
+  const start = (saved && TITLES[saved]) ? saved : 'home';
+  go(start);
+}
+init();
+})();
+</script>
+</body>
+</html>
