@@ -352,6 +352,35 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+/* 손글씨 사진 */
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.photo-grid:empty{display:none}
+.photo-cell{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card2);aspect-ratio:3/4}
+.photo-cell .ph-open{display:block;width:100%;height:100%;padding:0;min-height:0;border-radius:0}
+.photo-cell img{width:100%;height:100%;object-fit:cover;display:block;background:var(--card2)}
+.photo-cell .ph-no{position:absolute;left:6px;bottom:6px;font:700 12px "Pretendard",sans-serif;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 8px}
+.photo-cell .ph-del{position:absolute;top:5px;right:5px;width:34px;height:34px;min-height:34px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:15px;line-height:1}
+.photo-viewer{position:fixed;inset:0;z-index:60;background:rgba(10,8,5,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+.photo-viewer img{max-width:100%;max-height:calc(100% - 76px);object-fit:contain;border-radius:8px;background:#fff}
+.done-hand{display:block;width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin:10px auto 0;background:var(--card2)}
+/* 토론 받아쓰기 */
+.stt{margin-top:10px;border:1.5px dashed var(--line);border-radius:14px;padding:10px 10px 8px}
+.stt-h{margin:0 0 8px;font-size:14px;line-height:1.45}
+.stt-h b{font:400 16px "Jua","Pretendard",sans-serif;margin-right:4px}
+.stt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stt-btn.rec{background:var(--red);border-color:var(--red);color:#fff;animation:sttPulse 1.2s ease-in-out infinite}
+@keyframes sttPulse{50%{filter:brightness(1.15)}}
+@media (prefers-reduced-motion:reduce){.stt-btn.rec{animation:none}}
+.stt-live{font-size:14px;color:var(--sub);min-height:0;margin:6px 0 0;font-style:italic;overflow-wrap:anywhere}
+.stt-live:empty{display:none}
+.talk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.talk:empty{display:none}
+.talk li{display:flex;gap:6px;align-items:flex-start}
+.talk .who{flex:none;font:700 12px/1.3 "Pretendard",sans-serif;border-radius:999px;padding:4px 9px;margin-top:2px;background:var(--main-soft);color:var(--accent-ink)}
+.talk .who.b{background:var(--red-soft);color:var(--red)}
+.talk .say{flex:1;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.talk .x{min-height:32px;width:32px;flex:none;color:var(--sub);font-size:14px}
+.stt-note{background:var(--yellow-soft);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;margin-top:10px}
 </style>
 </head>
 <body>
@@ -403,6 +432,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
    read12.book.sori.debate.mode / debate.d0.side / debate.d0.note / debate.d0.text / debate.done
    read12.book.sori.essay.text / essay.c0~2 / essay.done
    read12.book.sori.fb.essay / fb.debate  (부모 코멘트: {"stars":0~5,"text":"…","at":"…"})
+   read12.book.sori.debate.d0.talk  (받아쓰기: [{"who":"a"|"b","text":"…","at":"…"}])
+   read12.book.sori.essay.photos    (손글씨 사진 목록: [{"id","at","w","h","size"}], 사진 자체는 IndexedDB 'read12-photos')
    시작할 때는 읽기만 하고, 페이지가 열릴 때 덮어쓰지 않습니다. */
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -448,20 +479,34 @@ const K = {
   debSide: i => PREFIX + 'debate.d' + i + '.side',
   debNote: i => PREFIX + 'debate.d' + i + '.note',
   debText: i => PREFIX + 'debate.d' + i + '.text',
+  debTalk: i => PREFIX + 'debate.d' + i + '.talk',
   debDone: PREFIX + 'debate.done',
   essText: PREFIX + 'essay.text',
   essC: i => PREFIX + 'essay.c' + i,
   essDone: PREFIX + 'essay.done',
+  essPhotos: PREFIX + 'essay.photos',
   fb: t => PREFIX + 'fb.' + t
 };
 const state = {
   pre: { q: ['', '', ''], done: null },
   during: { g: [false, false, false], a: ['', '', ''], done: null },
-  debate: { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null },
-  essay: { text: '', c: [false, false, false], done: null },
+  debate: { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null },
+  essay: { text: '', c: [false, false, false], photos: [], done: null },
   fb: { essay: null, debate: null }
 };
 const jparse = raw => { if(!raw) return null; try{ const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; } };
+function talkParse(raw){
+  const o = jparse(raw);
+  if(!Array.isArray(o)) return [];
+  return o.filter(x => x && (x.who === 'a' || x.who === 'b') && typeof x.text === 'string' && x.text.trim())
+    .map(x => ({ who: x.who, text: x.text, at: typeof x.at === 'string' ? x.at : '' }));
+}
+function photoListParse(raw){
+  const o = jparse(raw);
+  if(!Array.isArray(o)) return [];
+  return o.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id)).slice(0, 12)
+    .map(x => ({ id: x.id, at: typeof x.at === 'string' ? x.at : '', w: +x.w || 0, h: +x.h || 0, size: +x.size || 0 }));
+}
 
 function loadState(){
   for(let i = 0; i < 3; i++){
@@ -472,7 +517,9 @@ function loadState(){
     state.debate.note[i] = store.get(K.debNote(i)) || '';
     state.debate.text[i] = store.get(K.debText(i)) || '';
     state.essay.c[i] = store.get(K.essC(i)) === '1';
+    state.debate.talk[i] = talkParse(store.get(K.debTalk(i)));
   }
+  state.essay.photos = photoListParse(store.get(K.essPhotos));
   state.pre.done = jparse(store.get(K.preDone));
   state.during.done = jparse(store.get(K.durDone));
   state.debate.done = jparse(store.get(K.debDone));
@@ -872,6 +919,9 @@ function renderDebate(){
     </div>
     <p class="small" style="margin:8px 0 0">한 주제를 이야기할 때 3분을 재 보세요.</p>
   </div>
+  <div id="sttNote" class="stt-note">${SR
+    ? '🎙 <b>말로 받아쓰기</b>: 주제마다 차례 버튼을 누르고 말하면 글로 적혀요. 말소리는 글자로 바꾸기 위해 브라우저 회사 서버(크롬은 구글)로 보내지고, 녹음 파일은 저장하지 않아요. <b>이름·주소 같은 개인정보는 말하지 말아요.</b>'
+    : '🎙 이 브라우저에서는 말로 받아쓰기를 쓸 수 없어요. 안드로이드 휴대폰의 크롬에서 열면 쓸 수 있어요. 메모 칸에 직접 적어 주세요.'}</div>
   ${B.debate.map((d, i) => {
     const pc = !!d.sides;
     return `
@@ -887,6 +937,7 @@ function renderDebate(){
           <button class="side con" data-side="con" data-i="${i}" aria-pressed="${state.debate.side[i] === 'con'}">반대<small>${esc(d.sides.con)}</small></button>
         </div>` : `<p class="small" style="margin:0 0 8px">찬성·반대로 갈리는 주제가 아니라, 함께 이야기해 보는 주제예요.</p>`}
         <textarea class="ta" data-field="debnote" data-i="${i}" rows="2" aria-label="토론 ${i + 1} 우리 의견 메모" placeholder="우리 의견: 누가 어떤 말을 했나요?">${esc(state.debate.note[i])}</textarea>
+        ${sttBlockHTML(i)}
       </div>
       <div class="al-block" id="alBlock${i}">
         <textarea class="ta" data-field="debtext" data-i="${i}" rows="3" aria-label="토론 ${i + 1} 내 생각 쓰기" placeholder="내 생각을 자유롭게 써 보세요">${esc(state.debate.text[i])}</textarea>
@@ -928,7 +979,7 @@ function setMode(mode){
   if(mode !== 'together' && mode !== 'alone') return;
   state.debate.mode = mode;
   store.set(K.mode, mode);
-  if(mode === 'alone') pauseTimer();
+  if(mode === 'alone'){ pauseTimer(); sttStop(); }
   applyMode();
 }
 function pickSide(i, side){
@@ -937,6 +988,127 @@ function pickSide(i, side){
   if(v) store.set(K.debSide(i), v); else store.del(K.debSide(i));
   const card = $('debCard' + i);
   if(card) card.querySelectorAll('.side').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.side === v)));
+}
+
+/* ── 토론 말로 받아쓰기 (브라우저 음성 인식, 한국어) ──
+   녹음 파일은 만들지 않고, 글자로 바뀐 말만 주제별로 저장해요. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const stt = { rec: null, on: false, want: false, i: -1, who: '', turn: 0, quick: 0, startedAt: 0 };
+function whoName(i, who){
+  const d = B.debate[i];
+  if(d && d.sides) return who === 'a' ? '찬성' : '반대';
+  return who === 'a' ? '나' : '부모님';
+}
+function talkListHTML(i, editable){
+  return state.debate.talk[i].map((x, k) => `<li>
+      <span class="who ${x.who}">${whoName(i, x.who)}</span>
+      <span class="say">${esc(x.text)}</span>
+      ${editable ? `<button class="x" data-talkdel="${i}" data-k="${k}" aria-label="이 줄 지우기">✕</button>` : ''}
+    </li>`).join('');
+}
+function sttBlockHTML(i){
+  if(!SR) return '';
+  return `<div class="stt" id="stt${i}">
+    <p class="stt-h"><b>🎙 말로 받아쓰기</b><span class="small">말할 사람 차례를 누르고 말해요. 한 번 더 누르면 멈춰요.</span></p>
+    <div class="stt-row">
+      <button class="btn ghost small stt-btn" data-stt="${i}" data-who="a" aria-pressed="false">🎤 ${whoName(i, 'a')} 차례</button>
+      <button class="btn ghost small stt-btn" data-stt="${i}" data-who="b" aria-pressed="false">🎤 ${whoName(i, 'b')} 차례</button>
+    </div>
+    <p class="stt-live" id="sttLive${i}" aria-live="polite"></p>
+    <ul class="talk" id="talk${i}">${talkListHTML(i, true)}</ul>
+  </div>`;
+}
+function sttUI(){
+  document.querySelectorAll('.stt-btn').forEach(b => {
+    const on = stt.on && Number(b.dataset.stt) === stt.i && b.dataset.who === stt.who;
+    b.classList.toggle('rec', on);
+    b.setAttribute('aria-pressed', String(on));
+    const i = Number(b.dataset.stt);
+    b.textContent = (on ? '⏹ 듣는 중… ' : '🎤 ') + whoName(i, b.dataset.who) + (on ? '' : ' 차례');
+  });
+}
+function sttLive(t){
+  const el = $('sttLive' + stt.i);
+  if(el) el.textContent = t ? '🎧 ' + t : '';
+}
+function saveTalk(i){
+  const arr = state.debate.talk[i];
+  if(arr.length) store.set(K.debTalk(i), JSON.stringify(arr)); else store.del(K.debTalk(i));
+  const ul = $('talk' + i);
+  if(ul) ul.innerHTML = talkListHTML(i, true);
+}
+function sttAdd(t){
+  t = String(t || '').trim();
+  if(!t || stt.i < 0) return;
+  const arr = state.debate.talk[stt.i];
+  const last = arr[arr.length - 1];
+  if(last && last.who === stt.who && last.turn === stt.turn){ last.text += ' ' + t; }
+  else arr.push({ who: stt.who, text: t, at: isoNow(), turn: stt.turn });
+  saveTalk(stt.i);
+}
+function sttMake(){
+  const r = new SR();
+  r.lang = 'ko-KR';
+  r.continuous = false;      // 안드로이드 크롬에서 같은 말이 겹쳐 적히는 문제를 피하려고 한 마디씩 듣고 다시 켜요.
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+  r.onresult = e => {
+    let interim = '';
+    for(let k = e.resultIndex; k < e.results.length; k++){
+      const res = e.results[k];
+      if(res.isFinal) sttAdd(res[0].transcript); else interim += res[0].transcript;
+    }
+    sttLive(interim);
+  };
+  r.onerror = e => {
+    const er = e && e.error;
+    if(er === 'not-allowed' || er === 'service-not-allowed'){ stt.want = false; toast('마이크를 쓸 수 있게 허락해 주세요. 주소창 옆 설정에서 바꿀 수 있어요.'); }
+    else if(er === 'network'){ stt.want = false; toast('받아쓰기는 인터넷이 연결돼 있어야 해요.'); }
+    else if(er === 'audio-capture'){ stt.want = false; toast('마이크를 찾지 못했어요.'); }
+  };
+  r.onend = () => {
+    if(stt.rec !== r) return;
+    sttLive('');
+    if(stt.want){
+      stt.quick = (Date.now() - stt.startedAt < 1000) ? stt.quick + 1 : 0;
+      if(stt.quick < 5){
+        try{ stt.startedAt = Date.now(); r.start(); return; }catch(err){}
+      }
+    }
+    stt.rec = null; stt.on = false; stt.want = false;
+    sttUI();
+  };
+  return r;
+}
+function sttStart(i, who){
+  if(!SR || !(i >= 0 && i < 3) || (who !== 'a' && who !== 'b')) return;
+  if(stt.on && stt.i === i){
+    if(stt.who === who){ sttStop(); return; }
+    stt.who = who; stt.turn++;
+    sttUI();
+    return;
+  }
+  if(stt.on) sttStop();
+  stt.i = i; stt.who = who; stt.turn++; stt.want = true; stt.quick = 0;
+  let r;
+  try{ r = sttMake(); stt.rec = r; stt.startedAt = Date.now(); r.start(); stt.on = true; }
+  catch(err){ stt.rec = null; stt.on = false; stt.want = false; toast('받아쓰기를 시작하지 못했어요.'); }
+  sttUI();
+}
+function sttStop(){
+  stt.want = false;
+  const r = stt.rec;
+  stt.rec = null; stt.on = false;
+  if(r){ try{ r.stop(); }catch(err){} }
+  sttLive('');
+  sttUI();
+}
+function delTalk(i, k){
+  const arr = state.debate.talk[i];
+  if(!arr || !arr[k]) return;
+  if(!window.confirm('이 줄을 지울까요?')) return;
+  arr.splice(k, 1);
+  saveTalk(i);
 }
 
 /* ── 3분 타이머 ── */
@@ -1021,6 +1193,13 @@ function renderEssay(){
       <span class="arc-meta" id="essaySaved">쓰는 대로 자동 저장돼요</span>
     </div>
   </article>
+  <article class="checks" id="photoCard">
+    <h3>📷 손글씨 사진 <span class="cnt2" id="photoCount">0 / ${PHOTO_MAX}</span></h3>
+    <p class="small" style="margin:0">종이에 직접 쓴 논술을 사진으로 찍어 올려요. 한 쪽에 한 장씩, 밝은 곳에서 글씨가 다 보이게 찍어 줘. 사진은 이 기기에만 저장돼요.</p>
+    <div class="photo-grid" id="photoGrid"></div>
+    <input type="file" id="photoFile" accept="image/*" multiple class="hide">
+    <button class="btn ghost" style="width:100%;margin-top:4px" data-act="photoPick" id="photoPickBtn">📷 사진 찍기 · 앨범에서 고르기</button>
+  </article>
   <article class="checks">
     <h3>✋ 조건 체크리스트 <span class="cnt2" id="condCount">0 / ${e.conditions.length}</span></h3>
     <p class="small" style="margin:0 0 2px">글을 다시 읽고 내가 직접 눌러서 확인해요.</p>
@@ -1047,6 +1226,7 @@ function renderEssay(){
     <p class="small" style="text-align:center;margin:0">분량이 조금 모자라도 그대로 제출할 수 있어요.</p>
   </div>`;
   updateEssayLive();
+  refreshPhotos();
 }
 function essayCounts(){
   const txt = state.essay.text || '';
@@ -1073,9 +1253,10 @@ function updateEssayLive(){
   const sv = $('essaySaved');
   if(sv) sv.textContent = withSp > 0 ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
 }
-function saveEssayDone(short){
+function saveEssayDone(short, hand){
   const { withSp, noSp } = essayCounts();
   const rec = { done: true, at: isoNow(), short: !!short, chars: withSp, charsNo: noSp };
+  if(hand) rec.hand = state.essay.photos.length;
   state.essay.done = rec;
   store.set(K.essDone, JSON.stringify(rec));
   go('done');
@@ -1083,7 +1264,11 @@ function saveEssayDone(short){
 function submitEssay(){
   const { withSp } = essayCounts();
   if(withSp >= ESSAY_NEED){
-    saveEssayDone(false);
+    saveEssayDone(false, state.essay.photos.length > 0);
+    return;
+  }
+  if(state.essay.photos.length){
+    saveEssayDone(false, true);
     return;
   }
   const box = $('essayShort');
@@ -1091,7 +1276,7 @@ function submitEssay(){
     ${mascotImg('pencil', 'like', 'react-img')}
     <div style="flex:1;min-width:0">
       <b class="rb-title">조금만 더 써 볼까?</b>
-      <p>지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자.</p>
+      <p>지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자. 종이에 썼다면 위에서 사진을 올려도 돼.</p>
       <div class="row">
         <button class="btn primary small" data-act="writeMore">한 줄 더 쓰기</button>
         <button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>
@@ -1099,6 +1284,153 @@ function submitEssay(){
     </div>
   </div>`;
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ── 손글씨 사진: 줄여서(긴 쪽 1600px, JPEG) 이 기기의 IndexedDB에 저장 ── */
+const PHOTO_MAX = 6, PHOTO_SIDE = 1600, PHOTO_Q = 0.8;
+const pdb = {
+  db: null,
+  open(){
+    if(this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+      let r;
+      try{ r = window.indexedDB.open('read12-photos', 1); }catch(e){ rej(e); return; }
+      r.onupgradeneeded = () => { if(!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos', { keyPath: 'id' }); };
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(mode, fn){
+    return this.open().then(db => new Promise((res, rej) => {
+      const t = db.transaction('photos', mode);
+      const req = fn(t.objectStore('photos'));
+      t.oncomplete = () => res(req ? req.result : undefined);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    }));
+  },
+  put(rec){ return this.tx('readwrite', st => st.put(rec)); },
+  get(id){ return this.tx('readonly', st => st.get(id)); },
+  del(id){ return this.tx('readwrite', st => st.delete(id)); },
+  clear(){ return this.tx('readwrite', st => st.clear()); }
+};
+const photoURL = {};
+function forgetPhotoURLs(){ Object.keys(photoURL).forEach(id => { try{ URL.revokeObjectURL(photoURL[id]); }catch(e){} delete photoURL[id]; }); }
+function savePhotoList(){
+  const arr = state.essay.photos;
+  if(arr.length) store.set(K.essPhotos, JSON.stringify(arr)); else store.del(K.essPhotos);
+}
+function photoGridHTML(editable){
+  return state.essay.photos.map((ph, n) => `<div class="photo-cell">
+      <button class="ph-open" data-photo-open="${ph.id}" aria-label="손글씨 사진 ${n + 1} 크게 보기"><img data-pid="${ph.id}" alt="손글씨 사진 ${n + 1}"></button>
+      <span class="ph-no">${n + 1}</span>
+      ${editable ? `<button class="ph-del" data-photo-del="${ph.id}" aria-label="사진 ${n + 1} 지우기">✕</button>` : ''}
+    </div>`).join('');
+}
+function hydratePhotos(){
+  document.querySelectorAll('img[data-pid]').forEach(img => {
+    const id = img.dataset.pid;
+    if(photoURL[id]){ img.src = photoURL[id]; return; }
+    pdb.get(id).then(rec => {
+      if(rec && rec.blob){
+        if(!photoURL[id]) photoURL[id] = URL.createObjectURL(rec.blob);
+        document.querySelectorAll('img[data-pid="' + id + '"]').forEach(x => { x.src = photoURL[id]; });
+      } else img.alt = '사진을 찾지 못했어요';
+    }).catch(() => { img.alt = '사진을 불러오지 못했어요'; });
+  });
+}
+function refreshPhotos(){
+  const g = $('photoGrid');
+  if(!g) return;
+  g.innerHTML = photoGridHTML(true);
+  const n = state.essay.photos.length;
+  $('photoCount').textContent = n + ' / ' + PHOTO_MAX;
+  const b = $('photoPickBtn');
+  if(b){ b.disabled = n >= PHOTO_MAX; b.textContent = n >= PHOTO_MAX ? `사진은 ${PHOTO_MAX}장까지 올릴 수 있어요` : (n ? '📷 사진 더 올리기' : '📷 사진 찍기 · 앨범에서 고르기'); }
+  hydratePhotos();
+}
+function shrinkPhoto(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if(!w || !h){ URL.revokeObjectURL(url); rej(new Error('size')); return; }
+      const k = Math.min(1, PHOTO_SIDE / Math.max(w, h));
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res({ blob: b, w, h }) : rej(new Error('blob')), 'image/jpeg', PHOTO_Q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+const newPhotoId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let photoBusy = false;
+async function addPhotos(files){
+  if(photoBusy) return;
+  const list = Array.from(files || []).filter(f => f && /^image\//.test(f.type || 'image/'));
+  if(!list.length) return;
+  const room = PHOTO_MAX - state.essay.photos.length;
+  if(room <= 0){ toast(`사진은 ${PHOTO_MAX}장까지 올릴 수 있어요.`); return; }
+  photoBusy = true;
+  const b = $('photoPickBtn');
+  if(b){ b.disabled = true; b.textContent = '사진을 저장하는 중…'; }
+  let ok = 0, fail = 0;
+  for(const f of list.slice(0, room)){
+    try{
+      const r = await shrinkPhoto(f);
+      const id = newPhotoId();
+      await pdb.put({ id, blob: r.blob });
+      state.essay.photos.push({ id, at: isoNow(), w: r.w, h: r.h, size: r.blob.size });
+      savePhotoList();
+      ok++;
+    }catch(e){ fail++; }
+  }
+  photoBusy = false;
+  refreshPhotos();
+  if(fail && !ok) toast('사진을 저장하지 못했어요. 이 브라우저에서는 사진 저장이 안 될 수 있어요.');
+  else if(fail) toast(`${ok}장 저장했어요. ${fail}장은 저장하지 못했어요.`);
+  else toast(list.length > room ? `${ok}장 저장했어요. 사진은 ${PHOTO_MAX}장까지예요.` : `사진 ${ok}장을 저장했어요!`);
+}
+function delPhoto(id){
+  const i = state.essay.photos.findIndex(x => x.id === id);
+  if(i < 0) return;
+  if(!window.confirm(`${i + 1}번 사진을 지울까요?`)) return;
+  state.essay.photos.splice(i, 1);
+  savePhotoList();
+  pdb.del(id).catch(() => {});
+  if(photoURL[id]){ try{ URL.revokeObjectURL(photoURL[id]); }catch(e){} delete photoURL[id]; }
+  refreshPhotos();
+  toast('사진을 지웠어요.');
+}
+function openPhoto(id){
+  closePhoto();
+  const n = state.essay.photos.findIndex(x => x.id === id);
+  const v = document.createElement('div');
+  v.className = 'photo-viewer'; v.id = 'photoViewer';
+  v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '손글씨 사진 크게 보기');
+  v.innerHTML = `<img data-pid="${esc(id)}" alt="손글씨 사진 ${n + 1}"><button class="btn ghost" data-act="photoClose">닫기</button>`;
+  v.addEventListener('click', e => { if(e.target === v) closePhoto(); });
+  document.body.appendChild(v);
+  hydratePhotos();
+  const cb = v.querySelector('button'); if(cb) cb.focus();
+}
+function closePhoto(){ const v = $('photoViewer'); if(v) v.remove(); }
+const blobToDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+function dataURLToBlob(d){
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(d);
+  if(!m) return null;
+  const bin = atob(m[2]);
+  const u = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: m[1] });
 }
 
 /* ── 완료 화면 ── */
@@ -1112,6 +1444,8 @@ function renderDone(){
   const cc = state.essay.c.filter(Boolean).length;
   const allDone = doneCount() === 4;
   const auto = essayAuto();
+  const photos = state.essay.photos;
+  const hand = !!(rec && rec.hand) || (!rec && photos.length > 0 && withSp < ESSAY_NEED);
 
   $('view-done').innerHTML = `
   <div class="done-card">
@@ -1120,12 +1454,16 @@ function renderDone(){
       <div class="stamp">완성!</div>
     </div>
     <h2>${short ? '끝까지 썼어!' : '한 편 완성!'}</h2>
-    <p class="done-msg">${short
+    <p class="done-msg">${hand && withSp < ESSAY_NEED
+      ? '손으로 또박또박 끝까지 썼구나! 사진으로 잘 남겨 뒀어. 스스로 한 번 더 읽어 보자.'
+      : short
       ? '분량은 조금 아쉽지만 끝까지 써 냈구나! 다음엔 한 줄만 더 붙여 보자.'
       : '제안문을 멋지게 완성했어! 내 생각을 글로 잘 정리했구나. 스스로 한 번 더 읽어 보자.'}</p>
     ${clean ? `<div class="done-quote">“${esc(first)}”</div>` : ''}
+    ${photos.length ? `<button class="ph-open" style="display:block;margin:0 auto;padding:0;min-height:0" data-photo-open="${photos[0].id}" aria-label="손글씨 사진 크게 보기"><img class="done-hand" data-pid="${photos[0].id}" alt="손글씨 논술 사진"></button>` : ''}
     <div class="done-stats">
-      <span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>
+      ${photos.length ? `<span class="chip">📷 손글씨 사진 ${photos.length}장</span>` : ''}
+      ${withSp > 0 || !photos.length ? `<span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>` : ''}
       <span class="chip">🎯 기준 ${B.essay.length}자</span>
       <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
       <span class="chip">🔎 자동 점검 ${auto.pass}/${auto.items.length}</span>
@@ -1139,6 +1477,7 @@ function renderDone(){
     </div>
     ${rec && rec.at ? `<p class="arc-meta" style="margin:10px 0 0">${fmtDate(rec.at)} 완성</p>` : ''}
   </div>`;
+  hydratePhotos();
 }
 
 /* ── 기록 보관함 ── */
@@ -1184,7 +1523,8 @@ function renderArchive(){
     <h3>③ 토론 <span class="arc-meta">${state.debate.done ? fmtDate(state.debate.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
     ${B.debate.map((d, i) => {
       const side = state.debate.side[i], note = state.debate.note[i].trim(), text = state.debate.text[i].trim();
-      const has = !!(side || note || text);
+      const talk = state.debate.talk[i];
+      const has = !!(side || note || text || talk.length);
       return `
       <div class="arc-item">
         <p class="arc-q">토론 ${i + 1}. ${esc(d.q)}</p>
@@ -1192,6 +1532,7 @@ function renderArchive(){
           ${side ? `<p class="arc-meta">입장: ${sideName(side)} — ${esc((d.sides && d.sides[side]) || '')}</p>` : ''}
           ${note ? `<p class="arc-a"><span class="arc-meta">함께 토론 메모</span><br>${esc(state.debate.note[i])}</p>` : ''}
           ${text ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">혼자 쓴 답</span><br>${esc(state.debate.text[i])}</p>` : ''}
+          ${talk.length ? `<p class="arc-meta" style="margin-top:6px">🎙 받아쓰기 ${talk.length}줄</p><ul class="talk">${talkListHTML(i, false)}</ul>` : ''}
         `}
       </div>`;
     }).join('')}
@@ -1199,7 +1540,7 @@ function renderArchive(){
   </article>
 
   <article class="arc-card">
-    <h3>④ 논술 <span class="arc-meta">${rec ? (rec.short ? '제출됨(분량 아쉬움) · ' : '완성 · ') + fmtDate(rec.at) : '아직 제출 전'}</span></h3>
+    <h3>④ 논술 <span class="arc-meta">${rec ? (rec.hand && withSp < ESSAY_NEED ? '손글씨로 제출 · ' : rec.short ? '제출됨(분량 아쉬움) · ' : '완성 · ') + fmtDate(rec.at) : '아직 제출 전'}</span></h3>
     <div class="arc-item">
       <p class="arc-q">${esc(e.kind)} — ${esc(e.topic)}</p>
       <p class="arc-meta">공백 포함 ${withSp}자 · 공백 제외 ${noSp}자 · 조건 ${cc}/${e.conditions.length}</p>
@@ -1207,7 +1548,8 @@ function renderArchive(){
       <p class="arc-meta" style="margin-top:4px">🔎 자동 점검 ${auto.pass}/${auto.items.length} — ${auto.items.map(x => `${x.name} ${x.val} ${x.ok ? '✓' : '…'}`).join(' · ')}</p>
       ${state.essay.text.trim()
         ? `<div class="arc-essay">${esc(state.essay.text)}</div>`
-        : '<p class="arc-a empty" style="margin-top:6px">아직 논술을 쓰지 않았어요.</p>'}
+        : state.essay.photos.length ? '' : '<p class="arc-a empty" style="margin-top:6px">아직 논술을 쓰지 않았어요.</p>'}
+      ${state.essay.photos.length ? `<p class="arc-meta" style="margin-top:8px">📷 손글씨 사진 ${state.essay.photos.length}장 — 누르면 크게 보여요</p><div class="photo-grid">${photoGridHTML(false)}</div>` : ''}
     </div>
     ${fbBlock('essay')}
   </article>
@@ -1244,13 +1586,14 @@ function renderArchive(){
     <p class="small" style="margin:0 0 10px">이 기기에 저장된 이 샘플 앱의 답안과 완료 표시를 모두 지워요.</p>
     <button class="btn danger" id="btnReset" data-act="resetShow">전체 기록 초기화</button>
     <div id="resetConfirm" class="confirm hide">
-      <p style="margin:0"><b>정말 모두 지울까요?</b><br>읽기 전·읽는 중·토론·논술에 쓴 답, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
+      <p style="margin:0"><b>정말 모두 지울까요?</b><br>읽기 전·읽는 중·토론·논술에 쓴 답, 받아쓰기, 손글씨 사진, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
       <div class="row">
         <button class="btn ghost" data-act="resetCancel">취소</button>
         <button class="btn danger solid" data-act="resetGo">모두 지우기</button>
       </div>
     </div>
   </div>`;
+  hydratePhotos();
 }
 
 /* ── 예시 답안 채우기 (빈 칸만 채워요) ── */
@@ -1278,11 +1621,14 @@ function fillSample(){
 
 /* ── 전체 초기화 ── */
 function resetAll(){
+  sttStop();
   store.keys().forEach(k => store.del(k));
+  pdb.clear().catch(() => {});
+  forgetPhotoURLs();
   state.pre = { q: ['', '', ''], done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
-  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null };
-  state.essay = { text: '', c: [false, false, false], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null };
+  state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
   go('home');
@@ -1291,11 +1637,19 @@ function resetAll(){
 
 /* ── 기록 백업: 파일로 내보내기 / 불러오기 (read12.로 시작하는 저장값 전체) ── */
 const BACKUP_APP = 'read12';
-let pendingImport = null;
-function exportRecords(){
+let pendingImport = null, pendingPhotos = null;
+async function exportRecords(){
   const data = {};
   store.keys().forEach(k => { const v = store.get(k); if(v !== null) data[k] = v; });
-  const payload = { app: BACKUP_APP, version: 1, book: B.id, exportedAt: isoNow(), data };
+  const photos = [];
+  let missing = 0;
+  for(const ph of state.essay.photos){
+    try{
+      const rec = await pdb.get(ph.id);
+      if(rec && rec.blob) photos.push({ id: ph.id, data: await blobToDataURL(rec.blob) }); else missing++;
+    }catch(e){ missing++; }
+  }
+  const payload = { app: BACKUP_APP, version: 2, book: B.id, exportedAt: isoNow(), data, photos };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const d = new Date();
   const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
@@ -1305,7 +1659,8 @@ function exportRecords(){
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  toast(Object.keys(data).length ? '기록 파일을 저장했어요.' : '아직 기록이 없지만 빈 파일을 저장했어요.');
+  toast(!Object.keys(data).length ? '아직 기록이 없지만 빈 파일을 저장했어요.'
+    : photos.length ? `기록 파일을 저장했어요. (손글씨 사진 ${photos.length}장 포함${missing ? `, ${missing}장은 못 넣음` : ''})` : '기록 파일을 저장했어요.');
 }
 function readImportFile(file){
   if(!file) return;
@@ -1314,29 +1669,48 @@ function readImportFile(file){
     const o = jparse(r.result);
     const ok = o && o.app === BACKUP_APP && o.data && typeof o.data === 'object'
       && Object.keys(o.data).every(k => k.indexOf('read12.') === 0 && typeof o.data[k] === 'string');
-    if(!ok){ pendingImport = null; toast('책 탐험대 기록 파일이 아니에요. 다른 파일을 골라 주세요.'); return; }
+    if(!ok){ pendingImport = null; pendingPhotos = null; toast('책 탐험대 기록 파일이 아니에요. 다른 파일을 골라 주세요.'); return; }
     pendingImport = o.data;
+    pendingPhotos = Array.isArray(o.photos)
+      ? o.photos.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id) && typeof x.data === 'string' && x.data.indexOf('data:image/') === 0).slice(0, 12)
+      : [];
     const when = o.exportedAt ? fmtDate(o.exportedAt) + '에 저장한 ' : '';
-    $('importMsg').innerHTML = `<b>${esc(when)}기록 파일로 바꿀까요?</b><br>지금 이 기기에 있는 기록은 지워지고 파일의 기록으로 바뀌어요.`;
+    $('importMsg').innerHTML = `<b>${esc(when)}기록 파일로 바꿀까요?</b>${pendingPhotos.length ? `<br>손글씨 사진 ${pendingPhotos.length}장도 들어 있어요.` : ''}<br>지금 이 기기에 있는 기록${state.essay.photos.length ? '과 사진' : ''}은 지워지고 파일의 기록으로 바뀌어요.`;
     $('importConfirm').classList.remove('hide');
   };
   r.onerror = () => toast('파일을 읽지 못했어요.');
   r.readAsText(file);
 }
-function applyImport(){
+async function applyImport(){
   if(!pendingImport) return;
+  const data = pendingImport, photos = pendingPhotos || [];
+  pendingImport = null; pendingPhotos = null;
+  sttStop();
   store.keys().forEach(k => store.del(k));
-  Object.keys(pendingImport).forEach(k => store.set(k, pendingImport[k]));
-  pendingImport = null;
+  Object.keys(data).forEach(k => store.set(k, data[k]));
+  forgetPhotoURLs();
+  const have = new Set();
+  try{
+    await pdb.clear();
+    for(const ph of photos){
+      const blob = dataURLToBlob(ph.data);
+      if(!blob) continue;
+      await pdb.put({ id: ph.id, blob });
+      have.add(ph.id);
+    }
+  }catch(e){}
   state.pre = { q: ['', '', ''], done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
-  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null };
-  state.essay = { text: '', c: [false, false, false], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null };
+  state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
   loadState();
+  const before = state.essay.photos.length;
+  state.essay.photos = state.essay.photos.filter(x => have.has(x.id));
+  if(state.essay.photos.length !== before) savePhotoList();
   go('archive');
-  toast('파일의 기록을 불러왔어요.');
+  toast(before > state.essay.photos.length ? '기록을 불러왔어요. 사진 일부는 파일에 없어서 빠졌어요.' : '파일의 기록을 불러왔어요.');
 }
 
 /* ── 부모 모드: 꾹 누르기(2초) ── */
@@ -1391,7 +1765,7 @@ function updateTopTag(){
 }
 function go(view){
   if(!TITLES[view]) view = 'home';
-  if(cur === 'debate' && view !== 'debate') pauseTimer();
+  if(cur === 'debate' && view !== 'debate'){ pauseTimer(); sttStop(); }
   cur = view;
   ss.set('read12.ui.view', view);
   document.querySelectorAll('.view').forEach(v => v.classList.add('hide'));
@@ -1429,6 +1803,8 @@ function doAct(act){
   switch(act){
     case 'sample': if(isParent()) fillSample(); break;
     case 'exportRec': exportRecords(); break;
+    case 'photoPick': if($('photoFile') && !photoBusy){ $('photoFile').value = ''; $('photoFile').click(); } break;
+    case 'photoClose': closePhoto(); break;
     case 'importPick': if($('importFile')){ $('importFile').value = ''; $('importFile').click(); } break;
     case 'importCancel': pendingImport = null; if($('importConfirm')) $('importConfirm').classList.add('hide'); break;
     case 'importGo': applyImport(); break;
@@ -1450,8 +1826,12 @@ function doAct(act){
 
 /* ── 이벤트 (한 곳에서 위임) ── */
 document.addEventListener('click', e => {
-  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-star],[data-fbclear],[data-act]');
+  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-stt],[data-talkdel]');
   if(!tg) return;
+  if(tg.dataset.photoDel){ delPhoto(tg.dataset.photoDel); return; }
+  if(tg.dataset.photoOpen){ openPhoto(tg.dataset.photoOpen); return; }
+  if(tg.dataset.stt){ sttStart(Number(tg.dataset.stt), tg.dataset.who); return; }
+  if(tg.dataset.talkdel){ delTalk(Number(tg.dataset.talkdel), Number(tg.dataset.k)); return; }
   if(tg.dataset.go){ go(tg.dataset.go); return; }
   if(tg.dataset.book){ openBookModal(tg.dataset.book); return; }
   if(tg.dataset.side){ pickSide(Number(tg.dataset.i), tg.dataset.side); return; }
@@ -1475,6 +1855,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if(t && t.id === 'importFile'){ readImportFile(t.files && t.files[0]); return; }
+  if(t && t.id === 'photoFile'){ addPhotos(t.files); return; }
   if(t && t.dataset && t.dataset.check === 'essay'){
     const i = Number(t.dataset.i);
     state.essay.c[i] = t.checked;
@@ -1486,8 +1867,10 @@ document.addEventListener('pointerdown', holdStart);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, holdEnd, true));
 document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('#parentHold')) e.preventDefault(); });
 document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && $('photoViewer')){ closePhoto(); return; }
   if(e.key === 'Escape' && !$('modal').classList.contains('hide')) closeModal();
 });
+document.addEventListener('visibilitychange', () => { if(document.hidden) sttStop(); });
 
 /* ── 시작 ── */
 function init(){
