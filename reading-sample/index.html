@@ -241,6 +241,22 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 .chk.auto.ok .box{background:var(--ok-soft);border:2px solid var(--ok);color:var(--ok)}
 .chk.auto small{font-weight:600;font-size:12px;color:var(--sub)}
 .submit-row{margin-top:14px;display:grid;gap:6px}
+.autochk .lead{margin:0 0 4px}
+.autochk .chk{align-items:flex-start;padding:8px 0}
+.autochk .chk .box{margin-top:2px}
+.autochk .chk small{display:block;font-size:13px;line-height:1.45;margin-top:2px}
+.autochk .chk b{font-weight:800}
+
+/* ── 부모 코멘트 ── */
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--yellow-soft);border:1.5px solid var(--yellow);text-align:left}
+.fb-title{display:block;font:400 16px/1.3 "Jua","Pretendard",sans-serif;margin-bottom:2px}
+.fb-text{margin:4px 0 2px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.stars{display:flex;gap:2px;margin:2px 0 6px}
+.star{width:44px;height:44px;font-size:27px;line-height:1;color:var(--line);display:grid;place-items:center;border-radius:10px}
+.star.on{color:var(--yellow)}
+.stars-ro{color:var(--yellow);font-size:18px;letter-spacing:1px}
+.fb .ta{background:var(--card)}
+.fb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
 
 .react-banner{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--main);border-radius:18px;padding:12px;margin-top:12px;box-shadow:var(--shadow)}
 .react-banner.frown{border-color:var(--red)}
@@ -374,6 +390,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
    read12.book.sori.during.g0 / during.a0 / during.done
    read12.book.sori.debate.mode / debate.d0.side / debate.d0.note / debate.d0.text / debate.done
    read12.book.sori.essay.text / essay.c0~2 / essay.done
+   read12.book.sori.fb.essay / fb.debate  (부모 코멘트: {"stars":0~5,"text":"…","at":"…"})
    시작할 때는 읽기만 하고, 페이지가 열릴 때 덮어쓰지 않습니다. */
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -414,13 +431,15 @@ const K = {
   debDone: PREFIX + 'debate.done',
   essText: PREFIX + 'essay.text',
   essC: i => PREFIX + 'essay.c' + i,
-  essDone: PREFIX + 'essay.done'
+  essDone: PREFIX + 'essay.done',
+  fb: t => PREFIX + 'fb.' + t
 };
 const state = {
   pre: { q: ['', '', ''], done: null },
   during: { g: [false, false, false], a: ['', '', ''], done: null },
   debate: { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null },
-  essay: { text: '', c: [false, false, false], done: null }
+  essay: { text: '', c: [false, false, false], done: null },
+  fb: { essay: null, debate: null }
 };
 const jparse = raw => { if(!raw) return null; try{ const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; } };
 
@@ -439,6 +458,8 @@ function loadState(){
   state.debate.done = jparse(store.get(K.debDone));
   state.essay.done = jparse(store.get(K.essDone));
   state.essay.text = store.get(K.essText) || '';
+  state.fb.essay = fbParse(store.get(K.fb('essay')));
+  state.fb.debate = fbParse(store.get(K.fb('debate')));
   const m = store.get(K.mode);
   if(m === 'together' || m === 'alone') state.debate.mode = m;
 }
@@ -452,6 +473,105 @@ function fmtDate(iso){
 }
 const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
 const ESSAY_NEED = Math.ceil(B.essay.length * 0.7);
+
+/* ── 부모 코멘트 (부모 모드에서 쓰고, 아이 화면에서는 읽기만) ── */
+const FB_NAME = { essay: '④ 논술', debate: '③ 토론' };
+function fbParse(raw){
+  const o = jparse(raw);
+  if(!o) return null;
+  const stars = Math.max(0, Math.min(5, Math.round(Number(o.stars) || 0)));
+  const text = typeof o.text === 'string' ? o.text : '';
+  if(!stars && !text.trim()) return null;
+  return { stars, text, at: typeof o.at === 'string' ? o.at : '' };
+}
+const hasFb = t => !!state.fb[t];
+const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+function fbSave(t){
+  const f = state.fb[t];
+  if(!f || (!f.stars && !f.text.trim())){ state.fb[t] = null; store.del(K.fb(t)); return; }
+  f.at = isoNow();
+  store.set(K.fb(t), JSON.stringify(f));
+}
+function fbMetaText(t){
+  const f = state.fb[t];
+  return f && f.at ? fmtDate(f.at) + ' 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
+}
+function fbViewHTML(t){
+  const f = state.fb[t];
+  if(!f) return '';
+  return `<div class="fb">
+    <b class="fb-title">💬 부모님 한마디</b>
+    ${f.stars ? `<span class="stars-ro" aria-label="별 ${f.stars}개">${starStr(f.stars)}</span>` : ''}
+    ${f.text.trim() ? `<p class="fb-text">${esc(f.text)}</p>` : ''}
+    ${f.at ? `<span class="arc-meta">${fmtDate(f.at)}</span>` : ''}
+  </div>`;
+}
+function fbEditHTML(t){
+  const f = state.fb[t] || { stars: 0, text: '' };
+  return `<div class="fb">
+    <b class="fb-title">👪 부모 코멘트 남기기 <span class="arc-meta">(${FB_NAME[t]})</span></b>
+    <div class="stars" role="group" aria-label="별점">
+      ${[1, 2, 3, 4, 5].map(n => `<button class="star ${n <= f.stars ? 'on' : ''}" data-star="${n}" data-t="${t}" aria-pressed="${n <= f.stars}" aria-label="별 ${n}개">★</button>`).join('')}
+    </div>
+    <textarea class="ta" data-field="fb" data-t="${t}" rows="3" aria-label="${FB_NAME[t]} 부모 코멘트" placeholder="아이에게 해 주고 싶은 말을 적어 주세요. (잘한 점 한 가지 + 다음에 해 볼 것 한 가지)">${esc(f.text)}</textarea>
+    <div class="fb-row">
+      <span class="arc-meta" id="fbMeta-${t}">${fbMetaText(t)}</span>
+      <button class="linkbtn" data-fbclear="${t}">코멘트 지우기</button>
+    </div>
+  </div>`;
+}
+function setStars(t, n){
+  const f = state.fb[t] || { stars: 0, text: '' };
+  f.stars = f.stars === n ? 0 : n;
+  state.fb[t] = f;
+  fbSave(t);
+  const s = state.fb[t] ? state.fb[t].stars : 0;
+  document.querySelectorAll(`[data-star][data-t="${t}"]`).forEach(b => {
+    const on = Number(b.dataset.star) <= s;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const m = $('fbMeta-' + t);
+  if(m) m.textContent = fbMetaText(t);
+}
+function setFbText(t, v){
+  const f = state.fb[t] || { stars: 0, text: '' };
+  f.text = v;
+  state.fb[t] = f;
+  fbSave(t);
+  const m = $('fbMeta-' + t);
+  if(m) m.textContent = fbMetaText(t);
+}
+
+/* ── 논술 자동 점검 (앱이 저절로 봐 줘요. 아이가 누르는 조건 체크리스트와 따로) ── */
+const PARA_NEED = 3, REASON_NEED = 2;
+const REASON_WORDS = ['왜냐하면', '때문에', '그래서', '따라서', '예를 들어', '예를 들면', '첫째', '둘째', '셋째', '만약'];
+function essayAuto(){
+  const txt = state.essay.text || '';
+  const n = txt.length;
+  const paras = txt.split(/\n+/).filter(x => x.trim()).length;
+  const found = REASON_WORDS.filter(w => txt.indexOf(w) !== -1);
+  const q = a => a.map(w => `‘${w}’`).join(', ');
+  const items = [
+    { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED,
+      good: `${ESSAY_NEED}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
+      hint: n ? `${ESSAY_NEED}자까지 ${ESSAY_NEED - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `${ESSAY_NEED}자 넘게 써 보자.` },
+    { name: '문단', val: paras + '개', ok: paras >= PARA_NEED,
+      good: '문단을 잘 나눴어! 읽는 사람이 따라가기 쉬워.',
+      hint: `줄을 바꿔서 제안 → 이유 → 실천 방법, ${PARA_NEED}문단으로 나눠 보자.` },
+    { name: '근거 표현', val: found.length + '개', ok: found.length >= REASON_NEED,
+      good: `${q(found.slice(0, 3))} 같은 말로 이유를 잘 이어 줬어!`,
+      hint: found.length ? `${q(found)} 잘 썼어! ‘왜냐하면’, ‘예를 들어’ 같은 말을 하나 더 써 보자.` : '‘왜냐하면’, ‘예를 들어’, ‘그래서’ 같은 말로 이유를 이어 보자.' }
+  ];
+  return { items, pass: items.filter(x => x.ok).length };
+}
+function autoListHTML(a){
+  return a.items.map(x => `
+    <div class="chk auto ${x.ok ? 'ok' : ''}">
+      <span class="box">${x.ok ? '✓' : '…'}</span>
+      <span>${x.name} <b>${x.val}</b><small>${esc(x.ok ? x.good : x.hint)}</small></span>
+    </div>`).join('');
+}
 
 /* ── 단계와 진행 ── */
 const STAGES = [
@@ -517,7 +637,7 @@ function renderHome(){
     </div>
     <div class="hero-foot">
       ${isParent() ? '<button class="linkbtn" data-act="sample">✨ 예시 답안 채워 보기 (부모)</button>' : '<span></span>'}
-      <button class="linkbtn" data-go="archive">📚 기록 보관함</button>
+      <button class="linkbtn" data-go="archive">📚 기록 보관함${(hasFb('essay') || hasFb('debate')) ? ' · 💬 부모님 한마디' : ''}</button>
     </div>
   </article>
 
@@ -746,6 +866,7 @@ function renderDebate(){
       </div>
     </div>`;
   }).join('')}
+  ${fbViewHTML('debate')}
   <div class="stage-foot">
     <button class="btn primary big" id="debDoneBtn" data-act="debDone"></button>
     <div id="debateBanner"></div>
@@ -859,6 +980,7 @@ function renderEssay(){
     </div>
     <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
   </article>
+  ${fbViewHTML('essay')}
   <article class="editor">
     <div class="counter">
       <span><b id="cntWith">0</b>자 (공백 포함) · <b id="cntNo">0</b>자 (공백 제외)</span>
@@ -872,17 +994,19 @@ function renderEssay(){
     </div>
   </article>
   <article class="checks">
-    <h3>조건 체크리스트 <span class="cnt2" id="condCount">0 / ${e.conditions.length}</span></h3>
+    <h3>✋ 조건 체크리스트 <span class="cnt2" id="condCount">0 / ${e.conditions.length}</span></h3>
+    <p class="small" style="margin:0 0 2px">글을 다시 읽고 내가 직접 눌러서 확인해요.</p>
     ${e.conditions.map((c, i) => `
       <label class="chk">
         <input type="checkbox" data-check="essay" data-i="${i}" ${state.essay.c[i] ? 'checked' : ''}>
         <span class="box">✓</span>
         <span>${esc(c)}</span>
       </label>`).join('')}
-    <div class="chk auto" id="autoRow">
-      <span class="box" id="autoBox">…</span>
-      <span>분량 70% 이상 <small id="autoNote"></small></span>
-    </div>
+  </article>
+  <article class="checks autochk">
+    <h3>🔎 자동 점검 <span class="cnt2" id="autoCount">0 / 3</span></h3>
+    <p class="small lead">쓰는 동안 앱이 저절로 살펴봐요. 다 못 채워도 괜찮아, 힌트로 써 봐!</p>
+    <div id="autoList"></div>
   </article>
   <div id="essayShort"></div>
   <div class="submit-row">
@@ -904,9 +1028,9 @@ function updateEssayLive(){
   const ok = withSp >= ESSAY_NEED;
   const bar = $('essayBar');
   if(bar){ bar.style.width = Math.min(100, withSp / B.essay.length * 100) + '%'; bar.classList.toggle('ok', ok); }
-  $('autoRow').classList.toggle('ok', ok);
-  $('autoBox').textContent = ok ? '✓' : '…';
-  $('autoNote').textContent = ok ? `(${withSp}자 — 충족!)` : `(70% ${ESSAY_NEED}자까지 ${ESSAY_NEED - withSp}자 남았어요)`;
+  const a = essayAuto();
+  $('autoList').innerHTML = autoListHTML(a);
+  $('autoCount').textContent = a.pass + ' / ' + a.items.length;
   $('condCount').textContent = state.essay.c.filter(Boolean).length + ' / ' + B.essay.conditions.length;
   const sv = $('essaySaved');
   if(sv) sv.textContent = withSp > 0 ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
@@ -949,6 +1073,7 @@ function renderDone(){
   const first = clean.slice(0, 70) + (clean.length > 70 ? '…' : '');
   const cc = state.essay.c.filter(Boolean).length;
   const allDone = doneCount() === 4;
+  const auto = essayAuto();
 
   $('view-done').innerHTML = `
   <div class="done-card">
@@ -965,9 +1090,11 @@ function renderDone(){
       <span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>
       <span class="chip">🎯 기준 ${B.essay.length}자</span>
       <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
+      <span class="chip">🔎 자동 점검 ${auto.pass}/${auto.items.length}</span>
       ${allDone ? '<span class="chip" style="color:var(--ok)">🏆 4단계 모두 완료</span>' : ''}
     </div>
-    <div class="done-actions">
+    ${fbViewHTML('essay')}
+    <div class="done-actions" style="margin-top:12px">
       <button class="btn primary big" data-go="archive">기록 보관함에서 전체 보기</button>
       <button class="btn ghost" data-go="essay">내 논술 다시 보기</button>
       <button class="btn ghost" data-go="home">서재로 돌아가기</button>
@@ -983,6 +1110,8 @@ function renderArchive(){
   const { withSp, noSp } = essayCounts();
   const cc = state.essay.c.filter(Boolean).length;
   const sideName = s => s === 'pro' ? '찬성' : s === 'con' ? '반대' : '';
+  const auto = essayAuto();
+  const fbBlock = t => isParent() ? fbEditHTML(t) : fbViewHTML(t);
 
   $('view-archive').innerHTML = `
   <div class="stage-head">
@@ -1027,6 +1156,7 @@ function renderArchive(){
         `}
       </div>`;
     }).join('')}
+    ${fbBlock('debate')}
   </article>
 
   <article class="arc-card">
@@ -1035,10 +1165,12 @@ function renderArchive(){
       <p class="arc-q">${esc(e.kind)} — ${esc(e.topic)}</p>
       <p class="arc-meta">공백 포함 ${withSp}자 · 공백 제외 ${noSp}자 · 조건 ${cc}/${e.conditions.length}</p>
       <p class="arc-a" style="margin-top:4px">${e.conditions.map((c, i) => `${state.essay.c[i] ? '✅' : '⬜'} ${esc(c)}`).join('　')}</p>
+      <p class="arc-meta" style="margin-top:4px">🔎 자동 점검 ${auto.pass}/${auto.items.length} — ${auto.items.map(x => `${x.name} ${x.val} ${x.ok ? '✓' : '…'}`).join(' · ')}</p>
       ${state.essay.text.trim()
         ? `<div class="arc-essay">${esc(state.essay.text)}</div>`
         : '<p class="arc-a empty" style="margin-top:6px">아직 논술을 쓰지 않았어요.</p>'}
     </div>
+    ${fbBlock('essay')}
   </article>
 
   <div class="arc-card backup">
@@ -1061,10 +1193,10 @@ function renderArchive(){
   <div class="parent">
     <h3>👪 부모 메뉴</h3>
     ${isParent() ? `
-      <p class="small" style="margin:0 0 10px">부모 모드가 켜져 있어요. 서재와 ④ 논술 화면에 <b>예시 답안 채우기</b> 버튼이 보여요. 앱을 닫으면 저절로 꺼져요.</p>
+      <p class="small" style="margin:0 0 10px">부모 모드가 켜져 있어요. 위 ③ 토론과 ④ 논술 칸에서 <b>코멘트와 별점</b>을 남길 수 있고, 서재와 ④ 논술 화면에 <b>예시 답안 채우기</b> 버튼이 보여요. 앱을 닫으면 저절로 꺼져요.</p>
       <button class="btn ghost small" data-act="parentOff">부모 모드 끄기</button>`
     : `
-      <p class="small" style="margin:0 0 10px">예시 답안 채우기 같은 부모용 기능이에요. 아래 버튼을 2초 동안 꾹 누르고 있으면 켜져요.</p>
+      <p class="small" style="margin:0 0 10px">코멘트·별점 남기기, 예시 답안 채우기 같은 부모용 기능이에요. 아래 버튼을 2초 동안 꾹 누르고 있으면 켜져요.</p>
       <button class="btn ghost small hold" id="parentHold">꾹 눌러서 부모 모드 켜기</button>`}
   </div>
 
@@ -1073,7 +1205,7 @@ function renderArchive(){
     <p class="small" style="margin:0 0 10px">이 기기에 저장된 이 샘플 앱의 답안과 완료 표시를 모두 지워요.</p>
     <button class="btn danger" id="btnReset" data-act="resetShow">전체 기록 초기화</button>
     <div id="resetConfirm" class="confirm hide">
-      <p style="margin:0"><b>정말 모두 지울까요?</b><br>읽기 전·읽는 중·토론·논술에 쓴 답과 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
+      <p style="margin:0"><b>정말 모두 지울까요?</b><br>읽기 전·읽는 중·토론·논술에 쓴 답, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
       <div class="row">
         <button class="btn ghost" data-act="resetCancel">취소</button>
         <button class="btn danger solid" data-act="resetGo">모두 지우기</button>
@@ -1112,6 +1244,7 @@ function resetAll(){
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null };
   state.essay = { text: '', c: [false, false, false], done: null };
+  state.fb = { essay: null, debate: null };
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
   go('home');
   toast('기록을 모두 지웠어요. 처음부터 다시 시작해요!');
@@ -1160,6 +1293,7 @@ function applyImport(){
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], done: null };
   state.essay = { text: '', c: [false, false, false], done: null };
+  state.fb = { essay: null, debate: null };
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
   loadState();
   go('archive');
@@ -1179,7 +1313,7 @@ function holdStart(e){
     holdTimer = null;
     ss.set(PARENT_KEY, '1');
     renderArchive();
-    toast('부모 모드를 켰어요. 예시 답안 버튼이 보여요.');
+    toast('부모 모드를 켰어요. 토론·논술 칸에서 코멘트를 남길 수 있어요.');
   }, 2000);
 }
 function holdEnd(){
@@ -1277,13 +1411,15 @@ function doAct(act){
 
 /* ── 이벤트 (한 곳에서 위임) ── */
 document.addEventListener('click', e => {
-  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-act]');
+  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-star],[data-fbclear],[data-act]');
   if(!tg) return;
   if(tg.dataset.go){ go(tg.dataset.go); return; }
   if(tg.dataset.book){ openBookModal(tg.dataset.book); return; }
   if(tg.dataset.side){ pickSide(Number(tg.dataset.i), tg.dataset.side); return; }
   if(tg.dataset.mode){ setMode(tg.dataset.mode); return; }
   if(tg.dataset.toggle === 'during'){ toggleDuring(Number(tg.dataset.i)); return; }
+  if(tg.dataset.star && isParent() && FB_NAME[tg.dataset.t]){ setStars(tg.dataset.t, Number(tg.dataset.star)); return; }
+  if(tg.dataset.fbclear && isParent() && FB_NAME[tg.dataset.fbclear]){ state.fb[tg.dataset.fbclear] = null; store.del(K.fb(tg.dataset.fbclear)); renderArchive(); toast('코멘트를 지웠어요.'); return; }
   if(tg.dataset.act){ doAct(tg.dataset.act); return; }
 });
 document.addEventListener('input', e => {
@@ -1295,6 +1431,7 @@ document.addEventListener('input', e => {
   else if(t.dataset.field === 'debnote'){ state.debate.note[i] = t.value; store.set(K.debNote(i), t.value); }
   else if(t.dataset.field === 'debtext'){ state.debate.text[i] = t.value; store.set(K.debText(i), t.value); }
   else if(t.dataset.field === 'essay'){ state.essay.text = t.value; store.set(K.essText, t.value); updateEssayLive(); }
+  else if(t.dataset.field === 'fb' && FB_NAME[t.dataset.t]){ setFbText(t.dataset.t, t.value); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
