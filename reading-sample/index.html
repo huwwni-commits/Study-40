@@ -13,8 +13,10 @@
    고른 것: '따뜻한 나무 책장 + 독서 노트' — 서재에는 주제 색으로 꽂힌 12권이 나무 선반에
    나란히 꽂혀 있고, 질문 카드는 종이 카드, 논술 칸은 줄 노트, 완료 도장은 빨간 잉크 낙관.
    바탕은 따뜻한 천 종이(#f6efe1), 밤에는 #14110d. 글씨는 제목 Jua · 본문 Pretendard.
-   외부 인터넷은 쓰지 않아요: data.js · assets/mascot_smile.svg · assets/mascot_frown.svg 만 읽습니다.
-   캐릭터 그림은 아래 스크립트의 MASCOT 한 곳에서만 정해요. 정식 캐릭터가 나오면 그 경로만 바꾸면 돼요. */
+   외부 인터넷은 쓰지 않아요: data.js · assets/mascot/*.webp 만 읽습니다.
+   캐릭터: 책(읽기·토론) · 연필(논술 쓰기) · 지우개(자동 점검·고쳐쓰기), 표정 6가지
+   (basic 기본 · thinking 생각 중 · praise 칭찬 · idea 힌트 · curious 궁금 · like 격려).
+   그림 경로와 이름은 아래 스크립트의 MASCOT 한 곳에서만 정해요. */
 
 :root{
   color-scheme: light dark;
@@ -168,6 +170,16 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 .sh-no{flex:none;width:44px;height:44px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:400 22px "Jua","Pretendard",sans-serif}
 .stage-head h2{font:400 23px/1.2 "Jua","Pretendard",sans-serif;margin:1px 0 2px}
 .stage-head .small{margin:0}
+.stage-head>div{flex:1;min-width:0}
+
+/* ── 마스코트: 책=읽기·토론 · 연필=논술 · 지우개=자동 점검, 화면마다 하나씩 ── */
+.mascot{display:block;flex:none;width:64px;height:64px;object-fit:contain}
+.stage-head .mascot{width:60px;height:60px;margin:-8px -4px -6px 0}
+.hero-guide{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:16px;padding:6px 12px 6px 4px;margin-top:12px}
+.hero-guide p{margin:0;font:400 16px/1.4 "Jua","Pretendard",sans-serif;color:var(--ink);word-break:keep-all}
+.ac-head{display:flex;gap:8px;align-items:center}
+.ac-head>div{flex:1;min-width:0}
+.ac-head .mascot{width:58px;height:58px;margin:-4px 0 -4px -6px}
 .qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--shadow)}
 .qcard.dur.read{border-color:var(--main);background:linear-gradient(0deg,var(--main-soft),var(--main-soft)) padding-box,var(--card) border-box}
 .qno{display:inline-block;font:400 14px/1.2 "Jua","Pretendard",sans-serif;color:#fff;background:var(--main);border-radius:999px;padding:4px 11px}
@@ -260,7 +272,7 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 
 .react-banner{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--main);border-radius:18px;padding:12px;margin-top:12px;box-shadow:var(--shadow)}
 .react-banner.frown{border-color:var(--red)}
-.react-img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--line)}
+.react-img{flex:none;width:84px;height:84px;object-fit:contain}
 .react-banner .rb-title{font:400 19px/1.35 "Jua","Pretendard",sans-serif;display:block}
 .react-banner p{font-size:13.5px;margin:3px 0 8px;line-height:1.5;color:var(--sub)}
 .react-banner .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -268,8 +280,8 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 /* ── 완료 화면 ── */
 .done-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 16px 18px;text-align:center;box-shadow:var(--shadow)}
 .stamp-wrap{position:relative;width:168px;height:168px;margin:0 auto 12px}
-.done-photo{width:168px;height:168px;object-fit:cover;border-radius:22px;border:3px solid var(--main);display:block}
-.done-photo.frown{border-color:var(--red)}
+.done-photo{width:168px;height:168px;object-fit:contain;border-radius:50%;background:var(--main-soft);padding:10px;box-sizing:border-box;display:block}
+.done-photo.frown{background:var(--yellow-soft)}
 .stamp{position:absolute;right:-18px;bottom:-12px;border:3px solid var(--red);color:var(--red);background:rgba(255,253,247,.93);font:400 21px/1.2 "Jua","Pretendard",sans-serif;padding:6px 12px;border-radius:10px;letter-spacing:2px;animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) both}
 @media (prefers-color-scheme:dark){.stamp{background:rgba(32,27,20,.93)}}
 @keyframes stampIn{0%{transform:rotate(-12deg) scale(2.4);opacity:0}70%{transform:rotate(-12deg) scale(.94);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
@@ -413,7 +425,15 @@ const BOOKS = D.books;
 const B = BOOKS.find(b => b.id === 'sori');
 const PREFIX = 'read12.book.sori.';
 /* 캐릭터 그림 (임시). 정식 대표 캐릭터가 나오면 여기 경로와 이름만 바꿔요. */
-const MASCOT = { smile: 'assets/mascot_smile.svg', frown: 'assets/mascot_frown.svg', name: '책 탐험대 캐릭터' };
+const MASCOT = {
+  dir: 'assets/mascot/', ext: '.webp',
+  who: { book: '책 친구', pencil: '연필 친구', eraser: '지우개 친구' },
+  mood: { basic: '웃는', thinking: '생각 중인', praise: '칭찬하는', idea: '아이디어가 떠오른', curious: '궁금해하는', like: '응원하는' }
+};
+const mascotSrc = (who, mood) => MASCOT.dir + who + '_' + mood + MASCOT.ext;
+function mascotImg(who, mood, cls, id){
+  return `<img class="${cls || 'mascot'}"${id ? ` id="${id}"` : ''} src="${mascotSrc(who, mood)}" alt="${MASCOT.mood[mood]} ${MASCOT.who[who]}" width="160" height="160" decoding="async">`;
+}
 /* 부모 모드: 기록 보관함의 '부모 메뉴'를 2초 꾹 눌러 켜요. 켜져 있을 때만 예시 답안 버튼이 보여요.
    이 창(앱)을 닫으면 저절로 꺼져요(sessionStorage). */
 const PARENT_KEY = 'read12.ui.parent';
@@ -631,6 +651,10 @@ function renderHome(){
         ${STAGES.map(s => `<div class="st ${stageDone(s.k) ? 'done' : ''} ${(!stageDone(s.k) && n < 4 && next === s.k) ? 'now' : ''}"><b>${s.no}</b>${s.nav}</div>`).join('')}
       </div>
     </div>
+    <div class="hero-guide">
+      ${mascotImg('book', n === 4 ? 'praise' : n > 0 ? 'like' : 'basic')}
+      <p>${n === 4 ? '4단계를 모두 끝냈어! 정말 멋져.' : n > 0 ? '잘하고 있어! ' + nextMeta.nav + ' 단계부터 이어서 해 보자.' : '안녕! 나랑 같이 책 탐험을 시작해 볼까?'}</p>
+    </div>
     <div class="cta-row">
       <button class="btn primary big" data-go="${mainGo}">${mainLabel}</button>
       <button class="btn ghost" data-go="intro">책 소개 · 4단계 지도</button>
@@ -728,7 +752,7 @@ function doneBannerHTML(k){
   const m = NEXT_META[k];
   const rec = k === 'pre' ? state.pre.done : k === 'during' ? state.during.done : state.debate.done;
   return `<div class="react-banner">
-    <img class="react-img" src="${MASCOT.smile}" alt="활짝 웃는 ${MASCOT.name}">
+    ${mascotImg('book', 'praise', 'react-img')}
     <div style="flex:1;min-width:0">
       <b class="rb-title">${m.title}</b>
       <p>${m.msg}${rec && rec.at ? `<br><span class="arc-meta">${fmtDate(rec.at)} 완료</span>` : ''}</p>
@@ -755,6 +779,7 @@ function renderPre(){
   <div class="stage-head">
     <span class="sh-no">①</span>
     <div><h2>읽기 전 질문</h2><p class="small">책을 펼치기 전에 내 생각을 먼저 적어 보자. 정답은 없어요.</p></div>
+    ${mascotImg('book', 'curious')}
   </div>
   ${B.pre.map((q, i) => `
     <div class="qcard">
@@ -782,6 +807,7 @@ function renderDuring(){
   <div class="stage-head">
     <span class="sh-no">②</span>
     <div><h2>읽는 중 질문</h2><p class="small">구간을 읽을 때마다 '읽었어요'를 체크하고, 짧게 생각을 적어 보자.</p></div>
+    ${mascotImg('book', 'thinking')}
   </div>
   <div class="prog-head" style="margin-top:8px"><span>읽은 구간</span><span><b id="durCount">0</b> / 3</span></div>
   <div class="bar" style="margin-bottom:8px"><i id="durBar" style="width:0%"></i></div>
@@ -830,6 +856,7 @@ function renderDebate(){
   <div class="stage-head">
     <span class="sh-no">③</span>
     <div><h2>토론</h2><p class="small">부모님과 함께 이야기하거나, 혼자 내 생각을 써 봐. 정답보다 '왜 그렇게 생각했는지'가 중요해.</p></div>
+    ${mascotImg('book', 'idea')}
   </div>
   <div class="seg" aria-label="토론 방식">
     <button class="seg-btn" data-mode="together" aria-pressed="false">👪 함께 토론 모드<small>부모님과 · 찬반 + 3분 타이머</small></button>
@@ -970,6 +997,7 @@ function renderEssay(){
   <div class="stage-head">
     <span class="sh-no">④</span>
     <div><h2>논술 쓰기</h2><p class="small">오늘 읽은 책을 바탕으로 내 생각을 한 편의 글로 써 보자.</p></div>
+    ${mascotImg('pencil', 'basic')}
   </div>
   <article class="brief">
     <span class="kind">${esc(e.kind)}</span>
@@ -1004,8 +1032,13 @@ function renderEssay(){
       </label>`).join('')}
   </article>
   <article class="checks autochk">
-    <h3>🔎 자동 점검 <span class="cnt2" id="autoCount">0 / 3</span></h3>
-    <p class="small lead">쓰는 동안 앱이 저절로 살펴봐요. 다 못 채워도 괜찮아, 힌트로 써 봐!</p>
+    <div class="ac-head">
+      ${mascotImg('eraser', 'thinking', '', 'autoMascot')}
+      <div>
+        <h3>🔎 자동 점검 <span class="cnt2" id="autoCount">0 / 3</span></h3>
+        <p class="small lead">쓰는 동안 지우개 친구가 저절로 살펴봐요. 다 못 채워도 괜찮아, 힌트로 써 봐!</p>
+      </div>
+    </div>
     <div id="autoList"></div>
   </article>
   <div id="essayShort"></div>
@@ -1031,6 +1064,11 @@ function updateEssayLive(){
   const a = essayAuto();
   $('autoList').innerHTML = autoListHTML(a);
   $('autoCount').textContent = a.pass + ' / ' + a.items.length;
+  const am = $('autoMascot');
+  if(am){
+    const mood = a.pass === a.items.length ? 'praise' : (state.essay.text || '').trim() ? 'idea' : 'thinking';
+    if(am.dataset.mood !== mood){ am.dataset.mood = mood; am.src = mascotSrc('eraser', mood); am.alt = MASCOT.mood[mood] + ' ' + MASCOT.who.eraser; }
+  }
   $('condCount').textContent = state.essay.c.filter(Boolean).length + ' / ' + B.essay.conditions.length;
   const sv = $('essaySaved');
   if(sv) sv.textContent = withSp > 0 ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
@@ -1050,7 +1088,7 @@ function submitEssay(){
   }
   const box = $('essayShort');
   box.innerHTML = `<div class="react-banner frown">
-    <img class="react-img" src="${MASCOT.frown}" alt="뾰로통한 ${MASCOT.name}">
+    ${mascotImg('pencil', 'like', 'react-img')}
     <div style="flex:1;min-width:0">
       <b class="rb-title">조금만 더 써 볼까?</b>
       <p>지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자.</p>
@@ -1078,7 +1116,7 @@ function renderDone(){
   $('view-done').innerHTML = `
   <div class="done-card">
     <div class="stamp-wrap">
-      <img class="done-photo ${short ? 'frown' : ''}" src="${short ? MASCOT.frown : MASCOT.smile}" alt="${short ? '뾰로통한 ' + MASCOT.name : '환하게 웃는 ' + MASCOT.name}">
+      ${mascotImg('pencil', short ? 'like' : 'praise', 'done-photo' + (short ? ' frown' : ''))}
       <div class="stamp">완성!</div>
     </div>
     <h2>${short ? '끝까지 썼어!' : '한 편 완성!'}</h2>
@@ -1117,6 +1155,7 @@ function renderArchive(){
   <div class="stage-head">
     <span class="sh-no">📚</span>
     <div><h2>기록 보관함</h2><p class="small">${esc(B.title)} — 내가 쓴 답을 한눈에 다시 볼 수 있어요.</p></div>
+    ${mascotImg('book', 'like')}
   </div>
   <div class="arc-top">
     ${STAGES.map(s => `<div class="st ${stageDone(s.k) ? 'done' : ''}"><b>${s.no}</b>${s.nav}</div>`).join('')}
