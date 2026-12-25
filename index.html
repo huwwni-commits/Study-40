@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#6b4a2b">
-<meta name="description" content="초등 40일 탐구 시리즈 — 지호(초4)와 김우리(예비 초3)를 위한 과학·사회·수학·한국사·영단어 학습 웹 앱">
+<meta name="description" content="초등 40일 탐구 시리즈 — 지호(초4)와 김우리(예비 초3)를 위한 과학·사회·수학·국어·한국사·영단어 학습 웹 앱">
 <title>40일 탐구 · 학습 웹 앱</title>
 <link rel="icon" type="image/png" href="science-40/icon-192.png">
 <link rel="apple-touch-icon" href="science-40/apple-touch-icon.png">
 <style>
-:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--hist:#b8860b;--vocab:#1E7A56;--read:#7448b8;--wsci:#2E7D5B;--wsoc:#B5541C;--wvoc:#1E7A56;--yel:#f2b705;--muted:#9aa4b5}
+:root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--hist:#b8860b;--vocab:#1E7A56;--read:#7448b8;--kor:#c0462b;--wsci:#2E7D5B;--wsoc:#B5541C;--wvoc:#1E7A56;--yel:#f2b705;--muted:#9aa4b5}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171c2e;--ink:#eef5f0;--sub:#b5c4ba;--line:#2a3149;--main:#2a1c10;--muted:#7e8aa8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -38,6 +38,7 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.hist{border-color:var(--hist)}
 .card.vocab{border-color:var(--vocab)}
 .card.reading{border-color:var(--read)}
+.card.korean{border-color:var(--kor)}
 .card.wscience{border-color:var(--wsci)}
 .card.wsocial{border-color:var(--wsoc)}
 .card.wvocab{border-color:var(--wvocab)}
@@ -55,6 +56,7 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.hist .go{background:var(--hist)}
 .card.vocab .go{background:var(--vocab)}
 .card.reading .go{background:var(--read)}
+.card.korean .go{background:var(--kor)}
 .card.wscience .go{background:var(--wsci)}
 .card.wsocial .go{background:var(--wsoc)}
 .card.wvocab .go{background:var(--wvocab)}
@@ -93,6 +95,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
       <h3><img class="ico" src="social-40/icon-192.png" alt="">40일 사회 탐험</h3>
       <p>초등 사회 핵심을 40일 동안 웹툰과 퀴즈로 떠나는 학습 여행.</p>
       <span class="go">사회 탐험 열기 →</span>
+    </a>
+
+    <a class="card live korean" href="./korean-40/">
+      <span class="tag">지금 사용 가능</span>
+      <h3><img class="ico" src="korean-40/icon-192.png" alt="">40일 국어 탐험</h3>
+      <p>5학년 1학기 국어 8단원을 40일 동안 웹툰·지문·문제로 미리 공부해요.</p>
+      <span class="go">국어 탐험 열기 →</span>
     </a>
 
     <a class="card live math" href="./math-40/">
