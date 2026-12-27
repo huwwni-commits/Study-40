@@ -1,9 +1,10 @@
 /** 1학년 40일 선행 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'grade1-40-v1';
+const CACHE = 'grade1-40-v2';
 const CORE = [
   "./",
   "./index.html",
   "./data.js",
+  "./toon.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#C0462B">
+<meta name="theme-color" content="#FBF8F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="6학년 40일 선행">
@@ -13,162 +13,214 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>6학년 40일 선행 · 국어·수학·사회·과학·영어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
-  --bg:#F4F7FB; --card:#FFFFFF; --card2:#F1F5F9; --ink:#17231D; --sub:#54645C;
-  --line:#D9E2EA; --main:#2E7D5B; --main-d:#1F5C42; --main-soft:#E1F2E9;
-  --ok:#17803F; --ok-bg:#E4F6EA; --bad:#C22D23; --bad-bg:#FCE8E5; --yellow:#F2B705;
-  --shadow:0 2px 0 rgba(30,50,40,.08);
+  --bg:#FBF8F1; --card:#FFFDF8; --card2:#F4EFE3; --ink:#2B2620; --sub:#7A6F5F;
+  --line:#DDD3BE; --main:#2E7D5B; --main-d:#1F5C42; --main-soft:#E4EFE7;
+  --ok:#1E7A3C; --ok-bg:#E7F3E9; --bad:#B3261E; --bad-bg:#F9E9E7; --yellow:#B8860B;
+  --rule:rgba(120,100,60,.10);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0F141B; --card:#18202A; --card2:#202A36; --ink:#EEF4F0; --sub:#A9B7B0;
-    --line:#2E3A48; --main-soft:#1B2A24; --ok:#4FD68C; --ok-bg:#16301F; --bad:#FF8579; --bad-bg:#3A1D1A;
-    --shadow:0 2px 0 rgba(0,0,0,.35);
+    --bg:#1A1712; --card:#221E17; --card2:#2A251C; --ink:#F0E9DA; --sub:#B4A88F;
+    --line:#453B2A; --main-soft:#22302A; --ok:#6FCF8E; --ok-bg:#1D2E21; --bad:#FF9A8F; --bad-bg:#352019;
+    --rule:rgba(255,240,210,.05);
   }
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:14px;min-height:46px}
+body{margin:0;color:var(--ink);
+  background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);
+  font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:6px;min-height:46px}
 button:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 img{max-width:100%;display:block}
 .hide{display:none!important}
 
-.topbar{position:sticky;top:0;z-index:30;background:var(--main);color:#fff;padding:max(10px,env(safe-area-inset-top)) 14px 0;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+/* 위쪽: 종이 위 제목, 이모지 알약 대신 글자 */
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 16px 10px;border-bottom:2px solid var(--ink)}
 .topbar-in{max-width:720px;margin:0 auto}
-.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.brand h1{margin:0;font:800 clamp(19px,5.2vw,25px)/1.2 "Jua","Black Han Sans",Pretendard,sans-serif;letter-spacing:-.01em}
-.brand p{margin:2px 0 0;font-size:12px;font-weight:600;opacity:.92}
-.pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.pill{font-weight:800;font-size:12.5px;padding:5px 10px;border-radius:999px;white-space:nowrap}
-.pill.streak{background:#FFF1C9;color:#7A4A00}
-.pill.prog{background:rgba(255,255,255,.22);color:#fff}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
-.tab-btn{min-height:46px;border-radius:12px 12px 0 0;font-weight:800;font-size:14.5px;color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
-.tab-btn.active{background:var(--bg);color:var(--main)}
+.brand{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:clamp(22px,6vw,28px);font-weight:900;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;font-size:13px;font-weight:500;color:var(--sub)}
+.pills{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-weight:700;font-size:13.5px;padding:2px 1px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--sub)}
+.pill b{color:var(--ink)}
 
-main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+/* 학기 밑줄 탭 + 과목 5칸 표 (과목 색은 위쪽 작은 색줄에만) */
+.sem-row{display:block;margin-top:12px}
+.sem-seg{display:flex;gap:22px}
+.sem-seg button{min-height:40px;padding:4px 2px;border-radius:0;font-weight:700;font-size:16px;color:var(--sub);border-bottom:3px solid transparent}
+.sem-seg button.active{color:var(--ink);font-weight:900;border-bottom-color:var(--ink)}
+.subj-row{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:1px solid var(--line);background:var(--card)}
+.subj-btn{position:relative;min-height:48px;padding:10px 2px 8px;border-radius:0;font-weight:700;font-size:15.5px;color:var(--sub);border-left:1px solid var(--line)}
+.subj-btn:first-child{border-left:0}
+.subj-btn::before{content:"";position:absolute;top:0;left:18%;right:18%;height:4px;background:var(--line)}
+.subj-btn[data-id="kor"]::before{background:#2E7D5B}
+.subj-btn[data-id="math"]::before{background:#2A5DB0}
+.subj-btn[data-id="soc"]::before{background:#C25E1E}
+.subj-btn[data-id="sci"]::before{background:#6B4FA1}
+.subj-btn[data-id="eng"]::before{background:#B03A5B}
+.subj-btn.active{background:var(--main-soft);color:var(--main-d);font-weight:900}
+@media (prefers-color-scheme:dark){.subj-btn.active{color:var(--ink)}}
+
+/* 메뉴: 화면 아래 아이콘 줄 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tab-btn{min-height:60px;border-radius:0;font-weight:700;font-size:13px;color:var(--sub);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.tab-btn .tab-ic{width:24px;height:24px}
+.tab-btn.active{color:var(--main-d);font-weight:900}
+.tab-btn.active::before{content:"";position:absolute;top:-1px;left:12%;right:12%;height:3px;background:var(--main)}
+@media (prefers-color-scheme:dark){.tab-btn.active{color:var(--ink)}}
+
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 
 /* today */
 .unit-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .unit-strip::-webkit-scrollbar,.day-row::-webkit-scrollbar{display:none}
-.unit-chip{flex:0 0 auto;padding:8px 12px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:13px;color:var(--sub)}
-.unit-chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.unit-chip{flex:0 0 auto;padding:7px 11px;border-radius:4px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--sub)}
+.unit-chip.on{border-color:var(--main);color:var(--main-d);box-shadow:inset 0 -3px 0 var(--main)}
 .day-row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
-.day-chip{flex:0 0 auto;width:52px;min-height:56px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:var(--sub)}
+.day-chip{flex:0 0 auto;width:52px;min-height:56px;border-radius:6px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:var(--sub)}
 .day-chip small{font-size:11px;font-weight:700}
-.day-chip.on{border-color:var(--main);background:var(--main-soft);color:var(--ink);box-shadow:0 2px 0 var(--main)}
+.day-chip.on{border-color:var(--main);background:var(--main-soft);color:var(--ink);box-shadow:inset 0 -3px 0 var(--main)}
 .day-chip .mark{font-size:11px;margin-top:2px}
 
-.day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 2px 10px}
-.day-head h2{margin:0;font-size:24px;font-weight:900}
-.day-head .sub{margin:2px 0 0;color:var(--sub);font-size:13.5px;font-weight:700}
-.day-emoji{font-size:40px;line-height:1;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 10px}
+.day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 2px 12px}
+.day-head h2{margin:0;font-size:27px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.day-head .sub{margin:4px 0 0;color:var(--main-d);font-size:14px;font-weight:800}
+.day-emoji{font-size:34px;line-height:1;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 
-.illus{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
+/* 오늘의 순서 1~4 */
+.steps{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.steps li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.steps .n{flex:0 0 auto;width:28px;height:28px;border:1.5px solid var(--sub);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:var(--sub)}
+.steps li.done .n{border-color:var(--main);background:var(--main);color:#fff}
+.steps b{font-size:16.5px}
+.steps span{color:var(--sub);font-size:13.5px;margin-left:2px}
+
+.illus{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
 .illus img{width:100%;aspect-ratio:16/10;object-fit:cover}
 .illus figcaption{padding:8px 12px;font-size:12.5px;color:var(--sub);font-weight:700}
 
-.know{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
-.know .k-tag{display:inline-block;font-size:12.5px;font-weight:800;background:var(--main-soft);color:var(--main-d);padding:4px 10px;border-radius:999px;margin-bottom:8px}
-.know h3{margin:0 0 8px;font-size:18.5px}
-.know .why{margin:0 0 12px;font-size:15.5px;line-height:1.62}
-.know ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.know li{display:flex;gap:8px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.5}
-.know li b{color:var(--main-d);flex:0 0 auto}
-.know .tip{margin:12px 0 0;font-size:14px;color:var(--sub);background:#FFF8DC;border-radius:12px;padding:10px 12px;line-height:1.55}
-@media (prefers-color-scheme:dark){.know .tip{background:#2C2A18;color:#E7DDB8}}
+/* 웹툰: 크게, 말풍선 글씨 아주 굵게, 컷 아래 자막 없음 */
+.toon{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 10px}
+.toon .k-tag,.psg .k-tag,.know .k-tag{display:inline-block;font-size:13px;font-weight:900;color:var(--main-d);border-bottom:3px solid var(--main);padding:0 1px 2px;margin-bottom:10px}
+.toon-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;cursor:zoom-in}
+.tcut{position:relative;aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:#fff var(--ph) no-repeat;background-size:200% 200%;container-type:inline-size}
+.tcut .tb{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;color:#111;font-family:"Noto Sans KR",sans-serif;font-weight:900;line-height:1.18;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
+.tcut .tb>span{display:block;max-width:100%}
+.toon-hint{margin:8px 2px 0;font-size:12.5px;color:var(--sub);font-weight:700}
+.toon-done{display:block;width:100%;min-height:50px;border:1.5px solid var(--main);border-radius:8px;background:var(--card);color:var(--main-d);font-weight:900;font-size:16px;margin:0 0 16px}
+.toon-done.done{background:var(--main);color:#fff}
+@media (max-width:640px){.toon-grid{grid-template-columns:1fr}}
 
-.cta{display:block;width:100%;min-height:56px;border-radius:18px;background:var(--main);color:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 0 var(--main-d);margin:12px 0}
-.cta:active{transform:translateY(2px);box-shadow:0 2px 0 var(--main-d)}
+/* 웹툰 확대 보기 */
+.toon-zoom{position:fixed;inset:0;z-index:80;background:rgba(20,16,10,.96);display:flex;flex-direction:column}
+.toon-zoom .z-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 14px 8px;color:#F5EFE0}
+.toon-zoom .z-title{font-weight:900;font-size:15px}
+.toon-zoom .z-btns{display:flex;gap:8px}
+.toon-zoom .z-btns button{min-width:46px;min-height:42px;border:1px solid rgba(245,239,224,.45);border-radius:8px;color:#F5EFE0;font-weight:900;font-size:16px;padding:0 12px}
+.toon-zoom .z-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.toon-zoom .z-track::-webkit-scrollbar{display:none}
+.toon-zoom .z-page{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;overflow:auto;padding:8px}
+.toon-zoom .z-page .tcut{width:min(94vw,560px);flex:0 0 auto;border-radius:6px}
+.toon-zoom .z-dots{display:flex;gap:7px;justify-content:center;padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
+.toon-zoom .z-dots i{width:8px;height:8px;border-radius:50%;background:rgba(245,239,224,.35)}
+.toon-zoom .z-dots i.on{background:#F5EFE0}
+
+.psg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+.psg h3{margin:0 0 10px;font-size:19px;font-weight:900}
+.psg .body{margin:0;font-size:17px;line-height:1.85;white-space:pre-line}
+
+.know{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+.know h3{margin:0 0 8px;font-size:19px;font-weight:900}
+.know .why{margin:0 0 12px;font-size:15.5px;line-height:1.65}
+.know ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.know li{display:flex;gap:8px;align-items:flex-start;background:var(--card2);border-left:3px solid var(--main);border-radius:0 6px 6px 0;padding:10px 12px;font-size:14.5px;line-height:1.5}
+.know li b{color:var(--main-d);flex:0 0 auto}
+.know .tip{margin:12px 0 0;font-size:14px;color:var(--sub);border:1px dashed var(--line);border-radius:6px;padding:10px 12px;line-height:1.55}
+
+.cta{display:block;width:100%;min-height:56px;border-radius:8px;background:var(--main);color:#fff;font-weight:900;font-size:17px;margin:12px 0;border-bottom:4px solid var(--main-d)}
+.cta:active{transform:translateY(2px);border-bottom-width:2px}
 .day-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.day-nav button{min-height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.day-nav button{min-height:48px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:800}
 
 /* quiz */
 .quiz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.seg{display:inline-flex;gap:4px;background:var(--card2);padding:4px;border-radius:14px}
-.seg button{padding:8px 12px;border-radius:10px;font-weight:800;font-size:13.5px;min-height:38px;color:var(--sub)}
-.seg button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.seg{display:inline-flex;gap:18px}
+.seg button{padding:6px 2px;border-radius:0;font-weight:700;font-size:15px;min-height:40px;color:var(--sub);border-bottom:3px solid transparent}
+.seg button.active{color:var(--ink);font-weight:900;border-bottom-color:var(--ink)}
 .quiz-count{font-weight:800;color:var(--sub);font-size:13.5px}
-.quiz-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
-.quiz-dots{display:flex;gap:5px;margin-bottom:8px}
-.quiz-dots i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.quiz-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.quiz-dots{display:flex;gap:5px;margin-bottom:10px}
+.quiz-dots i{flex:1;height:5px;background:var(--line)}
 .quiz-dots i.ok{background:var(--ok)} .quiz-dots i.no{background:var(--bad)} .quiz-dots i.on{background:var(--main)}
-.q-kicker{display:inline-block;font-size:12px;font-weight:800;color:var(--main-d);background:var(--main-soft);padding:3px 9px;border-radius:999px;margin:0 0 8px}
-.q-text{margin:0 0 12px;font-size:18px;font-weight:800;line-height:1.45}
+.q-kicker{display:inline-block;font-size:12.5px;font-weight:900;color:var(--main-d);border-bottom:3px solid var(--main);padding:0 1px 2px;margin:0 0 10px}
+.q-text{margin:0 0 14px;font-size:18.5px;font-weight:800;line-height:1.5;white-space:pre-line}
 .opts{display:grid;gap:9px}
-.opt{width:100%;text-align:left;padding:13px 14px;border-radius:14px;background:var(--card2);border:2px solid var(--line);font-weight:700;font-size:15.5px;line-height:1.4;display:flex;gap:10px;align-items:center}
-.opt .num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:var(--sub)}
+.opt{width:100%;text-align:left;padding:13px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15.5px;line-height:1.4;display:flex;gap:10px;align-items:center}
+.opt .num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--sub);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:var(--sub)}
 .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
 .opt.correct .num{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
 .opt.wrong .num{background:var(--bad);border-color:var(--bad);color:#fff}
 .opt:disabled{cursor:default}
 
-.feedback{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:12px;margin-top:14px}
+.feedback{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:14px}
 .feedback.ok{background:var(--ok-bg)}
 .feedback.no{background:var(--bad-bg)}
-.feedback img{width:84px;height:84px;border-radius:16px;object-fit:cover;flex:0 0 auto;border:3px solid #fff;box-shadow:var(--shadow)}
+.feedback img{width:84px;height:84px;border-radius:8px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line)}
 .fb-title{margin:0 0 4px;font-weight:900;font-size:16px}
 .feedback.ok .fb-title{color:var(--ok)} .feedback.no .fb-title{color:var(--bad)}
 .fb-ans{margin:0 0 4px;font-weight:800;font-size:14px}
 .fb-ex{margin:0;font-size:14px;line-height:1.55;color:var(--sub)}
-.quiz-next{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--main);color:#fff;font-weight:900;font-size:16.5px;margin-top:12px;box-shadow:0 4px 0 var(--main-d)}
+.quiz-next{display:block;width:100%;min-height:54px;border-radius:8px;background:var(--main);color:#fff;font-weight:900;font-size:16.5px;margin-top:12px;border-bottom:4px solid var(--main-d)}
 .quiz-intro{text-align:center;padding:26px 16px}
-.quiz-intro .big{font-size:22px;font-weight:900;margin:8px 0 6px}
+.quiz-intro .big{font-size:23px;font-weight:900;margin:8px 0 6px}
 .quiz-intro p{color:var(--sub);margin:6px 0 16px;font-size:14.5px}
 .result{text-align:center;padding:22px 16px}
-.result img{width:128px;height:128px;border-radius:24px;object-fit:cover;margin:0 auto 10px;border:4px solid #fff;box-shadow:var(--shadow)}
-.result .score{font-size:26px;font-weight:900}
+.result img{width:128px;height:128px;border-radius:12px;object-fit:cover;margin:0 auto 10px;border:1px solid var(--line)}
+.result .score{font-size:27px;font-weight:900}
 .result p{color:var(--sub);margin:6px 0 14px}
 .result .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.result .row button{min-height:50px;border-radius:14px;font-weight:800;border:2px solid var(--line);background:var(--card)}
+.result .row button{min-height:50px;border-radius:8px;font-weight:800;border:1px solid var(--line);background:var(--card)}
 .result .row button.primary{background:var(--main);color:#fff;border-color:var(--main)}
-
-/* wrong note */
-.wn-intro{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.wn-intro b{font-size:16px}
-.wn-intro span{color:var(--sub);font-size:13px;display:block}
-.wn-list{display:grid;gap:10px}
-.wn-item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
-.wn-item .d{font-size:12px;font-weight:800;color:var(--main-d)}
-.wn-item .q{margin:3px 0 0;font-weight:800;font-size:15px;line-height:1.45}
-.wn-item .a{margin:4px 0 0;font-size:13px;color:var(--sub)}
-.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:28px 16px;text-align:center;color:var(--sub)}
-
-/* list */
-.unit-block{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
-.unit-block h3{margin:0 0 4px;font-size:17px}
-.unit-block .u-sub{color:var(--sub);font-size:13px;margin:0 0 10px}
-.unit-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.unit-days button{min-height:52px;border-radius:12px;background:var(--card2);border:2px solid var(--line);text-align:left;padding:8px 9px;font-size:12.5px;font-weight:700;line-height:1.35}
-.unit-days button.done{border-color:var(--ok);background:var(--ok-bg)}
-.unit-days button .dn{font-weight:900;font-size:12.5px;color:var(--main-d);display:block}
-.unit-days button.done .dn{color:var(--ok)}
-
-.footnote{text-align:center;color:var(--sub);font-size:12.5px;margin-top:18px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#17231D;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
-#toast.show{opacity:.95;transform:translateX(-50%) translateY(0)}
-/* 2학년 과정: 학기·과목 고르기, 지문 카드, O/X 표시 */
-.sem-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
-.sem-seg{display:inline-flex;gap:4px;background:rgba(255,255,255,.18);padding:4px;border-radius:14px}
-.sem-seg button{min-height:38px;padding:6px 14px;border-radius:10px;font-weight:800;font-size:14px;color:#fff}
-.sem-seg button.active{background:#fff;color:var(--main)}
-.subj-row{display:flex;gap:6px;flex-wrap:wrap}
-.subj-btn{min-height:38px;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;background:rgba(255,255,255,.18);color:#fff}
-.subj-btn.active{background:#fff;color:var(--main)}
-.psg{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
-.psg .k-tag{display:inline-block;font-size:12.5px;font-weight:800;background:var(--main-soft);color:var(--main-d);padding:4px 10px;border-radius:999px;margin-bottom:8px}
-.psg h3{margin:0 0 10px;font-size:18.5px}
-.psg .body{margin:0;font-size:17px;line-height:1.85;white-space:pre-line}
 .ox{flex:0 0 auto;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 46px/1 system-ui,sans-serif;border:5px solid currentColor;background:var(--card)}
 .feedback.ok .ox{color:var(--ok)} .feedback.no .ox{color:var(--bad)}
 .result .ox{width:110px;height:110px;font-size:70px;margin:0 auto 12px;border-width:7px}
 .result.good .ox{color:var(--ok)} .result.soso .ox{color:var(--main)}
+
+/* wrong note */
+.wn-intro{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wn-intro b{font-size:16.5px}
+.wn-intro span{color:var(--sub);font-size:13px;display:block}
+.wn-list{display:grid;gap:10px}
+.wn-item{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:0 8px 8px 0;padding:12px 14px}
+.wn-item .d{font-size:12px;font-weight:900;color:var(--main-d)}
+.wn-item .q{margin:3px 0 0;font-weight:800;font-size:15px;line-height:1.45}
+.wn-item .a{margin:4px 0 0;font-size:13px;color:var(--sub)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:28px 16px;text-align:center;color:var(--sub)}
+
+/* 40일 지도: 단원 제목 + Day 카드 두 줄 */
+.unit-block{margin-bottom:22px}
+.unit-block h3{margin:0 0 2px;font-size:20px;font-weight:900;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.unit-block .u-sub{color:var(--sub);font-size:13px;margin:6px 0 10px}
+.unit-days{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unit-days button{min-height:86px;border-radius:8px;background:var(--card);border:1px solid var(--line);text-align:left;padding:12px;font-size:14px;font-weight:700;line-height:1.4}
+.unit-days button.done{border-color:var(--ok);background:var(--ok-bg)}
+.unit-days button .dn{font-weight:900;font-size:12.5px;letter-spacing:.04em;color:var(--main-d);display:block;margin-bottom:4px}
+.unit-days button.done .dn{color:var(--ok)}
 .lock-mark{font-size:11px}
-.q-text{white-space:pre-line}
+
+.footnote{text-align:center;color:var(--sub);font-size:12.5px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2B2620;color:#FBF8F1;font-weight:700;font-size:14px;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:.96;transform:translateX(-50%) translateY(0)}
 </style>
 <script src="../miri/lock.js"></script>
 </head>
@@ -181,20 +233,14 @@ main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-i
         <p id="appSub">국어·수학·사회·과학·영어 · 하루 5문제</p>
       </div>
       <div class="pills">
-        <span class="pill streak" id="streakPill">🔥 0일 연속</span>
-        <span class="pill prog" id="progPill">⭐ 0/40</span>
+        <span class="pill streak" id="streakPill">연속 <b>0일</b></span>
+        <span class="pill prog" id="progPill">진행 <b>0/40</b></span>
       </div>
     </div>
     <div class="sem-row">
       <div class="sem-seg" id="semSeg" role="group" aria-label="학기 고르기"></div>
       <div class="subj-row" id="subjRow" role="group" aria-label="과목 고르기"></div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="메뉴">
-      <button type="button" class="tab-btn active" data-tab="today" role="tab" aria-selected="true">오늘</button>
-      <button type="button" class="tab-btn" data-tab="quiz" role="tab" aria-selected="false">퀴즈</button>
-      <button type="button" class="tab-btn" data-tab="wrong" role="tab" aria-selected="false">오답 노트</button>
-      <button type="button" class="tab-btn" data-tab="list" role="tab" aria-selected="false">40일</button>
-    </nav>
   </div>
 </div>
 
@@ -209,6 +255,14 @@ main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-i
       </div>
       <div class="day-emoji" id="dayEmoji" aria-hidden="true">✏️</div>
     </div>
+    <ol class="steps" id="todaySteps">
+      <li><span class="n">1</span><b>오늘의 웹툰</b><span>웹툰 4컷 · 눌러서 크게 보기</span></li>
+      <li><span class="n">2</span><b>오늘의 글</b><span>글 읽기</span></li>
+      <li><span class="n">3</span><b>오늘 배울 내용</b><span>핵심 개념</span></li>
+      <li><span class="n">4</span><b>오늘의 퀴즈</b><span>5문제</span></li>
+    </ol>
+    <div class="toon hide" id="toonCard"></div>
+    <button type="button" class="toon-done hide" id="toonDoneBtn">웹툰 다 봤어요 ✓</button>
     <div class="psg hide" id="psgCard"></div>
     <div class="know" id="knowCard"></div>
     <button type="button" class="cta" id="startQuizBtn">오늘의 퀴즈 풀기 (5문제) →</button>
@@ -245,9 +299,16 @@ main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-i
   </section>
   <p class="footnote">2022 개정 교육과정 6학년 단원에 맞춰 새로 쓴 글과 문제예요 · 공부 기록은 이 기기의 브라우저에만 저장돼요</p>
 </main>
+<nav class="tabs" role="tablist" aria-label="메뉴">
+  <button type="button" class="tab-btn active" data-tab="today" role="tab" aria-selected="true"><svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>오늘</button>
+  <button type="button" class="tab-btn" data-tab="quiz" role="tab" aria-selected="false"><svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>퀴즈</button>
+  <button type="button" class="tab-btn" data-tab="wrong" role="tab" aria-selected="false"><svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M9.5 8.5l5 5M14.5 8.5l-5 5"/></svg>오답 노트</button>
+  <button type="button" class="tab-btn" data-tab="list" role="tab" aria-selected="false"><svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>40일</button>
+</nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
+<script src="toon.js"></script>
 <script>
 (function(){
 'use strict';
@@ -320,12 +381,14 @@ function unitName(u){ return C().units[u - 1] || ''; }
 
 function applyTheme(){
   const c = C(), r = document.documentElement.style;
-  r.setProperty('--main', c.color); r.setProperty('--main-d', c.dark); r.setProperty('--main-soft', c.color + '22');
-  $('meta[name=theme-color]').setAttribute('content', c.color);
+  const SC = {kor:['#2E7D5B','#1F5C42','#8FD0AE'], math:['#2A5DB0','#1D4485','#9DBFEE'], soc:['#C25E1E','#96450F','#F0B27E'], sci:['#6B4FA1','#4E3878','#C4AEE8'], eng:['#B03A5B','#862A44','#EEA3B8']}[c.id] || [c.color, c.dark, c.dark];
+  const darkMode = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  r.setProperty('--main', SC[0]); r.setProperty('--main-d', darkMode ? SC[2] : SC[1]); r.setProperty('--main-soft', SC[0] + '22');
+  $('meta[name=theme-color]').setAttribute('content', '#FBF8F1');
   $('#appTitle').textContent = c.icon + ' ' + G.grade + '학년 ' + G.sems[sem].label + ' ' + c.name;
   $('#appSub').textContent = '40일 선행 · 하루 5문제 · ' + c.units.length + '개 ' + (c.id === 'int' ? '주제' : '단원');
   $('#semSeg').innerHTML = Object.keys(G.sems).map(s => '<button type="button" data-s="' + s + '" class="' + (s === sem ? 'active' : '') + '">' + G.sems[s].label + '</button>').join('');
-  $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.icon + ' ' + x.name + '</button>').join('');
+  $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.name + '</button>').join('');
   $$('#semSeg button').forEach(b => b.onclick = () => { if(b.dataset.s !== sem){ sem = b.dataset.s; gSet('sem', sem); switchCourse(); } });
   $$('#subjRow button').forEach(b => b.onclick = () => { if(b.dataset.id !== subjId){ subjId = b.dataset.id; gSet('subj', subjId); switchCourse(); } });
 }
@@ -333,8 +396,8 @@ function switchCourse(){ quiz = null; loadDay(); applyTheme(); setTab(currentTab
 
 function updatePills(){
   const done = DAYS().filter((_, i) => getDayDone(i + 1)).length;
-  $('#streakPill').textContent = '🔥 ' + getStreak() + '일 연속';
-  $('#progPill').textContent = '⭐ ' + done + '/40';
+  $('#streakPill').innerHTML = '연속 <b>' + getStreak() + '일</b>';
+  $('#progPill').innerHTML = '진행 <b>' + done + '/40</b>';
 }
 
 /* ── 탭 ── */
@@ -353,6 +416,33 @@ function setTab(tab, fromInit){
 }
 
 /* ── 오늘 ── */
+/* 웹툰 말풍선 글씨 맞추기: 말풍선 안에 들어갈 때까지 글씨를 줄이고, 9px보다 작아져야 하면 컷 아래 자막으로 보여 줘요. */
+function fitToon(root){
+  root.querySelectorAll('.tcut').forEach(cut => {
+    const fb = cut.parentNode.querySelector('.tfb'), spans = fb ? fb.children : [];
+    let anyOver = false;
+    cut.querySelectorAll('.tb').forEach((el, k) => {
+      const s = el.firstElementChild;
+      el.style.fontSize = el.dataset.fs; el.classList.remove('tiny');
+      let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+      const over = () => s.scrollWidth > el.clientWidth + 1 || s.offsetHeight > el.clientHeight + 1;
+      while(over() && fs > 9 && n++ < 60){ fs *= 0.94; el.style.fontSize = fs.toFixed(2) + 'px'; }
+      const bad = over();
+      el.classList.toggle('tiny', bad);
+      if(spans[k]) spans[k].classList.toggle('on', bad);
+      anyOver = anyOver || bad;
+    });
+    if(fb) fb.classList.toggle('on', anyOver);
+  });
+}
+window.fitToon = fitToon; /* 웹툰 확대 보기에서도 글씨를 다시 맞추도록 */
+let toonRO = null, toonTimer = 0;
+if(window.ResizeObserver){
+  toonRO = new ResizeObserver(() => { clearTimeout(toonTimer); toonTimer = setTimeout(() => { const tc = document.getElementById('toonCard'); if(tc && !tc.classList.contains('hide')) fitToon(tc); }, 120); });
+  addEventListener('DOMContentLoaded', () => { const tc = document.getElementById('toonCard'); if(tc) toonRO.observe(tc); });
+  const tc0 = document.getElementById('toonCard'); if(tc0) toonRO.observe(tc0);
+}
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const tc = document.getElementById('toonCard'); if(tc && !tc.classList.contains('hide')) fitToon(tc); });
 function renderToday(){
   updatePills();
   const D = DAYS(), d = D[currentDay - 1], c = C();
@@ -374,6 +464,22 @@ function renderToday(){
   $('#dayTitle').textContent = 'Day ' + currentDay + ' · ' + d.t;
   $('#dayUnit').textContent = unitName(d.u) + (getDayDone(currentDay) ? ' · ⭐ 완료 (' + getBest(currentDay) + '/5)' : '');
   $('#dayEmoji').textContent = d.em;
+  const tc = $('#toonCard'), T = window.G6TOON;
+  const W = T && T.get ? T.get(sem, c.id, currentDay) : null;
+  if(W){
+    const img = W.src;
+    const POS = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
+    tc.innerHTML = '<span class="k-tag">' + esc(W.tag) + '</span><div class="toon-grid">' + W.cuts.map((cut, i) => {
+      const bubs = cut.b.map(b => {
+        const t = b[4], iw = b[2] * 80, ih = b[3] * 66;
+        const fs = Math.min(ih * 0.42, Math.sqrt(iw * ih / Math.max(4, t.length) / 1.3)).toFixed(2);
+        return '<div class="tb" data-fs="' + fs + 'cqw" style="left:' + ((b[0] + b[2] * 0.10) * 100) + '%;top:' + ((b[1] + b[3] * 0.11) * 100) + '%;width:' + iw + '%;height:' + ih + '%;font-size:' + fs + 'cqw"><span>' + esc(t) + '</span></div>';
+      }).join('');
+      return '<div><div class="tcut" role="img" aria-label="웹툰 ' + (i + 1) + '컷" style="--ph:url(\'' + img + '\');background-position:' + POS[i] + '">' + bubs + '</div></div>';
+    }).join('') + '</div>';
+    tc.classList.remove('hide');
+    requestAnimationFrame(() => fitToon(tc));
+  } else { tc.classList.add('hide'); tc.innerHTML = ''; }
   const pc = $('#psgCard');
   if(d.p){
     pc.classList.remove('hide');
@@ -537,6 +643,101 @@ $('#startQuizBtn').onclick = () => startDayQuiz(currentDay);
 $('#prevDay').onclick = () => { if(currentDay > 1 && goDay(currentDay - 1)){ renderToday(); window.scrollTo(0, 0); } };
 $('#nextDay').onclick = () => { if(currentDay < 40 && goDay(currentDay + 1)){ renderToday(); window.scrollTo(0, 0); } };
 loadDay(); applyTheme(); setTab('today', true);
+})();
+</script>
+<script>
+/* ── 디자인 시안 적용: 웹툰 확대 보기 + "웹툰 다 봤어요" + 오늘의 순서 표시 ──
+   넣을 위치: 기존 메인 <script> 바로 뒤, 서비스워커 <script> 앞.
+   기존 id/class/함수 이름은 건드리지 않고, 화면에 그려진 .tcut을 복제해서만 씁니다. */
+(function(){
+'use strict';
+var zoom = null, scale = 1;
+var SCALES = [1, 1.5, 2, 2.5];
+
+function closeZoom(){
+  if(!zoom) return;
+  zoom.remove(); zoom = null;
+  document.body.style.overflow = '';
+}
+function openZoom(cuts, startIdx){
+  closeZoom();
+  scale = 1;
+  zoom = document.createElement('div');
+  zoom.className = 'toon-zoom';
+  zoom.setAttribute('role', 'dialog');
+  zoom.setAttribute('aria-label', '웹툰 크게 보기');
+  var pages = cuts.map(function(cut){
+    return '<div class="z-page">' + cut.outerHTML + '</div>';
+  }).join('');
+  var dots = cuts.map(function(_, i){ return '<i' + (i === startIdx ? ' class="on"' : '') + '></i>'; }).join('');
+  zoom.innerHTML =
+    '<div class="z-bar"><span class="z-title">웹툰 크게 보기 · 밀어서 다음 컷</span>' +
+    '<span class="z-btns"><button type="button" data-z="out" aria-label="줄이기">−</button>' +
+    '<button type="button" data-z="in" aria-label="키우기">+</button>' +
+    '<button type="button" data-z="close" aria-label="닫기">✕</button></span></div>' +
+    '<div class="z-track">' + pages + '</div>' +
+    '<div class="z-dots">' + dots + '</div>';
+  document.body.appendChild(zoom);
+  document.body.style.overflow = 'hidden';
+  if(window.fitToon) requestAnimationFrame(function(){ fitToon(zoom); });
+  var track = zoom.querySelector('.z-track');
+  track.scrollLeft = startIdx * track.clientWidth;
+  track.addEventListener('scroll', function(){
+    var i = Math.round(track.scrollLeft / track.clientWidth);
+    zoom.querySelectorAll('.z-dots i').forEach(function(d, k){ d.classList.toggle('on', k === i); });
+  }, { passive: true });
+  zoom.querySelector('.z-btns').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.z === 'close'){ closeZoom(); return; }
+    var i = SCALES.indexOf(scale);
+    i = Math.min(SCALES.length - 1, Math.max(0, i + (b.dataset.z === 'in' ? 1 : -1)));
+    scale = SCALES[i];
+    zoom.querySelectorAll('.z-page .tcut').forEach(function(c){
+      c.style.width = 'min(' + (94 * scale) + 'vw,' + (560 * scale) + 'px)';
+    });
+    if(window.fitToon) requestAnimationFrame(function(){ fitToon(zoom); });
+  });
+  zoom.addEventListener('click', function(e){ if(e.target === zoom) closeZoom(); });
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeZoom(); });
+
+/* 웹툰을 누르면 확대 보기 (renderToday가 다시 그려도 동작하도록 위임) */
+document.addEventListener('click', function(e){
+  var grid = e.target.closest('#toonCard .toon-grid');
+  if(!grid) return;
+  var cuts = Array.from(grid.querySelectorAll('.tcut'));
+  var cut = e.target.closest('.tcut');
+  openZoom(cuts, Math.max(0, cuts.indexOf(cut)));
+});
+
+/* "웹툰 다 봤어요 ✓" 버튼 + 오늘의 순서 1번 표시 */
+var doneBtn = document.getElementById('toonDoneBtn');
+var steps = document.getElementById('todaySteps');
+function syncToonDone(){
+  var tc = document.getElementById('toonCard');
+  var has = tc && !tc.classList.contains('hide');
+  if(doneBtn) doneBtn.classList.toggle('hide', !has);
+  if(steps && steps.children[0]) steps.children[0].classList.toggle('hide', !has);
+}
+if(doneBtn){
+  doneBtn.addEventListener('click', function(){
+    doneBtn.classList.add('done');
+    doneBtn.textContent = '웹툰 다 봤어요 ✓';
+    if(steps && steps.children[0]) steps.children[0].classList.add('done');
+    var pc = document.getElementById('psgCard');
+    var next = (pc && !pc.classList.contains('hide')) ? pc : document.getElementById('knowCard');
+    if(next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+var tc0 = document.getElementById('toonCard');
+if(tc0 && window.MutationObserver){
+  new MutationObserver(function(){
+    if(doneBtn){ doneBtn.classList.remove('done'); doneBtn.textContent = '웹툰 다 봤어요 ✓'; }
+    if(steps && steps.children[0]) steps.children[0].classList.remove('done');
+    syncToonDone();
+  }).observe(tc0, { attributes: true, attributeFilter: ['class'] });
+}
+syncToonDone();
 })();
 </script>
 <script>
