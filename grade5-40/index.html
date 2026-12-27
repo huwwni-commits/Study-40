@@ -435,6 +435,7 @@ function fitToon(root){
     if(fb) fb.classList.toggle('on', anyOver);
   });
 }
+window.fitToon = fitToon; /* 웹툰 확대 보기에서도 글씨를 다시 맞추도록 */
 let toonRO = null, toonTimer = 0;
 if(window.ResizeObserver){
   toonRO = new ResizeObserver(() => { clearTimeout(toonTimer); toonTimer = setTimeout(() => { const tc = document.getElementById('toonCard'); if(tc && !tc.classList.contains('hide')) fitToon(tc); }, 120); });
