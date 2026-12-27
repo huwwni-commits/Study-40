@@ -794,7 +794,7 @@ function answerQuiz(btn){
   const last = quiz.idx === quiz.questions.length - 1;
   $('#quizFeedback').innerHTML =
     '<div class="feedback ' + (correct ? 'ok' : 'no') + '">' +
-      '<img class="react" src="' + imgSrc('images/' + (correct ? 'react_smile.webp' : 'react_frown.webp')) + '" alt="' + (correct ? '활짝 웃는 우리' : '장난꾸러기 표정의 우리') + '">' +
+      '<img class="react" src="' + imgSrc('images/' + (correct ? 'react_smile.webp' : 'react_frown.webp')) + '" alt="' + (correct ? '정답 O' : '오답 X') + '">' +
       '<div class="fb-body">' +
         '<p class="fb-title">' + (correct ? '정답이에요! 🎉' : '아쉬워요! 이 단어를 기억해 봐요') + '</p>' +
         '<div class="fb-word">' + esc(w.en) + ' [' + esc(w.pron) + '] · ' + esc(w.ko) + '</div>' +
@@ -814,7 +814,7 @@ function renderQuizResult(){
   const ok = quiz.score >= Math.ceil(total / 2);
   $('#quizCount').textContent = quiz.score + ' / ' + total;
   $('#quizBody').innerHTML = '<div class="quiz-card result">' +
-    '<img src="' + imgSrc('images/' + (ok ? 'react_smile.webp' : 'react_frown.webp')) + '" alt="' + (ok ? '활짝 웃는 우리' : '장난꾸러기 표정의 우리') + '">' +
+    '<img src="' + imgSrc('images/' + (ok ? 'react_smile.webp' : 'react_frown.webp')) + '" alt="' + (ok ? '정답 O' : '오답 X') + '">' +
     '<div class="score">' + quiz.score + ' / ' + total + ' 문제!</div>' +
     '<p>' + (quiz.score === total ? '완벽해요! 오늘 단어를 다 외웠어요 🎉' : ok ? '잘했어요! 틀린 단어는 복습 카드에서 다시 들어 봐요.' : '괜찮아요! 한 번 더 들으면서 도전해 봐요.') + '</p>' +
     '<button type="button" class="quiz-next" id="quizRetry">다시 풀기 🔁</button>' +
