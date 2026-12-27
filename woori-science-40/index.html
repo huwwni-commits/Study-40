@@ -409,7 +409,7 @@ function answerQuiz(oi){
   const last = quiz.idx === quiz.items.length - 1;
   $('#quizFeedback').innerHTML =
     '<div class="feedback ' + (correct ? 'ok' : 'no') + '">' +
-      '<img src="assets/' + (correct ? 'react_smile.webp' : 'react_frown.webp') + '" alt="' + (correct ? '활짝 웃는 김우리' : '장난꾸러기 표정의 김우리') + '">' +
+      '<img src="assets/' + (correct ? 'react_smile.webp' : 'react_frown.webp') + '" alt="' + (correct ? '정답 O' : '오답 X') + '">' +
       '<div class="fb-body">' +
         '<p class="fb-title">' + (correct ? '정답이에요! 🎉' : '아쉬워요! 해설을 꼭 읽어 봐요') + '</p>' +
         (!correct ? '<p class="fb-ans">정답: ' + esc(it.correct) + '</p>' : '') +
@@ -436,7 +436,7 @@ function renderQuizResult(){
   const ok = quiz.score >= Math.ceil(total / 2);
   $('#quizCount').textContent = quiz.score + ' / ' + total;
   $('#quizBody').innerHTML = '<div class="quiz-card result">' +
-    '<img src="assets/' + (ok ? 'react_smile.webp' : 'react_frown.webp') + '" alt="' + (ok ? '활짝 웃는 김우리' : '장난꾸러기 표정의 김우리') + '">' +
+    '<img src="assets/' + (ok ? 'react_smile.webp' : 'react_frown.webp') + '" alt="' + (ok ? '정답 O' : '오답 X') + '">' +
     '<div class="score">' + quiz.score + ' / ' + total + ' 문제!</div>' +
     '<p>' + (quiz.score === total ? '완벽해요! 오늘 내용을 다 알았어요 🎉' : ok ? '잘했어요! 틀린 문제는 오답 노트에서 다시 풀어 봐요.' : '괜찮아요! 해설을 읽고 오답 노트에서 한 번 더 도전해 봐요.') + '</p>' +
     '<div class="row">' +

@@ -432,7 +432,7 @@ function showReact(kind,title,sub){
   ph.classList.add('hide');
   img.onload=()=>{ph.classList.remove('hide')};
   img.onerror=()=>{ph.classList.add('hide');img.removeAttribute('src')};
-  if(src){img.alt=happy?'지호가 활짝 웃는 모습':'지호가 아쉬워하는 모습';img.src=src}
+  if(src){img.alt=happy?'정답 O':'오답 X';img.src=src}
   else{img.onload=null;img.onerror=null;img.removeAttribute('src');img.alt=''}
 }
 
