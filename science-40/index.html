@@ -172,6 +172,7 @@ h2{font:400 24px/1.3 Jua,"Pretendard",sans-serif;margin:6px 0 10px}
   .toon{max-width:680px;margin:0 auto}
 }
 </style>
+<script src="../miri/lock.js"></script>
 </head>
 <body>
 <header>
@@ -370,7 +371,7 @@ function knowInner(d){
     +'<div class="kw cmp"><div class="klab">⚖️ 핵심 비교 · 시험 포인트</div><ul class="klist">'+k.cmp.map(function(x){return '<li><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></li>'}).join('')+'</ul></div>'
     +'<div class="kw life"><div class="klab">🌍 생활 속 과학 · 재미있는 팁</div><ul class="ktips">'+k.life.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
 }
-function learn(n,from){
+function learn(n,from){if(window.MiriLock && MiriLock.stop('sci-5-1', n)) return;
   const d=DATA[n];setMain(d.u);st={view:'learn',day:n,from:from||''};
   $('lDay').textContent=(n+1)+'일째';
   $('lUnit').textContent=(n+1)+'일째 · '+UNITS[d.u][0];
@@ -519,7 +520,7 @@ function lock(mode){
   show('lock');
   setTimeout(function(){try{$('pIn').focus()}catch(e){}},50);
 }
-function openAll(){getPin()?lock('check'):lock('set')}
+function openAll(){if(window.MiriLock && MiriLock.stopAll('sci-5-1')) return;getPin()?lock('check'):lock('set')}
 $('pForm').addEventListener('submit',function(e){
   e.preventDefault();
   const v=$('pIn').value.trim();

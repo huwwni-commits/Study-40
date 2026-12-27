@@ -1,8 +1,9 @@
 /** 40일 국어 탐험 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'korean40-v2';
+const CACHE = 'korean40-v3';
 const CORE = [
   "./",
   "./index.html",
+  "../miri/lock.js",
   "./data.js",
   "./manifest.webmanifest",
   "./icon-192.png",

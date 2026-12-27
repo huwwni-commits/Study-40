@@ -1,8 +1,9 @@
 /** 40일 과학 탐구 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'science40-v4';
+const CACHE = 'science40-v5';
 const CORE = [
   "./",
   "./index.html",
+  "../miri/lock.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

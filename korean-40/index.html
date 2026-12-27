@@ -213,6 +213,7 @@ details.again .psg{margin:0;border:0;border-top:2px dashed var(--line);border-ra
   .hero .hmascot.left{height:100px}
 }
 </style>
+<script src="../miri/lock.js"></script>
 </head>
 <body>
 <header>
@@ -458,6 +459,7 @@ function vocHTML(d){
 }
 const VIEW = [['cover', 'center'], ['190%', '25% 35%'], ['190%', '80% 60%'], ['190%', '50% 85%']];
 function learn(n, pre){
+  if(window.MiriLock && MiriLock.stop('kor-5-1', n)) return;
   const d = DATA[n];
   setMain(d.u);
   st = { view: 'learn', day: n, pre: !!pre };
@@ -479,7 +481,7 @@ function learn(n, pre){
   $('lPsg').innerHTML = psgHTML(d, true) + vocHTML(d);
   $('lKnow').innerHTML = knowHTML(d);
   $('lList').innerHTML = d.c.map(x => `<li><span>${esc(x)}</span></li>`).join('');
-  $('lCredit').textContent = '그림: 책 친구는 지호의 책 탐험대 캐릭터, 지호 그림은 40일 사회 탐험과 같은 캐릭터예요. 지문은 이 앱을 위해 새로 쓴 글이에요(저작권이 끝난 옛 작품은 출처를 적었어요).';
+  $('lCredit').textContent = '그림: 책 친구는 책 탐험대 캐릭터, 지호 그림은 40일 사회 탐험과 같은 캐릭터예요. 지문은 이 앱을 위해 새로 쓴 글이에요(저작권이 끝난 옛 작품은 출처를 적었어요).';
   $('lGo').textContent = pre ? '← 전체 보기로 돌아가기' : '지문까지 읽었어요! 문제 풀기 →';
   show('learn');
 }
@@ -665,7 +667,7 @@ function lock(mode){
   show('lock');
   setTimeout(() => $('pIn').focus(), 50);
 }
-function openAll(){ getPin() ? lock('check') : lock('set'); }
+function openAll(){ if(window.MiriLock && MiriLock.stopAll('kor-5-1')) return; getPin() ? lock('check') : lock('set'); }
 $('pForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('pIn').value.trim();

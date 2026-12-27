@@ -237,6 +237,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .audio-bank{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 </style>
+<script src="../miri/lock.js"></script>
 </head>
 <body>
 <div class="topbar">
@@ -540,6 +541,7 @@ function getReviewWords(dayNum){
   return out;
 }
 function renderToday(){
+  if(window.MiriLock && MiriLock.locked('eng-voc-5', currentDay - 1)){ MiriLock.stop('eng-voc-5', currentDay - 1); currentDay = MiriLock.FREE_DAYS; ssSet('jiho-vocab-80-view-day', String(currentDay)); resetQuizIfOtherDay(); }
   updateHeader();
   const day = DAYS[currentDay - 1];
   const th = themeById(day.themeId);

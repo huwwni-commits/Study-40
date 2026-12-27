@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8467c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="지호의 책 탐험대">
-<title>지호의 책 탐험대 (샘플)</title>
+<meta name="apple-mobile-web-app-title" content="책 탐험대">
+<title>책 탐험대 (샘플)</title>
 <style>
-/* 지호의 책 탐험대 (샘플) — 독서토론·논술 1권 체험 미니앱
+/* 책 탐험대 (샘플) — 독서토론·논술 1권 체험 미니앱
    이 화면이 될 수 있는 것 세 가지: ① 나무 책장 ② 모눈 독서 노트 ③ 운동장 스코어보드.
    고른 것: '따뜻한 나무 책장 + 독서 노트' — 서재에는 주제 색으로 꽂힌 12권이 나무 선반에
    나란히 꽂혀 있고, 질문 카드는 종이 카드, 논술 칸은 줄 노트, 완료 도장은 빨간 잉크 낙관.
@@ -401,7 +401,7 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 <header>
   <div class="top">
     <button id="btnBack" class="back hide" aria-label="뒤로 가기">←</button>
-    <h1 id="topTitle">지호의 책 탐험대</h1>
+    <h1 id="topTitle">책 탐험대</h1>
     <span id="topTag" class="top-tag">샘플 1권</span>
   </div>
 </header>
@@ -1841,7 +1841,7 @@ function closeModal(){ $('modal').classList.add('hide'); }
 
 /* ── 화면 전환 ── */
 const PARENT = { home: null, intro: 'home', pre: 'intro', during: 'intro', debate: 'intro', essay: 'intro', done: 'intro', archive: 'home' };
-const TITLES = { home: '지호의 책 탐험대', intro: '책 소개', pre: '① 읽기 전 질문', during: '② 읽는 중 질문', debate: '③ 토론', essay: '④ 논술 쓰기', done: '완성!', archive: '기록 보관함' };
+const TITLES = { home: '책 탐험대', intro: '책 소개', pre: '① 읽기 전 질문', during: '② 읽는 중 질문', debate: '③ 토론', essay: '④ 논술 쓰기', done: '완성!', archive: '기록 보관함' };
 let cur = 'home';
 function updateTopTag(){
   const tag = $('topTag');

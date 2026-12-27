@@ -159,6 +159,7 @@ h2{font:400 24px/1.2 "Jua","Pretendard",sans-serif;margin:6px 0 12px}
   .hero-mascot{width:104px}
 }
 </style>
+<script src="../miri/lock.js"></script>
 </head>
 <body>
 <header>
@@ -686,7 +687,7 @@ $('back').addEventListener('click',()=>{unlocked=false;home()});
 $('dHome').addEventListener('click',home);
 
 function setQuizConcept(c){$('qcTitle').textContent=c.title;$('qcBody').innerHTML=conceptHtml(c);$('quizConcept').open=true}
-function startDay(d){if(sv.cur&&sv.cur.d===d)st={view:'quiz',m:'day',d,qs:makeDay(d),i:sv.cur.i,res:sv.cur.res};else st={view:'quiz',m:'day',d,qs:makeDay(d),i:0,res:[]};st.autoClosed=false;setQuizConcept(conceptFor(d));show('quiz');drawQ()}
+function startDay(d){if(window.MiriLock && MiriLock.stop('math-5-1', d)) return;if(sv.cur&&sv.cur.d===d)st={view:'quiz',m:'day',d,qs:makeDay(d),i:sv.cur.i,res:sv.cur.res};else st={view:'quiz',m:'day',d,qs:makeDay(d),i:0,res:[]};st.autoClosed=false;setQuizConcept(conceptFor(d));show('quiz');drawQ()}
 function practice(u){const R=Rn(Math.random);st={view:'quiz',m:'pr',u,qs:makeSet([[u,2,'계산','c'],[u,3,'계산','c'],[u,2,'서술형','w'],[u,3,'서술형','w'],[u,3,'서술형','w']],R),i:0,res:[]};st.autoClosed=false;setQuizConcept(unitConcept(u));show('quiz');drawQ()}
 function noteRun(){if(!sv.wrong.length)return;st={view:'quiz',m:'note',qs:sv.wrong.slice(0,10).map(p=>Object.assign({},p)),i:0,res:[]};st.autoClosed=false;setQuizConcept(NOTE_CONCEPT);show('quiz');drawQ()}
 
@@ -771,7 +772,7 @@ function note(){$('nGo').classList.toggle('hide',!sv.wrong.length);$('nGo').text
 $('goNote').addEventListener('click',note);$('nGo').addEventListener('click',noteRun);
 function rec(){$('rList').innerHTML=UNITS.map((u,i)=>{const[r,t]=sv.stat[i]||[0,0],p=t?Math.round(r/t*100):0;return`<div class="urow"><div class="t"><span>${i+1}. ${u}</span><span>${t?p+'%':'아직 없음'}</span></div><div class="meter"><i style="width:${p}%"></i></div><span class="small">${t?`${t}문제 중 ${r}문제를 한 번에 맞혔어요`:'이 단원은 '+(i*6+1)+'일째부터 나와요'}</span><button data-u="${i}">연습 5문제</button>${conceptBox(unitConcept(i),'',false,`${i+1}단원 핵심 개념 · 공식 팁`).replace('class="concept"','class="concept unit-concept"')}</div>`}).join('');show('rec')}
 $('goRec').addEventListener('click',rec);
-function all(d){if(!unlocked)return pin(sv.pin?'enter':'set');st.ad=d;$('aDays').innerHTML=Array.from({length:NDAYS},(_,i)=>`<button class="cell${i===d?' sel':''}" data-d="${i}" aria-label="${i+1}일째">${i+1}</button>`).join('');
+function all(d){if(window.MiriLock && MiriLock.stopAll('math-5-1')) return;if(!unlocked)return pin(sv.pin?'enter':'set');st.ad=d;$('aDays').innerHTML=Array.from({length:NDAYS},(_,i)=>`<button class="cell${i===d?' sel':''}" data-d="${i}" aria-label="${i+1}일째">${i+1}</button>`).join('');
  $('aTitle').textContent=`${d+1}일째 · ${dayName(d)}`;
  const c=conceptFor(d);
  $('aList').innerHTML=conceptBox(c,'',true,'이 날의 핵심 개념 · 공식 팁').replace('class="concept"','class="concept allConcept"')+makeDay(d).map((q,i)=>`<div class="li"><span class="tag">${i+1}번 · ${q.tag?q.tag+' · ':''}${UNITS[q.u]}</span>${q.q}${q.k==='ch'?`<p class="small" style="margin:6px 0 0">보기: ${q.o.map(o=>o.replace(/</g,'&lt;').replace(/>/g,'&gt;')).join(' , ')}</p>`:''}<p style="margin:8px 0 0;font-weight:700">정답: ${ansHtml(q).replace(/^([<>=])$/,ch=>ch=='<'?'&lt;':ch=='>'?'&gt;':ch)}</p><div class="exp">${q.x}</div></div>`).join('');

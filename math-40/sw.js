@@ -1,8 +1,9 @@
 /** 하루 열 문제 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'math40-v2';
+const CACHE = 'math40-v3';
 const CORE = [
   "./",
   "./index.html",
+  "../miri/lock.js",
   "./mascot_home.webp",
   "./assets/react_smile.webp",
   "./assets/react_frown.webp",
