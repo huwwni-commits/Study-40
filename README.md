@@ -12,6 +12,7 @@
 | 🏺 지호의 역사 탐험 (한국사 웹툰 1~12화 · 구석기~근현대사) | https://huwwni-commits.github.io/Study-40/history-6/ |
 | 📚 지호의 책 탐험대 (샘플) | https://huwwni-commits.github.io/Study-40/reading-sample/ |
 | ✏️ 2학년 40일 선행 (1·2학기 국어·수학·통합) | https://huwwni-commits.github.io/Study-40/grade2-40/ |
+| ✏️ 3학년 40일 선행 (1·2학기 국어·수학·사회·과학·영어) | https://huwwni-commits.github.io/Study-40/grade3-40/ |
 
 ## 폴더 구조
 
@@ -22,6 +23,7 @@
 - `math-40/` — 하루 열 문제 PWA (`manifest.webmanifest`, `sw.js`, 아이콘 포함)
 - `history-6/` — 🏺 지호의 역사 탐험 PWA (한국사 웹툰·퀴즈·유물 카드, `manifest.webmanifest`, `sw.js`, 아이콘 포함)
 - `grade2-40/` — 2학년 40일 선행 PWA (1·2학기 × 국어·수학·통합교과 각 40일, `data.js`에 6과정 240일·1,200문제, 판매용 잠금은 `../miri/lock.js`가 있으면 과정 ID `kor-2-1` 등으로 동작)
+- `grade3-40/` — 3학년 40일 선행 PWA (2학년과 같은 틀, 5과목 × 2학기 = 10과정 400일·2,000문제, 보기 4개)
 - `reading-sample/` — 📚 지호의 책 탐험대 (샘플) 정적 웹 앱 (`index.html`, `data.js`, `assets/`, 원본은 `mini-apps/reading-sample/`)
 
 ## 홈 화면에 추가

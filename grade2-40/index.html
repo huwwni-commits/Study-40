@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="2학년 40일 선행">
-<meta name="description" content="2학년 1학기·2학기 선행 40일 — 국어·수학·통합교과를 하루 5문제씩">
+<meta name="description" content="2학년 1학기·2학기 선행 40일 — 국어·수학·통합를 하루 5문제씩">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -156,7 +156,7 @@ main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-i
 .sem-seg{display:inline-flex;gap:4px;background:rgba(255,255,255,.18);padding:4px;border-radius:14px}
 .sem-seg button{min-height:38px;padding:6px 14px;border-radius:10px;font-weight:800;font-size:14px;color:#fff}
 .sem-seg button.active{background:#fff;color:var(--main)}
-.subj-row{display:flex;gap:6px}
+.subj-row{display:flex;gap:6px;flex-wrap:wrap}
 .subj-btn{min-height:38px;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;background:rgba(255,255,255,.18);color:#fff}
 .subj-btn.active{background:#fff;color:var(--main)}
 .psg{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
@@ -178,7 +178,7 @@ main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-i
     <div class="brand">
       <div>
         <h1 id="appTitle">✏️ 2학년 40일 선행</h1>
-        <p id="appSub">국어 · 수학 · 통합 · 하루 5문제</p>
+        <p id="appSub">국어·수학·통합 · 하루 5문제</p>
       </div>
       <div class="pills">
         <span class="pill streak" id="streakPill">🔥 0일 연속</span>
@@ -322,7 +322,7 @@ function applyTheme(){
   const c = C(), r = document.documentElement.style;
   r.setProperty('--main', c.color); r.setProperty('--main-d', c.dark); r.setProperty('--main-soft', c.color + '22');
   $('meta[name=theme-color]').setAttribute('content', c.color);
-  $('#appTitle').textContent = c.icon + ' 2학년 ' + G.sems[sem].label + ' ' + c.name;
+  $('#appTitle').textContent = c.icon + ' ' + G.grade + '학년 ' + G.sems[sem].label + ' ' + c.name;
   $('#appSub').textContent = '40일 선행 · 하루 5문제 · ' + c.units.length + '개 ' + (c.id === 'int' ? '주제' : '단원');
   $('#semSeg').innerHTML = Object.keys(G.sems).map(s => '<button type="button" data-s="' + s + '" class="' + (s === sem ? 'active' : '') + '">' + G.sems[s].label + '</button>').join('');
   $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.icon + ' ' + x.name + '</button>').join('');
