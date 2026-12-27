@@ -4,6 +4,7 @@ const CORE = [
   "./",
   "./index.html",
   "../miri/lock.js",
+  "../miri/kids.js",
   "./data.js",
   "./manifest.webmanifest",
   "./icon-192.png",
