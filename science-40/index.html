@@ -433,7 +433,7 @@ function react(ok){
   const box=$('reactBox'),ph=$('reactPh');
   box.hidden=true;ph.innerHTML='';box.className='react '+(ok?'ok':'bad');
   const img=document.createElement('img');
-  img.alt=ok?'정답을 맞히고 활짝 웃는 지호':'오답이 아쉬워 찡그린 지호';
+  img.alt=ok?'정답 O':'오답 X';
   img.decoding='async';
   img.onload=function(){box.hidden=false};
   img.onerror=function(){ph.innerHTML='';box.hidden=true};

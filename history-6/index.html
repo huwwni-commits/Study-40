@@ -404,7 +404,7 @@ function reader(i){
     const showReact = ok => {
       reactBox.className = 'react ' + (ok ? 'ok' : 'bad');
       reactImg.src = REACT[ok ? 'ok' : 'bad'];
-      reactImg.alt = ok ? '정답을 맞히고 활짝 웃는 지호' : '오답이 아쉬워 찡그린 지호';
+      reactImg.alt = ok ? '정답 O' : '오답 X';
       reactBox.hidden = false;
     };
     const buttons = [...qd.querySelectorAll('button[data-o]')];
