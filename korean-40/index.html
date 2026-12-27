@@ -136,6 +136,10 @@ h2{font:400 24px/1.3 "Jua",sans-serif;margin:6px 0 10px}
 .cutno .num{font:700 13px "Pretendard",sans-serif;color:#0f1318;background:#ffd54a;border-radius:999px;padding:3px 11px;letter-spacing:.02em}
 .cutno .sfx{font:400 23px "Black Han Sans",sans-serif;color:#ffd54a;letter-spacing:.02em;transform:rotate(-4deg);text-shadow:2px 2px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 3px 0 #000}
 .cut{position:relative;aspect-ratio:1/1.02;border:3px solid #000;outline:2px solid #fff;outline-offset:-5px;border-radius:10px;overflow:hidden;margin:6px 0 0;background:#223 var(--ph) no-repeat;background-size:var(--bs,cover);background-position:var(--bp,center);box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+.cut.img{aspect-ratio:1/1;background:#fff var(--ph) no-repeat;background-size:200% 200%;container-type:inline-size}
+.cut.img .tb{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:2.5% 4%;box-sizing:border-box;color:#111;font-family:"Jua",sans-serif;line-height:1.18;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
+.capb{margin:6px 2px 0;background:#fffbe6;color:#111;border:2.5px solid #111;border-radius:10px;padding:6px 12px;font:400 clamp(15px,4.2vw,18px)/1.35 "Jua",sans-serif}
+.capb b{font:700 12px "Pretendard",sans-serif;color:#555;margin-right:6px}
 .cut .ray{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.26),transparent 42%,transparent 58%,rgba(0,0,0,.38));pointer-events:none}
 .credit{color:#9da3b4;font-size:13px;margin:14px 4px 0;line-height:1.5}
 .cut .scene{position:absolute;left:5%;bottom:21%;font-size:clamp(50px,15vw,96px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));letter-spacing:-6px;transform:rotate(-4deg)}
@@ -301,6 +305,7 @@ details.again .psg{margin:0;border:0;border-top:2px dashed var(--line);border-ra
 </main>
 
 <script src="data.js"></script>
+<script src="toon.js"></script>
 <script>
 (function(){
 'use strict';
@@ -467,6 +472,25 @@ function learn(n, pre){
   $('lDay').textContent = `${n + 1}일째`;
   $('lUnit').textContent = `${n + 1}일째 · ${UNITS[d.u][0]}`;
   $('lTitle').textContent = d.t;
+  const toon = (typeof TOON !== 'undefined') && TOON[n + 1];
+  if(toon){
+    const line = (i, src) => { const s = d.w[i][2 + src] || ''; return s.slice(2).trim(); };
+    const who = (i, src) => { const s = d.w[i][2 + src] || ''; return s.startsWith('지:') ? '지호' : s.startsWith('다:') ? '다은' : '책 친구'; };
+    const POS = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
+    $('lCuts').innerHTML = toon.map((c, i) => {
+      const lb = d.w[i] && d.w[i][4];
+      const bubs = c.b.map(b => {
+        const t = typeof b[4] === 'number' ? line(i, b[4]) : b[4];
+        const iw = b[2] * 100 * 0.78, ih = b[3] * 100 * 0.62;
+        const fs = Math.min(ih * 0.42, Math.sqrt(iw * ih / Math.max(4, t.length) / 1.3)).toFixed(2);
+        return `<div class="tb" style="left:${(b[0] + b[2] * 0.11) * 100}%;top:${(b[1] + b[3] * 0.12) * 100}%;width:${iw}%;height:${ih}%;font-size:${fs}cqw">${esc(t)}</div>`;
+      }).join('');
+      const cap = c.cap != null ? `<div class="capb"><b>${who(i, c.cap)}</b>${esc(line(i, c.cap))}</div>` : '';
+      return `<div class="cutno"><span class="num">컷 ${i + 1}</span>${lb ? `<span class="sfx">${esc(lb)}</span>` : ''}</div>` +
+        `<div class="cut img" style="--ph:url('assets/toon/day${String(n + 1).padStart(2, '0')}.webp');background-position:${POS[i]}">${bubs}</div>` + cap +
+        (d.m.includes(i) ? `<div class="memo"><b>개념 확인</b>${esc(d.c[d.m.indexOf(i)])}</div>` : '');
+    }).join('');
+  } else
   $('lCuts').innerHTML = d.w.map((p, i) => {
     const [po, sc, s1, s2, lb] = p;
     const pose = POSE[po] ? po : 'point';
@@ -482,7 +506,7 @@ function learn(n, pre){
   $('lPsg').innerHTML = psgHTML(d, true) + vocHTML(d);
   $('lKnow').innerHTML = knowHTML(d);
   $('lList').innerHTML = d.c.map(x => `<li><span>${esc(x)}</span></li>`).join('');
-  $('lCredit').textContent = '그림: 책 친구는 책 탐험대 캐릭터, 지호 그림은 40일 사회 탐험과 같은 캐릭터예요. 지문은 이 앱을 위해 새로 쓴 글이에요(저작권이 끝난 옛 작품은 출처를 적었어요).';
+  $('lCredit').textContent = (toon ? '웹툰 그림: 이 앱을 위해 새로 그린 그림이에요. ' : '그림: 책 친구는 책 탐험대 캐릭터, 지호 그림은 40일 사회 탐험과 같은 캐릭터예요. ') + '지문은 이 앱을 위해 새로 쓴 글이에요(저작권이 끝난 옛 작품은 출처를 적었어요).';
   $('lGo').textContent = pre ? '← 전체 보기로 돌아가기' : '지문까지 읽었어요! 문제 풀기 →';
   show('learn');
 }
