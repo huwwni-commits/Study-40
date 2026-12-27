@@ -336,11 +336,11 @@ $('todayBox').addEventListener('click',function(e){
 /* ── 웹툰 ── */
 const DOG={point:'munchi_explain.webp',look:'munchi_look.webp',show:'munchi_show.webp',wow:'munchi_wow.webp',cheer:'munchi_cheer.webp'};
 const BOY={ask:'boy_ask.webp',wow:'boy_wow.webp',cheer:'boy_cheer.webp'};
-const GIRL={ask:'girl_ask.webp',wow:'girl_wow.webp',cheer:'girl_cheer.webp'}; /* 다은이 그림: miri/kids.js의 GIRL_ART를 true로 바꾸면 써요 */
+const GIRL={ask:'girl_ask.webp',wow:'girl_wow.webp',cheer:'girl_cheer.webp'}; /* 나은이 그림: miri/kids.js의 GIRL_ART를 true로 바꾸면 써요 */
 const SFX={1:['쿵!','층층층','짜잔!','우와!'],2:['반짝!','직진!','튕!','우와!'],3:['보글보글','스르륵','녹았다!','짠!'],4:['쿵쾅!','두근두근','냠냠','짠!'],0:['하나둘!','반짝!','우와!','만점!']};
 const dogFile=function(po){return DOG[po]||DOG.point};
 const boyPose=function(s){
-  const t=((s||'').indexOf('지:')===0||(s||'').indexOf('다:')===0)?s.slice(2):'';
+  const t=((s||'').indexOf('지:')===0||(s||'').indexOf('나:')===0)?s.slice(2):'';
   if(!t)return 'ask';
   if(/\?$/.test(t))return 'ask';
   if(/(우와|신기|대단|진짜|헐|놀라|엄청|완전|캬|와아|와,)/.test(t))return 'wow';
@@ -348,14 +348,14 @@ const boyPose=function(s){
 };
 const bub=function(s){
   if(!s)return'';
-  const j=s.indexOf('지:')===0||s.indexOf('다:')===0;
+  const j=s.indexOf('지:')===0||s.indexOf('나:')===0;
   return '<div class="bb '+(j?'j':'m')+'"><b>'+(j?'🙋 나':'🐶 뭉치 쌤')+'</b>'+esc(s.slice(2))+'</div>';
 };
 function cutHTML(d,n,i){
   const p=d.w[i],po=p[0],s1=p[2],s2=p[3],lb=p[4];
   const mi=d.m.indexOf(i);
   const memo=mi>=0?'<div class="memo"><b>개념 확인</b>'+esc(d.c[mi])+'</div>':'';
-  const isKid=function(s){return !!s&&(s.indexOf('지:')===0||s.indexOf('다:')===0)};
+  const isKid=function(s){return !!s&&(s.indexOf('지:')===0||s.indexOf('나:')===0)};
   let boyLine='';[s1,s2].forEach(function(s){if(isKid(s))boyLine=s});
   const firstBoy=isKid(s1);
   const sfx=SFX[d.u][(n+i)%4];
