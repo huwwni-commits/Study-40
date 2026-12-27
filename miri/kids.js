@@ -7,7 +7,7 @@
      false인 동안 다은이 말풍선은 👧 얼굴로, 장면 그림은 지금 그림 그대로 보여요. */
 (function () {
   'use strict';
-  var GIRL_ART = false;
+  var GIRL_ART = true;
   var girlDays = null; // applyAll 뒤에 정해진 다은이 날
 
   // 기본은 하루씩 번갈아(짝수 날 다은). 날짜 항목에 kid: '다은' 또는 kid: '지호'를 적으면 그날 웹툰에 맞춰 그 아이로 정해져요.
