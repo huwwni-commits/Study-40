@@ -385,10 +385,11 @@ function renderToday(){
   $('#dayUnit').textContent = unitName(d.u) + (getDayDone(currentDay) ? ' · ⭐ 완료 (' + getBest(currentDay) + '/5)' : '');
   $('#dayEmoji').textContent = d.em;
   const tc = $('#toonCard'), T = window.G5TOON;
-  if(T && sem === '1' && c.id === 'kor' && T.cuts[currentDay]){
-    const img = 'assets/toon/day' + String(T.img[currentDay]).padStart(2, '0') + '.webp';
+  const W = T && T.get ? T.get(sem, c.id, currentDay) : null;
+  if(W){
+    const img = W.src;
     const POS = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
-    tc.innerHTML = '<span class="k-tag">오늘의 웹툰</span><div class="toon-grid">' + T.cuts[currentDay].map((cut, i) => {
+    tc.innerHTML = '<span class="k-tag">' + esc(W.tag) + '</span><div class="toon-grid">' + W.cuts.map((cut, i) => {
       const bubs = cut.b.map(b => {
         const t = b[4], iw = b[2] * 78, ih = b[3] * 62;
         const fs = Math.min(ih * 0.42, Math.sqrt(iw * ih / Math.max(4, t.length) / 1.3)).toFixed(2);
