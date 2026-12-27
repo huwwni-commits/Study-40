@@ -16,6 +16,7 @@
 | ✏️ 3학년 40일 선행 (1·2학기 국어·수학·사회·과학·영어) | https://huwwni-commits.github.io/Study-40/grade3-40/ |
 | ✏️ 4학년 40일 선행 (1·2학기 국어·수학·사회·과학·영어) | https://huwwni-commits.github.io/Study-40/grade4-40/ |
 | ✏️ 5학년 40일 선행 (1·2학기 국어·수학·사회·과학·영어) | https://huwwni-commits.github.io/Study-40/grade5-40/ |
+| ✏️ 6학년 40일 선행 (1·2학기 국어·수학·사회·과학·영어) | https://huwwni-commits.github.io/Study-40/grade6-40/ |
 
 ## 폴더 구조
 
@@ -30,6 +31,8 @@
 - `grade3-40/` — 3학년 40일 선행 PWA (2학년과 같은 틀, 5과목 × 2학기 = 10과정 400일·2,000문제, 보기 4개)
 - `grade4-40/` — 4학년 40일 선행 PWA (3학년과 같은 틀, 10과정 400일·2,000문제)
 - `grade5-40/` — 5학년 40일 선행 PWA (같은 틀, 10과정 400일·2,000문제)
+- `grade6-40/` — 6학년 40일 선행 PWA (같은 틀, 10과정 400일·2,000문제)
+- 학년 앱은 워크스페이스 밖의 빌드 스크립트(build_grade.py)로 data.js·index.html을 만들었어요. 손으로 고친 index.html(예: 5학년 웹툰)은 다시 빌드할 때 덮어쓰지 않게 조심하세요.
 - `reading-sample/` — 📚 지호의 책 탐험대 (샘플) 정적 웹 앱 (`index.html`, `data.js`, `assets/`, 원본은 `mini-apps/reading-sample/`)
 
 ## 홈 화면에 추가

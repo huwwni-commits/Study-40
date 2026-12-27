@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "6학년 40일 선행 · 국어·수학·사회·과학·영어",
+  "short_name": "6학년 선행",
+  "description": "6학년 1학기·2학기 선행 40일 — 국어·수학·사회·과학·영어를 하루 5문제씩",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F7FB",
+  "theme_color": "#C0462B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
