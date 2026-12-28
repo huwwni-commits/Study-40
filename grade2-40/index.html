@@ -996,6 +996,8 @@ function decodeBackup(code){
   var bin = atob(code.slice(6));
   return JSON.parse(decodeURIComponent(escape(bin)));
 }
+/* 구매로 열린 과정(miri_course_open_*)과 판매 모드 표시는 백업으로 옮기지 않아요. 구매는 구글 플레이 결제 복원으로만 열려요. */
+function isPaidKey(k){ return typeof k === 'string' && (k.indexOf('miri_course_open_') === 0 || k.indexOf('miri_store_mode') === 0); }
 var ta = document.getElementById('backupCode'), msg = document.getElementById('backupMsg');
 var exBtn = document.getElementById('backupExport'), imBtn = document.getElementById('backupImport');
 if(exBtn) exBtn.onclick = function(){
@@ -1003,6 +1005,7 @@ if(exBtn) exBtn.onclick = function(){
     var data = {};
     for(var i = 0; i < localStorage.length; i++){
       var k = localStorage.key(i);
+      if(isPaidKey(k)) continue; /* 과정 열림(구매) 기록은 백업에 넣지 않아요 */
       data[k] = localStorage.getItem(k);
     }
     ta.value = encodeBackup({ app:'mirissok', v:1, exportedAt:new Date().toISOString(), data:data });
@@ -1017,6 +1020,7 @@ if(imBtn) imBtn.onclick = function(){
     if(!obj || obj.app !== 'mirissok' || !obj.data || typeof obj.data !== 'object') throw new Error('bad-code');
     if(!confirm('이 기기의 미리쏙 기록을 백업 코드의 기록으로 바꿀까요?')) return;
     Object.keys(obj.data).forEach(function(k){
+      if(isPaidKey(k)) return; /* 백업 코드로는 유료 과정을 열 수 없어요 */
       if(typeof obj.data[k] === 'string') localStorage.setItem(k, obj.data[k]);
     });
     msg.textContent = '기록을 가져왔어요. 화면을 새로 불러올게요.';
