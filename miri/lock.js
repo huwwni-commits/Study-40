@@ -5,8 +5,12 @@
      ?store=0 같은 해제 파라미터는 무시해요 — 판매 모드는 창을 닫기 전에는 끌 수 없어요.
      빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
    ▸ 가격은 과정 단건 4,500원, 무료는 5일차까지예요.
-   ▸ 실제 결제(Play Billing)는 아직 연결하지 않았어요. 비공개 테스트 때 연결할 예정이고,
-     buy()가 그 자리예요. 결제가 확인되면 open(과정)을 불러 그 과정을 열어요.
+   ▸ 실제 결제: 판매용 앱(TWA) 안에서 Digital Goods API + Payment Request API로
+     구글 플레이 일회성 상품(과정마다 하나, 4,500원)을 사요. 구독이 아니에요.
+     앱을 열 때 listPurchases()로 이미 산 과정을 찾아 다시 열어 줘요(구매 복원).
+     주의: 구매 승인(acknowledge)은 원래 서버(Play Developer API)에서 해야 하고,
+     3일 안에 승인하지 않으면 구글이 환불·취소해요. 서버가 생기기 전까지는
+     클라이언트에 acknowledge 메서드가 있을 때만 호출해요(구형 API).
    ▸ 구매 버튼을 누르면 부모 확인용 계산 문제를 먼저 풀어야 결제 단계로 넘어가요.
    ▸ 새 과정을 붙일 때: 앱에 <script src="../miri/lock.js"></script> 를 넣고,
      하루를 여는 함수 맨 앞에 if (window.MiriLock && MiriLock.stop('과정ID', 날짜번호0부터)) return; */
@@ -102,9 +106,62 @@
     stopAll: function (c) { if (!api.on() || api.isOpen(c)) return false; sheet(c, null); return true; },
     /** 결제가 확인된 뒤에만 불러요 */
     open: function (c) { lSet(K_OPEN + c, '1'); },
-    /** 비공개 테스트 때 구글 플레이 결제(Play Billing)를 붙일 자리. 지금은 아직 열리지 않았어요. */
-    buy: function (c) { return Promise.reject(new Error('billing-not-ready')); }
+    /** 이미 산 과정들을 플레이에서 찾아 다시 열어 줘요(판매용 앱에서만) */
+    restorePurchases: function () { return restorePurchases(); },
+    /** 구글 플레이 일회성 상품으로 과정을 사요. 성공하면 true */
+    buy: function (c) {
+      var info = COURSES[c];
+      if (!info || !info.productId) return Promise.reject(new Error('이 과정의 상품 정보를 찾지 못했어요.'));
+      return billingService().then(function (service) {
+        return service.getDetails([info.productId]).then(function (details) {
+          if (!details || !details.length) {
+            throw new Error('플레이에 이 과정 상품이 아직 등록되지 않았어요. 잠시 뒤 다시 해 보세요.');
+          }
+          var request = new PaymentRequest(
+            [{ supportedMethods: BILLING, data: { sku: info.productId } }],
+            { total: { label: info.title, amount: { currency: 'KRW', value: '4500' } } }
+          );
+          return request.show().then(function (response) {
+            var token = response.details && response.details.purchaseToken;
+            // 구형 Digital Goods API에만 있는 클라이언트 승인. 없으면 서버 승인이 필요해요.
+            var ack = (token && typeof service.acknowledge === 'function')
+              ? service.acknowledge(token, 'onetime').catch(function () {})
+              : Promise.resolve();
+            return ack.then(function () { return response.complete('success'); }).then(function () { return true; });
+          });
+        });
+      });
+    }
   };
+
+  var BILLING = 'https://play.google.com/billing';
+  var servicePromise = null;
+  function billingService() {
+    if (!('getDigitalGoodsService' in window)) {
+      return Promise.reject(new Error('이 화면에서는 플레이 결제를 쓸 수 없어요. 구글 플레이에서 받은 미리쏙 앱으로 열어 주세요.'));
+    }
+    if (!servicePromise) servicePromise = window.getDigitalGoodsService(BILLING);
+    return servicePromise;
+  }
+
+  function restorePurchases() {
+    if (!api.on()) return Promise.resolve([]);
+    return billingService()
+      .then(function (service) { return service.listPurchases(); })
+      .then(function (purchases) {
+        var newly = [];
+        (purchases || []).forEach(function (purchase) {
+          Object.keys(COURSES).forEach(function (course) {
+            if (COURSES[course].productId === purchase.itemId && !api.isOpen(course)) {
+              api.open(course);
+              newly.push(course);
+            }
+          });
+        });
+        return newly;
+      })
+      .catch(function () { return []; });
+  }
 
   function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 
@@ -148,7 +205,12 @@
     function proceedBuy() {
       buy.disabled = true;
       api.buy(c).then(function () { api.open(c); wrap.remove(); location.reload(); })
-        .catch(function () { buy.disabled = false; msg.textContent = '결제는 비공개 테스트 때 열려요. 지금은 1~' + FREE_DAYS + '일째를 무료로 해 볼 수 있어요.'; });
+        .catch(function (e) {
+          buy.disabled = false;
+          msg.textContent = (e && e.name === 'AbortError')
+            ? '결제가 취소됐어요. 지금은 1~' + FREE_DAYS + '일째를 무료로 해 볼 수 있어요.'
+            : ((e && e.message) || '결제를 마치지 못했어요. 잠시 뒤 다시 해 보세요.');
+        });
     }
     buy.onclick = function () {
       gate.style.display = 'block';
@@ -177,4 +239,15 @@
   }
 
   window.MiriLock = api;
+
+  // 판매용 앱으로 열었으면 이미 산 과정을 찾아 열어 줘요. 새로 열린 과정이 있으면
+  // 잠금 표시를 새로고침해요(한 창에서 한 번만).
+  if (api.on()) {
+    restorePurchases().then(function (newly) {
+      if (newly.length && sGet('miri_restore_reloaded') !== '1') {
+        sSet('miri_restore_reloaded', '1');
+        location.reload();
+      }
+    });
+  }
 })();
