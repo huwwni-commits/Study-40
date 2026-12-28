@@ -1,8 +1,9 @@
 /** 40일 영단어 탐험 (지호) 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'jiho-vocab80-v2';
+const CACHE = 'jiho-vocab80-v4';
 const CORE = [
   "./",
   "./index.html",
+  "../miri/lock.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",

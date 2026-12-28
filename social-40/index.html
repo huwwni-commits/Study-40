@@ -183,6 +183,8 @@ h2{font:400 24px/1.3 "Jua",sans-serif;margin:6px 0 10px}
   .hero .hmascot.left{height:100px}
 }
 </style>
+<script src="../miri/kids.js"></script>
+<script src="../miri/lock.js"></script>
 </head>
 <body>
 <header>
@@ -407,9 +409,10 @@ function knowHTML(d){
 /* ── 웹툰: 뭉치 쌤과 지호의 탐험 교실 ── */
 const POSE = { cheer:1, look:1, map:1, point:1, pray:1, show:1, wow:1 };
 const SFX = { point:'요기!', look:'응?', show:'짜잔!', cheer:'와~!', wow:'우와!', map:'찾았다!', pray:'' };
-const bub = s => { if(!s) return ''; const j = s.startsWith('지:'); return `<div class="bb${j ? ' j' : ''}"><b><img class="av" src="assets/ch/${j ? 'face_jiho' : 'face_dog'}.png" alt="">${j ? '지호' : '뭉치 쌤'}</b>${esc(s.slice(2))}</div>`; };
+const bub = s => { if(!s) return ''; const who = window.MiriKids ? MiriKids.kid(s) : (s.startsWith('지:') ? 'boy' : ''); const j = !!who; const av = j ? (window.MiriKids ? MiriKids.face(who, 'assets/ch/face_jiho.png', 'assets/ch/face_naeun.png') : '<img class="av" src="assets/ch/face_jiho.png" alt="">') : '<img class="av" src="assets/ch/face_dog.png" alt="">'; return `<div class="bb${j ? ' j' : ''}"><b>${av}${who === 'girl' ? '나은' : j ? '지호' : '뭉치 쌤'}</b>${esc(s.slice(2))}</div>`; };
 const VIEW = [['cover', 'center'], ['190%', '25% 35%'], ['190%', '80% 60%'], ['190%', '50% 85%']];
 function learn(n, pre){
+  if(window.MiriLock && MiriLock.stop('soc-5-1', n)) return;
   const d = DATA[n];
   setMain(d.u);
   st = { view: 'learn', day: n, pre: !!pre };
@@ -574,7 +577,7 @@ function lock(mode){
   show('lock');
   setTimeout(() => $('pIn').focus(), 50);
 }
-function openAll(){ getPin() ? lock('check') : lock('set'); }
+function openAll(){ if(window.MiriLock && MiriLock.stopAll('soc-5-1')) return; getPin() ? lock('check') : lock('set'); }
 $('pForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('pIn').value.trim();

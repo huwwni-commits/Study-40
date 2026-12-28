@@ -7,16 +7,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="지호의 역사 탐험">
+<meta name="apple-mobile-web-app-title" content="미리쏙 역사 탐험">
 <meta name="theme-color" content="#f2c230">
 <meta name="description" content="지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 조선·근현대사까지 12화를 여행하는 한국사 웹툰 · 퀴즈 · 유물 카드 수집 앱">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>지호의 역사 탐험</title>
+<title>미리쏙 역사 탐험</title>
 <style>
-/* 지호의 역사 탐험 — 지호와 아빠의 시간 나침반 한국사 웹툰
+/* 미리쏙 역사 탐험 — 지호와 아빠의 시간 나침반 한국사 웹툰
    표지: 금빛 여권 + 시간 소용돌이 표지 그림. 본문: 만화 칸(말풍선·시대 배경 일러스트·역사 확인 메모)
    + 📜 오늘의 역사 기본 지식 + 아빠의 깜짝 퀴즈(정·오답 지호 사진 리액션) + 유물 카드 12종 수집.
    외부 인터넷 없이 data.js 와 assets/ 안의 그림만 읽어요. 폰트는 내장 Pretendard · Jua · Black Han Sans · Hahmlet 이름만 씁니다. */
@@ -236,7 +236,7 @@ main.reader{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset
 </style>
 </head>
 <body>
-<div id="app"><div class="wrap" style="padding-top:40px;font:400 22px 'Jua',sans-serif">지호의 역사 탐험을 여는 중…</div></div>
+<div id="app"><div class="wrap" style="padding-top:40px;font:400 22px 'Jua',sans-serif">미리쏙 역사 탐험을 여는 중…</div></div>
 
 <script src="data.js"></script>
 <script>
@@ -289,7 +289,7 @@ function home(){
   const started = readN > 0;
   app.innerHTML =
   `<header class="cover"><div class="wrap">
-    <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>지호의 역사 탐험</h1></div>
+    <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>미리쏙 역사 탐험</h1></div>
     <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 근현대사까지</p>
     <div class="heroCard"><img src="assets/bg/cover.webp" width="1000" height="750" alt="시간 소용돌이 앞에서 빛나는 시간 나침반을 든 지호와 아빠"></div>
     <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/${EPISODES.length}</span><span class="stat">유물 카드 <b>${cardN}</b>/${EPISODES.length}</span></div>
