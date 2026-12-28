@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="5학년 40일 선행">
-<meta name="description" content="5학년 1학기·2학기 선행 40일 — 국어·수학·사회·과학·영어를 하루 5문제씩">
+<meta name="description" content="5학년 1학기·2학기 선행 40일 — 국어·수학·사회·과학·영어를 하루 10분 · 5문제씩">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -256,6 +256,29 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
   .hero{grid-template-columns:1fr;gap:22px}
   .side-stack{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:20px}
 }
+
+/* ===== 보완: 와이드 화면·웹툰 로드·하단 안내·백업·영어 듣기 ===== */
+@media (min-width:900px){
+  main{max-width:880px;padding-left:28px;padding-right:28px}
+  .topbar-in{max-width:880px}
+  .tabs{max-width:880px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+}
+.tcut{min-height:180px}
+.tcut .tb{opacity:0;transition:opacity .25s ease}
+.tcut.img-on .tb{opacity:1}
+.site-foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px;line-height:1.65}
+.site-foot nav{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:10px}
+.site-foot nav a{color:var(--main-d);font-weight:800;text-decoration:none}
+.site-foot nav a[aria-current="page"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.backup-box{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.backup-box h3{margin:0 0 6px;font-size:15.5px;color:var(--ink)}
+.backup-box p{margin:0 0 10px}
+.backup-box textarea{width:100%;min-height:74px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:12px/1.5 ui-monospace,monospace;resize:vertical}
+.backup-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.backup-row button{min-height:46px;border:1px solid var(--main);border-radius:8px;background:var(--card);color:var(--main-d);font-weight:900}
+.eng-listen{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:10px 0 2px;padding:8px 14px;border:1.5px solid var(--main);border-radius:999px;background:var(--card);color:var(--main-d);font-weight:900;font-size:14.5px}
+.parent-check .wn-item{margin-bottom:10px;text-align:left}
+.parent-check .ex{margin:6px 0 0;font-size:13.5px;color:var(--sub);line-height:1.55}
 </style>
 <script src="../miri/lock.js"></script>
 </head>
@@ -265,7 +288,7 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
     <div class="brand">
       <div>
         <h1 id="appTitle">✏️ 5학년 40일 선행</h1>
-        <p id="appSub">국어·수학·사회·과학·영어 · 하루 5문제</p>
+        <p id="appSub">국어·수학·사회·과학·영어 · 하루 10분 · 5문제</p>
       </div>
       <div class="pills">
         <span class="pill streak" id="streakPill">연속 <b>0일</b></span>
@@ -349,6 +372,25 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
     <div id="listBody"></div>
   </section>
   <p class="footnote">2022 개정 교육과정 5학년 단원에 맞춰 새로 쓴 글과 문제예요 · 공부 기록은 이 기기의 브라우저에만 저장돼요</p>
+  <footer class="site-foot">
+    <nav aria-label="학년 바꾸기와 안내">
+      <a href="../index.html">🏠 미리쏙 처음 화면</a>
+      <a href="../grade1-40/">1학년</a><a href="../grade2-40/">2학년</a><a href="../grade3-40/">3학년</a><a href="../grade4-40/">4학년</a><a href="../grade5-40/" aria-current="page">5학년</a><a href="../grade6-40/">6학년</a>
+      <a href="../privacy.html">개인정보처리방침</a>
+    </nav>
+    <p>하루 10분씩, 매일 5문제로 다음 학기를 미리 알아봐요. 공부 기록은 이 기기의 브라우저에만 저장돼요. 기기를 바꾸거나 앱·브라우저 데이터를 지우면 기록이 사라질 수 있으니, 아래 백업 코드를 가끔 복사해 두세요.</p>
+    <section class="backup-box" aria-labelledby="backupTitle">
+      <h3 id="backupTitle">기록 백업 코드</h3>
+      <p>내보내기를 누르면 이 기기의 미리쏙 기록 전체가 코드로 나와요. 새 기기에서 같은 코드를 붙여넣고 가져오기를 누르면 기록이 옮겨져요. 코드는 다른 사람에게 보내지 마세요.</p>
+      <textarea id="backupCode" aria-label="백업 코드" placeholder="백업 코드가 여기에 나와요. 가져올 때는 코드를 붙여넣으세요."></textarea>
+      <div class="backup-row">
+        <button type="button" id="backupExport">백업 코드 내보내기</button>
+        <button type="button" id="backupImport">백업 코드 가져오기</button>
+      </div>
+      <p id="backupMsg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+    </section>
+  </footer>
+
 </main>
 <nav class="tabs" role="tablist" aria-label="메뉴">
   <button type="button" class="tab-btn active" data-tab="today" role="tab" aria-selected="true"><svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>오늘</button>
@@ -373,7 +415,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 /* ── 판매용 잠금에 과정 이름 알려 주기 ── */
 Object.keys(G.sems).forEach(s => G.sems[s].subjects.forEach(c => {
-  if(ML() && ML().COURSES && !ML().COURSES[c.course]) ML().COURSES[c.course] = { title: c.title, productId: 'course_' + c.course.replace(/-/g, '_'), price: null };
+  if(ML() && ML().COURSES && !ML().COURSES[c.course]) ML().COURSES[c.course] = { title: c.title, productId: 'course_' + c.course.replace(/-/g, '_'), price: '4,500원' };
 }));
 
 /* ── 저장 (전체) ── */
@@ -437,7 +479,7 @@ function applyTheme(){
   r.setProperty('--main', SC[0]); r.setProperty('--main-d', darkMode ? SC[2] : SC[1]); r.setProperty('--main-soft', SC[0] + '22');
   $('meta[name=theme-color]').setAttribute('content', '#FBF8F1');
   $('#appTitle').textContent = c.icon + ' ' + G.grade + '학년 ' + G.sems[sem].label + ' ' + c.name;
-  $('#appSub').textContent = '40일 선행 · 하루 5문제 · ' + c.units.length + '개 ' + (c.id === 'int' ? '주제' : '단원');
+  $('#appSub').textContent = '40일 선행 · 하루 10분 · 5문제 · ' + c.units.length + '개 ' + (c.id === 'int' ? '주제' : '단원');
   $('#semSeg').innerHTML = Object.keys(G.sems).map(s => '<button type="button" data-s="' + s + '" class="' + (s === sem ? 'active' : '') + '">' + G.sems[s].label + '</button>').join('');
   $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.name + '</button>').join('');
   $$('#semSeg button').forEach(b => b.onclick = () => { if(b.dataset.s !== sem){ sem = b.dataset.s; gSet('sem', sem); switchCourse(); } });
@@ -642,8 +684,27 @@ function answerQuiz(oi){
       '</div>' +
     '</div>' +
     '<button type="button" class="quiz-next" id="quizNext">' + (last ? '결과 보기 →' : '다음 문제 →') + '</button>';
-  $('#quizNext').onclick = () => {
+  const nextBtn = $('#quizNext');
+  if(!correct){
+    /* 틀린 문제는 해설을 읽고 넘어가요 */
+    nextBtn.disabled = true;
+    let wait = 3;
+    const label = nextBtn.textContent;
+    nextBtn.textContent = '해설을 읽어 보세요 (' + wait + ')';
+    const timer = setInterval(() => {
+      wait--;
+      if(wait <= 0){ clearInterval(timer); nextBtn.disabled = false; nextBtn.textContent = label; }
+      else nextBtn.textContent = '해설을 읽어 보세요 (' + wait + ')';
+    }, 1000);
+  }
+  nextBtn.onclick = () => {
     if(last){
+      if(quiz.mode === 'day' && quiz.results.some(r => !r) && !quiz.parentOk){
+        /* 틀린 문제가 있으면 부모 확인을 받아야 완료로 기록돼요 */
+        renderParentCheck();
+        window.scrollTo(0, 0);
+        return;
+      }
       quiz.done = true;
       if(quiz.mode === 'day'){ setDayDone(quiz.day, true); setBest(quiz.day, quiz.score); touchStreak(); updatePills(); }
     } else { quiz.idx++; quiz.answered = false; }
@@ -651,6 +712,31 @@ function answerQuiz(oi){
   };
   const fb = $('#quizFeedback');
   if(fb && fb.scrollIntoView) fb.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+/* ── 부모 확인: 틀린 문제를 모아 보여 주고, 부모가 확인해야 완료로 기록돼요 ── */
+function renderParentCheck(){
+  const D = DAYS();
+  const wrongs = quiz.items.filter((it, i) => !quiz.results[i]);
+  $('#quizCount').textContent = '부모 확인';
+  $('#quizBody').innerHTML = '<div class="quiz-card parent-check">' +
+    '<p class="q-kicker">부모님과 함께 확인해요</p>' +
+    '<p class="q-text">오늘 틀린 문제 ' + wrongs.length + '개를 부모님과 함께 읽어 보세요.</p>' +
+    wrongs.map(it => {
+      const d = D[it.day - 1];
+      return '<div class="wn-item"><div class="d">Day ' + it.day + ' · ' + esc(d.t) + '</div>' +
+        '<div class="q">' + esc(it.q) + '</div>' +
+        '<div class="a">정답: ' + esc(it.correct) + '</div>' +
+        '<p class="ex">' + esc(it.ex) + '</p></div>';
+    }).join('') +
+    '<button type="button" class="quiz-next" id="parentOkBtn">부모가 확인했어요 ✓</button>' +
+    '<p style="color:var(--sub);font-size:13px;margin:10px 0 0">부모님이 이 버튼을 눌러야 오늘 학습이 완료로 기록돼요.</p></div>';
+  $('#parentOkBtn').onclick = () => {
+    quiz.parentOk = true;
+    quiz.done = true;
+    if(quiz.mode === 'day'){ setDayDone(quiz.day, true); setBest(quiz.day, quiz.score); touchStreak(); updatePills(); }
+    renderQuizBody(); window.scrollTo(0, 0);
+  };
 }
 function renderQuizResult(){
   const total = quiz.items.length, ok = quiz.score >= Math.ceil(total / 2);
@@ -809,6 +895,134 @@ if(tc0 && window.MutationObserver){
   }).observe(tc0, { attributes: true, attributeFilter: ['class'] });
 }
 syncToonDone();
+})();
+</script>
+
+<script>
+/* ── 보완: 웹툰 프리로드·말풍선 표시 / 영어 듣기 / 기록 백업 / 판매 모드 링크 유지 ── */
+(function(){
+'use strict';
+function $(s){ return document.querySelector(s); }
+
+/* 판매용 앱(?store=1)에서 학년·허브 링크로 이동해도 판매 모드가 유지되게 해요 */
+try{
+  var storeOn = window.MIRI_STORE === true || sessionStorage.getItem('miri_store_mode') === '1';
+  if(storeOn){
+    document.querySelectorAll('.site-foot a[href]').forEach(function(a){
+      var h = a.getAttribute('href');
+      if(h && h.indexOf('privacy') < 0 && h.indexOf('store=') < 0) a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?store=1' : '&store=1'));
+    });
+  }
+}catch(e){}
+
+/* 웹툰: 그림을 미리 불러오고, 다 불러온 뒤에만 말풍선을 보여 줘요 */
+function preloadToon(){
+  var tc = document.getElementById('toonCard');
+  if(!tc) return;
+  var cuts = tc.querySelectorAll('.tcut');
+  if(!cuts.length) return;
+  var m = (cuts[0].getAttribute('style') || '').match(/url\(['"]?([^'")]+)['"]?\)/);
+  function show(){ cuts.forEach(function(c){ c.classList.add('img-on'); }); if(window.fitToon) requestAnimationFrame(function(){ fitToon(tc); }); }
+  if(!m){ show(); return; }
+  var img = new Image();
+  var done = false;
+  img.onload = function(){ if(!done){ done = true; show(); } };
+  img.onerror = function(){ if(!done){ done = true; show(); } };
+  img.src = m[1];
+  if(img.complete && img.naturalWidth) img.onload();
+  setTimeout(function(){ if(!done){ done = true; show(); } }, 4000); /* 느린 연결에서도 말풍선이 영영 숨지 않게 */
+}
+var tcEl = document.getElementById('toonCard');
+if(tcEl && window.MutationObserver) new MutationObserver(preloadToon).observe(tcEl, { childList:true });
+preloadToon();
+
+/* 영어 듣기: 영어 과정에서 영어 문장이 있는 카드에 듣기 버튼을 붙여요 */
+function englishText(el){
+  var t = (el.innerText || el.textContent || '');
+  var parts = t.match(/[A-Za-z][A-Za-z0-9 ,.'’!?\-]{1,}[.!?]?/g) || [];
+  var seen = {}, out = [];
+  parts.forEach(function(p){
+    p = p.trim().replace(/\s+/g, ' ');
+    if(p.length < 2 || seen[p]) return;
+    if(/^(Day|O|X)$/.test(p)) return;
+    seen[p] = 1; out.push(p);
+  });
+  return out.filter(function(p){ return !out.some(function(q){ return q !== p && q.indexOf(p) >= 0; }); }).join(' ');
+}
+function speakEnglish(text){
+  if(!('speechSynthesis' in window)){ alert('이 기기에서는 영어 듣기를 쓸 수 없어요.'); return; }
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.9;
+  var v = speechSynthesis.getVoices().filter(function(x){ return /^en/i.test(x.lang); })[0];
+  try{ if(v) u.voice = v; }catch(e){}
+  speechSynthesis.speak(u);
+}
+function addListenButtons(){
+  var title = document.getElementById('appTitle');
+  if(!title || title.textContent.indexOf('영어') < 0) return;
+  ['psgCard','knowCard','quizBody'].forEach(function(id){
+    var card = document.getElementById(id);
+    if(!card || card.classList.contains('hide')) return;
+    if(card.querySelector('[data-eng-listen]')) return;
+    var text = englishText(card);
+    if(!text) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'eng-listen'; b.setAttribute('data-eng-listen','1');
+    b.textContent = '🔊 영어 듣기';
+    b.onclick = function(){ speakEnglish(englishText(card) || text); };
+    card.appendChild(b);
+  });
+}
+if(window.MutationObserver){
+  var mo = new MutationObserver(function(){ addListenButtons(); });
+  ['psgCard','knowCard','quizBody','appTitle'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) mo.observe(el, { childList:true, subtree:true, characterData:true });
+  });
+}
+addListenButtons();
+
+/* 기록 백업 코드: localStorage 전체를 코드 하나로 내보내고 가져와요 */
+function encodeBackup(obj){
+  var json = JSON.stringify(obj);
+  var bin = unescape(encodeURIComponent(json));
+  var b64 = btoa(bin);
+  return 'MIRI1.' + b64;
+}
+function decodeBackup(code){
+  code = String(code || '').trim().replace(/\s+/g, '');
+  if(code.indexOf('MIRI1.') !== 0) throw new Error('bad-code');
+  var bin = atob(code.slice(6));
+  return JSON.parse(decodeURIComponent(escape(bin)));
+}
+var ta = document.getElementById('backupCode'), msg = document.getElementById('backupMsg');
+var exBtn = document.getElementById('backupExport'), imBtn = document.getElementById('backupImport');
+if(exBtn) exBtn.onclick = function(){
+  try{
+    var data = {};
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      data[k] = localStorage.getItem(k);
+    }
+    ta.value = encodeBackup({ app:'mirissok', v:1, exportedAt:new Date().toISOString(), data:data });
+    ta.focus(); ta.select();
+    msg.textContent = '백업 코드를 만들었어요. 복사해서 안전한 곳에 보관하세요.';
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(function(){ msg.textContent = '백업 코드를 복사했어요. 안전한 곳에 붙여넣어 보관하세요.'; }, function(){});
+  }catch(e){ msg.textContent = '백업 코드를 만들지 못했어요.'; }
+};
+if(imBtn) imBtn.onclick = function(){
+  try{
+    var obj = decodeBackup(ta.value);
+    if(!obj || obj.app !== 'mirissok' || !obj.data || typeof obj.data !== 'object') throw new Error('bad-code');
+    if(!confirm('이 기기의 미리쏙 기록을 백업 코드의 기록으로 바꿀까요?')) return;
+    Object.keys(obj.data).forEach(function(k){
+      if(typeof obj.data[k] === 'string') localStorage.setItem(k, obj.data[k]);
+    });
+    msg.textContent = '기록을 가져왔어요. 화면을 새로 불러올게요.';
+    setTimeout(function(){ location.reload(); }, 600);
+  }catch(e){ msg.textContent = '백업 코드가 올바르지 않아요. 코드를 전부 복사했는지 확인해 주세요.'; }
+};
 })();
 </script>
 <script>
