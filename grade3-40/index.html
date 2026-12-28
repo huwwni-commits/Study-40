@@ -14,7 +14,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>3학년 40일 선행 · 국어·수학·사회·과학·영어</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -221,6 +222,40 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .footnote{text-align:center;color:var(--sub);font-size:12.5px;margin-top:18px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2B2620;color:#FBF8F1;font-weight:700;font-size:14px;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
 #toast.show{opacity:.96;transform:translateX(-50%) translateY(0)}
+
+/* ===== 최종 시안(5학년 40일 디자인 시안) 맞춤 ===== */
+.brand h1{font-family:"Gaegu","Noto Sans KR",sans-serif;font-weight:700;font-size:clamp(28px,5vw,36px);line-height:1.15;letter-spacing:0}
+.subj-row{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.subj-btn[data-id="int"]::before{background:#8A6D1F}
+/* 시안에 없는 단원 칩·Day 칩 줄은 숨김 (날짜 이동은 40일 화면과 이전/다음 버튼) */
+.unit-strip,.day-row{display:none}
+.hero{margin-top:14px;display:grid;grid-template-columns:1.75fr 1fr;gap:36px;align-items:start}
+.today-card{background:transparent;border:0;padding:0}
+.day-head{margin:0}
+.day-head h2{font-family:"Gaegu","Noto Sans KR",sans-serif;font-weight:700;font-size:clamp(32px,5vw,40px);line-height:1.22;letter-spacing:0;word-break:keep-all}
+.day-head h2 .hl{color:var(--main-d);text-decoration:underline;text-decoration-color:var(--main);text-decoration-thickness:3px;text-underline-offset:7px}
+.day-head .sub{font-size:13.5px;font-weight:700;color:var(--main-d);letter-spacing:.02em}
+.day-emoji{display:none}
+.day-goal{word-break:keep-all;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16.5px;line-height:1.65}
+.day-goal b{color:var(--main-d)}
+.side-stack{display:grid;gap:26px;padding-left:28px;border-left:1px solid var(--line)}
+.progress-card,.steps-card{background:transparent;border:0;padding:0}
+.progress-card h2,.steps-card h2{font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--sub);margin:0 0 8px}
+.progress-card .big{font-family:"Gaegu","Noto Sans KR",sans-serif;font-weight:700;font-size:34px;line-height:1.1}
+.progress-card .big span{color:var(--main-d)}
+.progress-card .bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin:10px 0 8px}
+.progress-card .bar i{display:block;height:100%;width:0%;background:var(--main);transition:width .5s ease}
+.progress-card p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.55}
+.steps-card .steps{margin:0}
+.steps li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center}
+.steps .n{grid-row:span 2}
+.steps b{font-size:15px}
+.steps span{margin-left:0;font-size:12.5px}
+.unit-block h3,.quiz-intro .big,.result .score{font-family:"Gaegu","Noto Sans KR",sans-serif;font-weight:700;letter-spacing:0}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;gap:22px}
+  .side-stack{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:20px}
+}
 </style>
 <script src="../miri/lock.js"></script>
 </head>
@@ -248,19 +283,35 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
   <section id="view-today">
     <div class="unit-strip" id="unitStrip"></div>
     <div class="day-row" id="dayRow"></div>
-    <div class="day-head">
-      <div>
-        <h2 id="dayTitle">Day 1</h2>
-        <p class="sub" id="dayUnit"></p>
-      </div>
-      <div class="day-emoji" id="dayEmoji" aria-hidden="true">✏️</div>
-    </div>
+    <section class="hero">
+      <article class="card today-card">
+        <div class="day-head">
+          <div>
+            <h2 id="dayTitle">Day 1</h2>
+            <p class="sub" id="dayUnit"></p>
+          </div>
+          <div class="day-emoji" id="dayEmoji" aria-hidden="true">✏️</div>
+        </div>
+        <p class="day-goal" id="dayGoal"></p>
+      </article>
+      <div class="side-stack">
+        <article class="card progress-card">
+          <h2>40일 탐험 진행도</h2>
+          <div class="big"><span id="progBig">0</span> / 40일</div>
+          <div class="bar" role="progressbar" aria-label="40일 진행도" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0" id="progBarWrap"><i id="progBar"></i></div>
+          <p id="progText">첫날이에요. 오늘 Day 1을 끝내면 첫 칸이 채워져요!</p>
+        </article>
+        <article class="card steps-card">
+          <h2>오늘의 순서</h2>
     <ol class="steps" id="todaySteps">
       <li><span class="n">1</span><b>오늘의 웹툰</b><span>웹툰 4컷 · 눌러서 크게 보기</span></li>
       <li><span class="n">2</span><b>오늘의 글</b><span>글 읽기</span></li>
       <li><span class="n">3</span><b>오늘 배울 내용</b><span>핵심 개념</span></li>
       <li><span class="n">4</span><b>오늘의 퀴즈</b><span>5문제</span></li>
     </ol>
+        </article>
+      </div>
+    </section>
     <div class="toon hide" id="toonCard"></div>
     <button type="button" class="toon-done hide" id="toonDoneBtn">웹툰 다 봤어요 ✓</button>
     <div class="psg hide" id="psgCard"></div>
@@ -398,6 +449,15 @@ function updatePills(){
   const done = DAYS().filter((_, i) => getDayDone(i + 1)).length;
   $('#streakPill').innerHTML = '연속 <b>' + getStreak() + '일</b>';
   $('#progPill').innerHTML = '진행 <b>' + done + '/40</b>';
+  const progBig = $('#progBig');
+  if(progBig){
+    progBig.textContent = done;
+    $('#progBar').style.width = (done / 40 * 100) + '%';
+    $('#progBarWrap').setAttribute('aria-valuenow', done);
+    $('#progText').textContent = done >= 40 ? '40일 모두 끝냈어요! 정말 대단해요.'
+      : done === 0 ? '첫날이에요. 오늘 Day ' + currentDay + '을 끝내면 첫 칸이 채워져요!'
+      : done + '일 끝냈어요. 오늘 Day ' + currentDay + '도 이어서 해 봐요!';
+  }
 }
 
 /* ── 탭 ── */
@@ -461,9 +521,20 @@ function renderToday(){
   const active = $('#dayRow .day-chip.on');
   if(active && active.scrollIntoView) active.scrollIntoView({inline: 'center', block: 'nearest'});
 
-  $('#dayTitle').textContent = 'Day ' + currentDay + ' · ' + d.t;
-  $('#dayUnit').textContent = unitName(d.u) + (getDayDone(currentDay) ? ' · ⭐ 완료 (' + getBest(currentDay) + '/5)' : '');
+  const tParts = d.t.trim().split(/\s+/), lastWord = tParts.pop();
+  $('#dayTitle').innerHTML = 'Day ' + currentDay + ' · ' + (tParts.length ? esc(tParts.join(' ')) + ' ' : '') + '<span class="hl">' + esc(lastWord) + '</span>';
+  const dayInUnit = D.slice(0, currentDay).filter(x => x.u === d.u).length;
+  $('#dayUnit').textContent = unitName(d.u) + ' · ' + dayInUnit + '일차' + (getDayDone(currentDay) ? ' · ⭐ 완료 (' + getBest(currentDay) + '/5)' : '');
   $('#dayEmoji').textContent = d.em;
+  const goalSrc = ((d.why || '').match(/^[^.!?]+[.!?]?/) || [''])[0].trim();
+  let goalHtml = esc(goalSrc);
+  const keyWords = [];
+  (d.pts || []).forEach(p => { keyWords.push(p[0]); String(p[0]).split(/[과와·,]/).forEach(w => { w = w.trim(); if(w.length > 1) keyWords.push(w); }); });
+  keyWords.sort((a, b) => b.length - a.length).forEach(w => {
+    const ew = esc(w);
+    if(ew && goalHtml.indexOf(ew) >= 0 && goalHtml.indexOf('<b>' + ew + '</b>') < 0) goalHtml = goalHtml.replace(ew, '<b>' + ew + '</b>');
+  });
+  $('#dayGoal').innerHTML = goalHtml;
   const tc = $('#toonCard'), T = window.G3TOON;
   const W = T && T.get ? T.get(sem, c.id, currentDay) : null;
   if(W){
