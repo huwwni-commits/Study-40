@@ -1,9 +1,9 @@
-/* 미리쏙 판매용 잠금 — 과정마다 1~FREE_DAYS일차는 무료, 그다음 날부터는 과정을 열어야 해요.
-   ▸ 기본값은 꺼짐: 공개 웹 주소에서는 아무것도 잠그지 않아요(공개 웹 무료 정책).
-   ▸ 판매용 앱(구글 플레이 TWA)에서만 켜져요: 앱 시작 주소에 ?store=1 을 붙이면 그 창(탭)에서만 켜지고,
-     같은 기기의 다른 창이나 홈 화면 웹 앱에는 번지지 않아요(sessionStorage).
-     ?store=0 같은 해제 파라미터는 무시해요 — 판매 모드는 창을 닫기 전에는 끌 수 없어요.
-     빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
+/* 미리쏙 과정 잠금 — 과정마다 1~FREE_DAYS일차는 무료, 그다음 날부터는 과정을 열어야 해요.
+   ▸ 공개 웹(브라우저로 여는 미리쏙)과 판매용 앱(구글 플레이 TWA) 모두 잠가요(2026-12-29 정훈님 결정).
+     · 판매용 앱: 앱 시작 주소에 ?store=1 을 붙여 열어요. 그 창(탭)에서만 '앱 모드'가 켜지고(sessionStorage),
+       잠금 화면에서 구글 플레이 결제로 과정을 사요. ?store=0 같은 해제 파라미터는 무시해요.
+       빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
+     · 공개 웹: 웹에서는 플레이 결제가 안 되니, 잠금 화면에서 구글 플레이 앱 안내로 보내요.
    ▸ 가격은 과정 단건 4,500원, 무료는 5일차까지예요.
    ▸ 실제 결제: 판매용 앱(TWA) 안에서 Digital Goods API + Payment Request API로
      구글 플레이 일회성 상품(과정마다 하나, 4,500원)을 사요. 구독이 아니에요.
@@ -94,8 +94,10 @@
     FREE_DAYS: FREE_DAYS,
     PRICE: PRICE,
     COURSES: COURSES,
-    /** 판매용 모드인가요? (공개 웹에서는 false) */
-    on: function () { return window.MIRI_STORE === true || sGet(K_MODE) === '1'; },
+    /** 잠금이 켜져 있나요? 공개 웹과 판매용 앱 모두 켜져요. */
+    on: function () { return true; },
+    /** 판매용 앱(구글 플레이) 안인가요? 결제·구매 복원은 여기서만 해요. */
+    app: function () { return window.MIRI_STORE === true || sGet(K_MODE) === '1'; },
     /** 이 과정을 열었나요? */
     isOpen: function (c) { return lGet(K_OPEN + c) === '1'; },
     /** day: 0부터 센 날짜 번호. 잠긴 날이면 true */
@@ -135,6 +137,8 @@
   };
 
   var BILLING = 'https://play.google.com/billing';
+  // 공개 웹 잠금 화면에서 보내는 구글 플레이 상세 주소. 출시 전에는 아직 열리지 않을 수 있어요.
+  var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.ssokssoklab.mirissok';
   var servicePromise = null;
   function billingService() {
     if (!('getDigitalGoodsService' in window)) {
@@ -145,7 +149,7 @@
   }
 
   function restorePurchases() {
-    if (!api.on()) return Promise.resolve([]);
+    if (!api.app()) return Promise.resolve([]);
     return billingService()
       .then(function (service) { return service.listPurchases(); })
       .then(function (purchases) {
@@ -231,6 +235,13 @@
       }
     };
     gateIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') gateBtn.click(); });
+    if (!api.app()) {
+      // 공개 웹: 결제 대신 구글 플레이 앱 안내
+      msg.style.color = '#5d4f42';
+      msg.textContent = '웹에서는 결제할 수 없어요. 구글 플레이에서 미리쏙 앱을 받아 과정을 열어 주세요.';
+      buy.textContent = '구글 플레이에서 미리쏙 받기';
+      buy.onclick = function () { window.open(PLAY_URL, '_blank', 'noopener'); };
+    }
     close.onclick = function () { wrap.remove(); };
     wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
     box.appendChild(msg); box.appendChild(gate); box.appendChild(buy); box.appendChild(close);
@@ -242,7 +253,7 @@
 
   // 판매용 앱으로 열었으면 이미 산 과정을 찾아 열어 줘요. 새로 열린 과정이 있으면
   // 잠금 표시를 새로고침해요(한 창에서 한 번만).
-  if (api.on()) {
+  if (api.app()) {
     restorePurchases().then(function (newly) {
       if (newly.length && sGet('miri_restore_reloaded') !== '1') {
         sSet('miri_restore_reloaded', '1');
