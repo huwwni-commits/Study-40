@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FBF8F1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,18 +18,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   --bg:#FBF8F1; --card:#FFFDF8; --card2:#F4EFE3; --ink:#2B2620; --sub:#7A6F5F;
   --line:#DDD3BE; --main:#2E7D5B; --main-d:#1F5C42; --main-soft:#E4EFE7;
   --ok:#1E7A3C; --ok-bg:#E7F3E9; --bad:#B3261E; --bad-bg:#F9E9E7; --yellow:#B8860B;
   --rule:rgba(120,100,60,.10);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#1A1712; --card:#221E17; --card2:#2A251C; --ink:#F0E9DA; --sub:#B4A88F;
-    --line:#453B2A; --main-soft:#22302A; --ok:#6FCF8E; --ok-bg:#1D2E21; --bad:#FF9A8F; --bad-bg:#352019;
-    --rule:rgba(255,240,210,.05);
-  }
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -67,7 +60,6 @@ img{max-width:100%;display:block}
 .subj-btn[data-id="sci"]::before{background:#6B4FA1}
 .subj-btn[data-id="eng"]::before{background:#B03A5B}
 .subj-btn.active{background:var(--main-soft);color:var(--main-d);font-weight:900}
-@media (prefers-color-scheme:dark){.subj-btn.active{color:var(--ink)}}
 
 /* 메뉴: 화면 아래 아이콘 줄 */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);
@@ -77,7 +69,6 @@ img{max-width:100%;display:block}
 .tab-btn .tab-ic{width:24px;height:24px}
 .tab-btn.active{color:var(--main-d);font-weight:900}
 .tab-btn.active::before{content:"";position:absolute;top:-1px;left:12%;right:12%;height:3px;background:var(--main)}
-@media (prefers-color-scheme:dark){.tab-btn.active{color:var(--ink)}}
 
 main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 
@@ -475,7 +466,7 @@ function unitName(u){ return C().units[u - 1] || ''; }
 function applyTheme(){
   const c = C(), r = document.documentElement.style;
   const SC = {kor:['#2E7D5B','#1F5C42','#8FD0AE'], math:['#2A5DB0','#1D4485','#9DBFEE'], soc:['#C25E1E','#96450F','#F0B27E'], sci:['#6B4FA1','#4E3878','#C4AEE8'], eng:['#B03A5B','#862A44','#EEA3B8']}[c.id] || [c.color, c.dark, c.dark];
-  const darkMode = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  const darkMode = false; // 미리쏙은 기기 다크 모드와 상관없이 늘 밝은 화면으로 보여 줘요(2026-12-29)
   r.setProperty('--main', SC[0]); r.setProperty('--main-d', darkMode ? SC[2] : SC[1]); r.setProperty('--main-soft', SC[0] + '22');
   $('meta[name=theme-color]').setAttribute('content', '#FBF8F1');
   $('#appTitle').textContent = c.icon + ' ' + G.grade + '학년 ' + G.sems[sem].label + ' ' + c.name;

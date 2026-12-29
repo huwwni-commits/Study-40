@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#6b4a2b">
 <meta name="description" content="미리쏙 — 다음 학기를 미리 쏙! 웹툰과 퀴즈로 매일 하나씩 배우는 초등 선행 학습 앱 (과학·사회·수학·국어·한국사·영단어)">
 <meta name="apple-mobile-web-app-title" content="미리쏙">
@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f2f5fb;--card:#fff;--ink:#17201b;--sub:#4f5d55;--line:#d8deeb;--main:#6b4a2b;--sci:#6b4a2b;--soc:#1a7d52;--math:#1f2a6e;--hist:#b8860b;--vocab:#1E7A56;--read:#7448b8;--kor:#c0462b;--wsci:#2E7D5B;--wsoc:#B5541C;--wvoc:#1E7A56;--yel:#f2b705;--muted:#9aa4b5}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171c2e;--ink:#eef5f0;--sub:#b5c4ba;--line:#2a3149;--main:#2a1c10;--muted:#7e8aa8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 header{background:var(--main);color:#fff;padding:max(30px,env(safe-area-inset-top)) 20px 28px;text-align:center}
@@ -29,7 +28,6 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .section.jiho .section-head .stage{background:#6b4a2b}
 .section.woori .section-head .stage{background:#C2477A}
 .section.woori .section-head h2{color:#B23A6E}
-@media (prefers-color-scheme:dark){.section.woori .section-head h2{color:#ff9cc4}}
 .section.woori .card{box-shadow:0 3px 0 #f3d3e2}
 .section-note{margin:-4px 4px 12px;color:var(--sub);font-size:13.5px}
 .card{display:block;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;text-decoration:none;color:inherit;margin-bottom:14px;box-shadow:0 3px 0 var(--line)}
@@ -46,7 +44,6 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .card.wvocab{border-color:var(--wvocab)}
 .card .ico{width:52px;height:52px;border-radius:14px;vertical-align:middle;margin-right:8px;object-fit:cover}
 .card .ico.emoji{display:inline-grid;place-items:center;background:#efe7fb;font-size:28px;line-height:1}
-@media (prefers-color-scheme:dark){.card .ico.emoji{background:#2c2347}}
 .card .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ec;color:#157a42;margin-bottom:8px}
 .card.soon .tag{background:#fff3cd;color:#8a5a00}
 .card h3{margin:0 0 6px;font-size:21px;display:flex;align-items:center}
