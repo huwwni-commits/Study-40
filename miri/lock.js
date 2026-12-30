@@ -1,5 +1,8 @@
-/* 미리쏙 과정 잠금 — 과정마다 1~FREE_DAYS일차는 무료, 그다음 날부터는 과정을 열어야 해요.
-   ▸ 공개 웹(브라우저로 여는 미리쏙)과 판매용 앱(구글 플레이 TWA) 모두 잠가요(2026-12-29 정훈님 결정).
+/* 미리쏙 과정 잠금 — 지금은 무료 출시라 잠그지 않아요(2026-12-30 정훈님 결정).
+   ▸ PAID_MODE가 false인 동안 공개 웹과 앱 모두 모든 과정을 계속 쓸 수 있고,
+     결제 버튼·구매 안내·가격 문구는 화면에 나오지 않아요.
+     나중에 유료로 바꿀 때는 PAID_MODE만 true로 바꾸면 아래 잠금·결제 코드가 다시 켜져요.
+   ▸ 유료 모드에서는 공개 웹(브라우저로 여는 미리쏙)과 판매용 앱(구글 플레이 TWA) 모두 잠가요.
      · 판매용 앱: 앱 시작 주소에 ?store=1 을 붙여 열어요. 그 창(탭)에서만 '앱 모드'가 켜지고(sessionStorage),
        잠금 화면에서 구글 플레이 결제로 과정을 사요. ?store=0 같은 해제 파라미터는 무시해요.
        빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
@@ -17,7 +20,8 @@
 (function () {
   'use strict';
 
-  var FREE_DAYS = 5; // 과정마다 무료로 열어 두는 날 수
+  var PAID_MODE = false; // 무료 출시: false면 잠금·결제·가격 표시를 모두 꺼요. 유료 전환 시 true로만 바꾸세요.
+  var FREE_DAYS = 5; // 유료 모드에서 과정마다 무료로 열어 두는 날 수
   var PRICE = '4,500원'; // 과정 단건 가격
 
   // 과정 목록 52개: 1·2학년 국어·수학·통합, 3~6학년 국어·수학·사회·과학·영어, 각 1·2학기
@@ -91,13 +95,14 @@
   } catch (e) {}
 
   var api = {
+    PAID_MODE: PAID_MODE,
     FREE_DAYS: FREE_DAYS,
     PRICE: PRICE,
     COURSES: COURSES,
-    /** 잠금이 켜져 있나요? 공개 웹과 판매용 앱 모두 켜져요. */
-    on: function () { return true; },
+    /** 잠금이 켜져 있나요? 무료 출시(PAID_MODE=false)에서는 꺼져 있어요. */
+    on: function () { return PAID_MODE; },
     /** 판매용 앱(구글 플레이) 안인가요? 결제·구매 복원은 여기서만 해요. */
-    app: function () { return window.MIRI_STORE === true || sGet(K_MODE) === '1'; },
+    app: function () { return PAID_MODE && (window.MIRI_STORE === true || sGet(K_MODE) === '1'); },
     /** 이 과정을 열었나요? */
     isOpen: function (c) { return lGet(K_OPEN + c) === '1'; },
     /** day: 0부터 센 날짜 번호. 잠긴 날이면 true */
@@ -112,6 +117,7 @@
     restorePurchases: function () { return restorePurchases(); },
     /** 구글 플레이 일회성 상품으로 과정을 사요. 성공하면 true */
     buy: function (c) {
+      if (!PAID_MODE) return Promise.reject(new Error('지금은 무료로 이용할 수 있어요.'));
       var info = COURSES[c];
       if (!info || !info.productId) return Promise.reject(new Error('이 과정의 상품 정보를 찾지 못했어요.'));
       return billingService().then(function (service) {
@@ -170,6 +176,7 @@
   function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 
   function sheet(c, day) {
+    if (!PAID_MODE) return; // 무료 출시에서는 잠금·결제 화면을 띄우지 않아요.
     var info = COURSES[c] || { title: '이 과정', price: PRICE };
     var old = document.getElementById('miriLock'); if (old) old.remove();
     var wrap = el('div', 'position:fixed;inset:0;z-index:9999;background:rgba(20,16,10,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px');
