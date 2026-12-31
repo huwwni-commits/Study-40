@@ -267,8 +267,12 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .backup-box textarea{width:100%;min-height:74px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:12px/1.5 ui-monospace,monospace;resize:vertical}
 .backup-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .backup-row button{min-height:46px;border:1px solid var(--main);border-radius:8px;background:var(--card);color:var(--main-d);font-weight:900}
-.eng-speed{margin-left:8px;border-color:var(--line,#ccc);color:inherit}
-.eng-listen{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:10px 0 2px;padding:8px 14px;border:1.5px solid var(--main);border-radius:999px;background:var(--card);color:var(--main-d);font-weight:900;font-size:14.5px}
+.eng-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--sub,#666)}
+.eng-speed{min-height:40px;padding:6px 12px;border:1.5px solid var(--line,#ccc);border-radius:999px;background:var(--card);color:inherit;font-weight:800;font-size:14px}
+.opt-row{display:flex;align-items:stretch;gap:8px}
+.opt-row .opt{flex:1 1 auto;min-width:0}
+.eng-say{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border:1.5px solid var(--main);border-radius:8px;background:var(--card);font-size:18px;line-height:1;cursor:pointer}
+.q-text .eng-say{min-height:36px;min-width:40px;font-size:16px;vertical-align:middle;margin-left:4px}
 .parent-check .wn-item{margin-bottom:10px;text-align:left}
 .parent-check .ex{margin:6px 0 0;font-size:13.5px;color:var(--sub);line-height:1.55}
 </style>
@@ -959,26 +963,44 @@ function speakEnglish(text){
 function addListenButtons(){
   var title = document.getElementById('appTitle');
   if(!title || title.textContent.indexOf('영어') < 0) return;
-  ['quizBody'].forEach(function(id){
-    var card = document.getElementById(id);
-    if(!card || card.classList.contains('hide')) return;
-    if(card.querySelector('[data-eng-listen]')) return;
-    var text = englishText(card);
-    if(!text) return;
+  var card = document.getElementById('quizBody');
+  if(!card || card.classList.contains('hide')) return;
+  var opts = card.querySelector('#quizOpts');
+  if(!opts || opts.getAttribute('data-eng-done')) return;
+  opts.setAttribute('data-eng-done','1');
+  function sayBtn(text, label){
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'eng-listen'; b.setAttribute('data-eng-listen','1');
-    b.textContent = '🔊 영어 듣기';
-    b.onclick = function(){ speakEnglish(englishText(card) || text); };
-    card.appendChild(b);
-    var s = document.createElement('button');
-    s.type = 'button'; s.className = 'eng-listen eng-speed'; s.setAttribute('data-eng-speed','1');
-    s.setAttribute('aria-label','듣기 속도 바꾸기'); s.textContent = speedLabel();
-    s.onclick = function(){
-      try{ localStorage.setItem('miri_listen_speed', slowListen() ? 'normal' : 'slow'); }catch(e){}
-      document.querySelectorAll('[data-eng-speed]').forEach(function(x){ x.textContent = speedLabel(); });
-    };
-    card.appendChild(s);
+    b.type = 'button'; b.className = 'eng-say'; b.textContent = '🔊';
+    b.setAttribute('aria-label', label + ' 영어로 듣기');
+    b.onclick = function(e){ e.stopPropagation(); speakEnglish(text); };
+    return b;
+  }
+  var any = false;
+  /* 문제 문장: 영어가 있으면 문장 끝에 🔊 */
+  var q = card.querySelector('.q-text');
+  var qt = q ? englishText(q) : '';
+  if(qt){ q.appendChild(document.createTextNode(' ')); q.appendChild(sayBtn(qt, '문제')); any = true; }
+  /* 보기: 보기 칸 오른쪽 끝에 따로 🔊 (보기 누르기와 헷갈리지 않게 칸 밖에) */
+  Array.prototype.slice.call(opts.querySelectorAll('.opt')).forEach(function(o, i){
+    var t = englishText(o);
+    if(!t) return;
+    var row = document.createElement('div'); row.className = 'opt-row';
+    o.parentNode.insertBefore(row, o); row.appendChild(o); row.appendChild(sayBtn(t, (i + 1) + '번 보기'));
+    any = true;
   });
+  if(!any) return;
+  /* 속도 버튼은 화면에 하나만, 보기 위에 */
+  var s = document.createElement('button');
+  s.type = 'button'; s.className = 'eng-speed'; s.setAttribute('data-eng-speed','1');
+  s.setAttribute('aria-label','듣기 속도 바꾸기'); s.textContent = speedLabel();
+  s.onclick = function(){
+    try{ localStorage.setItem('miri_listen_speed', slowListen() ? 'normal' : 'slow'); }catch(e){}
+    document.querySelectorAll('[data-eng-speed]').forEach(function(x){ x.textContent = speedLabel(); });
+  };
+  var bar = document.createElement('div'); bar.className = 'eng-bar';
+  bar.appendChild(document.createTextNode('🔊를 누르면 그 문장만 읽어 줘요 '));
+  bar.appendChild(s);
+  opts.parentNode.insertBefore(bar, opts);
 }
 if(window.MutationObserver){
   var mo = new MutationObserver(function(){ addListenButtons(); });
