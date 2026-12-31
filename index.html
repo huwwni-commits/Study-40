@@ -32,8 +32,10 @@ main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-i
 .big-txt{display:flex;flex-direction:column;flex:1;min-width:0}
 .big-txt b{font:800 26px/1.2 "Jua","Black Han Sans",Pretendard,sans-serif}
 .big-txt small{color:var(--sub);font-size:14px;margin-top:4px}
-.sodak{margin:18px 0 6px;text-align:center;font-size:14px;color:#5d4f42}
-.sodak a{color:#1b5e3e;font-weight:800}
+.sodak{margin:22px 0 6px;padding:14px 16px;background:#f7f3ea;border:1px solid #e6dccb;border-radius:14px;color:#5d4f42}
+.sodak h3{margin:0 0 6px;font-size:15px;line-height:1.45;color:#3e3328;word-break:keep-all}
+.sodak p{margin:0 0 10px;font-size:13px;line-height:1.55;word-break:keep-all}
+.sodak a{display:inline-block;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #1b5e3e;color:#1b5e3e;font-size:13px;font-weight:800;text-decoration:none}
 .trial{font:700 12px Pretendard,system-ui,sans-serif;font-style:normal;vertical-align:middle;background:#e7f6ec;color:#157a42;padding:3px 8px;border-radius:999px;margin-left:4px}
 .big-go{font-size:34px;color:var(--muted);flex:none}
 .back{display:inline-block;margin:0 4px 14px;font-weight:800;color:var(--main);text-decoration:none;font-size:16px}
@@ -176,7 +178,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
     <li>받는 사람은 깃허브 가입이나 로그인이 필요 없어요 — 이 링크만 보내면 됩니다.</li>
   </ol>
 
-  <p class="sodak">📚 책 읽고 질문하고 부모와 토론하는 <a href="https://huwwni-commits.github.io/reading-sample/" target="_blank" rel="noopener">속닥속닥 독서논술</a>도 만나 보세요.</p>
+  <div class="sodak">
+    <h3>부모가 책을 다 읽지 않아도 아이와 이야기할 수 있어요</h3>
+    <p>4·5학년 추천도서 12권을 한 달에 한 권씩, 질문을 따라 읽고 토론하고 짧은 글로 정리해요.</p>
+    <a href="https://huwwni-commits.github.io/reading-sample/" target="_blank" rel="noopener">속닥속닥 둘러보기</a>
+  </div>
   <footer>공부 기록은 이 기기의 브라우저에만 저장돼요.</footer>
 </main>
 <!-- 판매용 앱(TWA)은 이 첫 화면을 ?store=1 로 열어요. 여기서 판매 모드를 켜야 학년 화면에도 이어져요. 지금은 PAID_MODE=false라 모두 무료(잠금 없음)이고, 켜면 공개 웹도 5일 체험 뒤 잠기고, 결제는 앱에서만 해요(과정당 4,500원). 무료 체험은 앱 전체에서 5일(한국사 탐험·영단어 초등100 포함, 같은 주소라 기록을 함께 써요). -->
