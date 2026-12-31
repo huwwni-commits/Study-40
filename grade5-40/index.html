@@ -49,6 +49,7 @@ img{max-width:100%;display:block}
 .sem-row{display:block;margin-top:12px}
 .sem-seg{display:flex;gap:22px}
 .sem-seg button{min-height:40px;padding:4px 2px;border-radius:0;font-weight:700;font-size:16px;color:var(--sub);border-bottom:3px solid transparent}
+.sem-seg .vac{display:block;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--sub)}
 .sem-seg button.active{color:var(--ink);font-weight:900;border-bottom-color:var(--ink)}
 .subj-row{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:1px solid var(--line);background:var(--card)}
 .subj-btn{position:relative;min-height:48px;padding:10px 2px 8px;border-radius:0;font-weight:700;font-size:15.5px;color:var(--sub);border-left:1px solid var(--line)}
@@ -411,7 +412,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 /* ── 판매용 잠금에 과정 이름 알려 주기 ── */
 Object.keys(G.sems).forEach(s => G.sems[s].subjects.forEach(c => {
-  if(ML() && ML().COURSES && !ML().COURSES[c.course]) ML().COURSES[c.course] = { title: c.title, productId: 'course_' + c.course.replace(/-/g, '_'), price: '4,500원' };
+  if(ML() && ML().COURSES && !ML().COURSES[c.course]) ML().COURSES[c.course] = { title: c.title };
 }));
 
 /* ── 저장 (전체) ── */
@@ -478,7 +479,7 @@ function applyTheme(){
   $('meta[name=theme-color]').setAttribute('content', '#FBF8F1');
   $('#appTitle').textContent = c.icon + ' ' + G.grade + '학년 ' + G.sems[sem].label + ' ' + c.name;
   $('#appSub').textContent = '40일 선행 · 하루 10분 · 5문제 · ' + c.units.length + '개 ' + (c.id === 'int' ? '주제' : '단원');
-  $('#semSeg').innerHTML = Object.keys(G.sems).map(s => '<button type="button" data-s="' + s + '" class="' + (s === sem ? 'active' : '') + '">' + G.sems[s].label + '</button>').join('');
+  $('#semSeg').innerHTML = Object.keys(G.sems).map(s => '<button type="button" data-s="' + s + '" class="' + (s === sem ? 'active' : '') + '">' + G.sems[s].label + '<small class="vac">' + (s === '1' ? '겨울방학 선행' : '여름방학 선행') + '</small></button>').join('');
   $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.name + '</button>').join('');
   $$('#semSeg button').forEach(b => b.onclick = () => { if(b.dataset.s !== sem){ sem = b.dataset.s; gSet('sem', sem); switchCourse(); } });
   $$('#subjRow button').forEach(b => b.onclick = () => { if(b.dataset.id !== subjId){ subjId = b.dataset.id; gSet('subj', subjId); switchCourse(); } });
