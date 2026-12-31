@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="1학년 40일 선행">
-<meta name="description" content="1학년 1학기·2학기 선행 40일 — 국어·수학·통합를 하루 10분 · 5문제씩">
+<meta name="description" content="1학년 1학기·2학기 선행 40일 — 국어·수학·통합교과를 하루 10분 · 5문제씩">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -319,7 +319,7 @@ main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
           <h2>40일 탐험 진행도</h2>
           <div class="big"><span id="progBig">0</span> / 40일</div>
           <div class="bar" role="progressbar" aria-label="40일 진행도" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0" id="progBarWrap"><i id="progBar"></i></div>
-          <p id="progText">첫날이에요. 오늘 Day 1을 끝내면 첫 칸이 채워져요!</p>
+          <p id="progText">아직 시작 전이에요. 오늘 Day 1 공부를 끝내면 첫 칸이 채워져요!</p>
         </article>
         <article class="card steps-card">
           <h2>오늘의 순서</h2>
@@ -496,7 +496,7 @@ function updatePills(){
     $('#progBar').style.width = (done / 40 * 100) + '%';
     $('#progBarWrap').setAttribute('aria-valuenow', done);
     $('#progText').textContent = done >= 40 ? '40일 모두 끝냈어요! 정말 대단해요.'
-      : done === 0 ? '첫날이에요. 오늘 Day ' + currentDay + '을 끝내면 첫 칸이 채워져요!'
+      : done === 0 ? '아직 시작 전이에요. 오늘 Day ' + currentDay + ' 공부를 끝내면 첫 칸이 채워져요!'
       : done + '일 끝냈어요. 오늘 Day ' + currentDay + '도 이어서 해 봐요!';
   }
 }
