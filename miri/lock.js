@@ -88,12 +88,20 @@
 
   var K_MODE = 'miri_store_mode';  // sessionStorage: 판매용 모드(이 창에서만)
   var K_OPEN = 'miri_course_open_'; // localStorage: 열린 과정
+  // 테스터 코드(2026-12-31 정훈님 결정): 비공개 테스트 동안 코드를 넣으면 모든 과정(54개)이 열려요.
+  // 코드는 이 해시로만 확인해요(코드 원문은 파일에 없음). 정식 출시 때는 TESTER_ON을 false로 바꾸면
+  // 이미 코드를 넣은 기기도 다시 잠겨요. 코드를 바꾸려면 testerHash('새코드') 값으로 TESTER_HASH를 바꿔요.
+  var TESTER_ON = true;
+  var TESTER_HASH = 'wr9ae';
+  var K_TESTER = 'miri_course_open__tester'; // miri_course_open_ 로 시작해서 백업 코드에 들어가지 않아요
   var K_TRIAL = 'miri_trial_used';  // localStorage: 무료 체험으로 쓴 날 목록 ["과정ID:날짜번호", ...]
 
   function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function lGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function testerHash(s) { var x = 5381; for (var i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x.toString(36); }
+  function isTester() { return TESTER_ON && lGet(K_TESTER) === '1'; }
   function trialList() { try { var a = JSON.parse(lGet(K_TRIAL) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function trialHas(c, day) { return trialList().indexOf(c + ':' + day) >= 0; }
   function trialAdd(c, day) { var a = trialList(); var k = c + ':' + day; if (a.indexOf(k) < 0) { a.push(k); lSet(K_TRIAL, JSON.stringify(a)); } }
@@ -114,7 +122,13 @@
     /** 판매용 앱(구글 플레이) 안인가요? 결제·구매 복원은 여기서만 해요. */
     app: function () { return PAID_MODE && (window.MIRI_STORE === true || sGet(K_MODE) === '1'); },
     /** 이 과정을 열었나요? */
-    isOpen: function (c) { return lGet(K_OPEN + c) === '1'; },
+    isOpen: function (c) { return isTester() || lGet(K_OPEN + c) === '1'; },
+    /** 테스터 코드를 확인해요. 맞으면 모든 과정을 열고 true */
+    tester: function (code) {
+      var s = String(code || '').replace(/\s+/g, '').toUpperCase();
+      if (!TESTER_ON || !s || testerHash(s) !== TESTER_HASH) return false;
+      lSet(K_TESTER, '1'); return true;
+    },
     /** 무료 체험으로 쓴 날 수(모든 과정 합쳐서) */
     trialUsed: function () { return trialList().length; },
     /** day: 0부터 센 날짜 번호. 잠긴 날이면 true.
@@ -277,6 +291,16 @@
     close.onclick = function () { wrap.remove(); };
     wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
     box.appendChild(msg); box.appendChild(gate); box.appendChild(buy); box.appendChild(close);
+    if (TESTER_ON) {
+      var tbtn = el('button', 'display:block;margin:2px auto 0;border:0;background:transparent;color:#9a8b7a;font:500 13px Pretendard,system-ui,sans-serif;text-decoration:underline', '테스터 코드 입력');
+      tbtn.onclick = function () {
+        var code = window.prompt('테스터 코드를 넣어 주세요');
+        if (code == null) return;
+        if (api.tester(code)) { msg.style.color = '#1b5e3e'; msg.textContent = '테스터 코드가 맞아요. 모든 과정이 열렸어요.'; setTimeout(function () { location.reload(); }, 800); }
+        else { msg.style.color = '#a0441c'; msg.textContent = '코드가 맞지 않아요. 다시 확인해 주세요.'; }
+      };
+      box.appendChild(tbtn);
+    }
     wrap.appendChild(box);
     document.body.appendChild(wrap);
   }
