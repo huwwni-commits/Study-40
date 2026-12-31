@@ -1,11 +1,16 @@
-/* 미리쏙 과정 잠금 — 과정마다 1~5일차는 무료, 6일차부터는 과정을 열어야 해요(2026-12-31 정훈님 결정: 5일 무료 뒤 과정당 4,500원, 한국사·영단어는 무료 보너스).
+/* 미리쏙 과정 잠금 — 앱 전체에서 처음 5일만 무료 체험, 그다음부터는 과정을 열어야 해요
+   (2026-12-31 정훈님 결정: 어느 과정이든 합쳐서 5일을 하면 그다음부터 유료, 과정당 4,500원.
+    한국사 탐험(history-6)·영단어 초등100(vocab-80)도 같은 체험 5일에 들어가고 각각 4,500원).
+   ▸ 무료 체험은 각 과정의 1~5일차 안에서만, 모든 과정을 합쳐 서로 다른 날 5개까지예요.
+     한 번 체험한 날은 계속 다시 볼 수 있어요. 기록은 이 기기(같은 주소의 localStorage)에만 남아서,
+     앱 데이터를 지우거나 다시 설치하면 체험이 처음부터 다시 생겨요(서버·로그인이 생기면 막을 수 있어요).
    ▸ PAID_MODE를 false로 바꾸면 잠금·결제 버튼·가격 문구가 모두 꺼지고 모든 과정이 무료가 돼요(2026-12-30 무료 출시 때 쓴 방식).
    ▸ 유료 모드에서는 공개 웹(브라우저로 여는 미리쏙)과 판매용 앱(구글 플레이 TWA) 모두 잠가요.
      · 판매용 앱: 앱 시작 주소에 ?store=1 을 붙여 열어요. 그 창(탭)에서만 '앱 모드'가 켜지고(sessionStorage),
        잠금 화면에서 구글 플레이 결제로 과정을 사요. ?store=0 같은 해제 파라미터는 무시해요.
        빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
      · 공개 웹: 웹에서는 플레이 결제가 안 되니, 잠금 화면에서 구글 플레이 앱 안내로 보내요.
-   ▸ 가격은 과정 단건 4,500원, 무료는 5일차까지예요.
+   ▸ 가격은 과정 단건 4,500원, 무료 체험은 앱 전체에서 5일이에요.
    ▸ 실제 결제: 판매용 앱(TWA) 안에서 Digital Goods API + Payment Request API로
      구글 플레이 일회성 상품(과정마다 하나, 4,500원)을 사요. 구독이 아니에요.
      앱을 열 때 listPurchases()로 이미 산 과정을 찾아 다시 열어 줘요(구매 복원).
@@ -19,10 +24,10 @@
   'use strict';
 
   var PAID_MODE = true; // 유료(5일 무료 뒤 과정당 4,500원). false로 바꾸면 잠금·결제·가격 표시를 모두 꺼요.
-  var FREE_DAYS = 5; // 유료 모드에서 과정마다 무료로 열어 두는 날 수
+  var FREE_DAYS = 5; // 유료 모드에서 앱 전체 무료 체험 날 수(각 과정 1~5일차 안에서, 모든 과정 합쳐서)
   var PRICE = '4,500원'; // 과정 단건 가격
 
-  // 과정 목록 52개: 1·2학년 국어·수학·통합, 3~6학년 국어·수학·사회·과학·영어, 각 1·2학기
+  // 과정 목록 54개(선행 52 + 한국사·영단어 2): 1·2학년 국어·수학·통합, 3~6학년 국어·수학·사회·과학·영어, 각 1·2학기
   var COURSES = {
     'kor-1-1': { title: '1학년 1학기 국어 40일', productId: 'course_kor_1_1', price: '4,500원' },
     'math-1-1': { title: '1학년 1학기 수학 40일', productId: 'course_math_1_1', price: '4,500원' },
@@ -75,16 +80,23 @@
     'math-6-2': { title: '6학년 2학기 수학 40일', productId: 'course_math_6_2', price: '4,500원' },
     'soc-6-2': { title: '6학년 2학기 사회 40일', productId: 'course_soc_6_2', price: '4,500원' },
     'sci-6-2': { title: '6학년 2학기 과학 40일', productId: 'course_sci_6_2', price: '4,500원' },
-    'eng-6-2': { title: '6학년 2학기 영어 40일', productId: 'course_eng_6_2', price: '4,500원' }
+    'eng-6-2': { title: '6학년 2학기 영어 40일', productId: 'course_eng_6_2', price: '4,500원' },
+    // 같은 주소의 다른 앱 두 개도 미리쏙 과정으로 팔아요(2026-12-31). 날짜 번호 = 한국사 화(0부터), 영단어 Day(0부터)
+    'history-6': { title: '한국사 탐험 12화', productId: 'course_history_6', price: '4,500원' },
+    'vocab-80': { title: '영단어 초등100 50일', productId: 'course_vocab_80', price: '4,500원' }
   };
 
   var K_MODE = 'miri_store_mode';  // sessionStorage: 판매용 모드(이 창에서만)
   var K_OPEN = 'miri_course_open_'; // localStorage: 열린 과정
+  var K_TRIAL = 'miri_trial_used';  // localStorage: 무료 체험으로 쓴 날 목록 ["과정ID:날짜번호", ...]
 
   function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function lGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function trialList() { try { var a = JSON.parse(lGet(K_TRIAL) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function trialHas(c, day) { return trialList().indexOf(c + ':' + day) >= 0; }
+  function trialAdd(c, day) { var a = trialList(); var k = c + ':' + day; if (a.indexOf(k) < 0) { a.push(k); lSet(K_TRIAL, JSON.stringify(a)); } }
 
   try {
     var q = new URLSearchParams(location.search).get('store');
@@ -103,10 +115,23 @@
     app: function () { return PAID_MODE && (window.MIRI_STORE === true || sGet(K_MODE) === '1'); },
     /** 이 과정을 열었나요? */
     isOpen: function (c) { return lGet(K_OPEN + c) === '1'; },
-    /** day: 0부터 센 날짜 번호. 잠긴 날이면 true */
-    locked: function (c, day) { return api.on() && day >= FREE_DAYS && !api.isOpen(c); },
-    /** 잠긴 날이면 잠금 안내를 띄우고 true를 돌려줘요. 호출한 쪽은 그대로 return 하면 돼요. */
-    stop: function (c, day) { if (!api.locked(c, day)) return false; sheet(c, day); return true; },
+    /** 무료 체험으로 쓴 날 수(모든 과정 합쳐서) */
+    trialUsed: function () { return trialList().length; },
+    /** day: 0부터 센 날짜 번호. 잠긴 날이면 true.
+        열린 과정·이미 체험한 날은 열려 있고, 1~5일차는 체험이 남아 있을 때만 열려요. */
+    locked: function (c, day) {
+      if (!api.on() || api.isOpen(c) || trialHas(c, day)) return false;
+      return day >= FREE_DAYS || trialList().length >= FREE_DAYS;
+    },
+    /** 날을 열 때 불러요. 잠긴 날이면 잠금 안내를 띄우고 true를 돌려줘요(호출한 쪽은 그대로 return).
+        열 수 있으면 그날을 무료 체험 하루로 기록해요. */
+    stop: function (c, day) {
+      if (api.locked(c, day)) { sheet(c, day); return true; }
+      if (api.on() && !api.isOpen(c)) trialAdd(c, day);
+      return false;
+    },
+    /** 기록하지 않고 잠금만 확인해요(처음 화면을 그릴 때). 잠겼으면 안내를 띄우고 true */
+    guard: function (c, day) { if (!api.locked(c, day)) return false; sheet(c, day); return true; },
     /** 모든 날을 한 번에 보여 주는 화면(전체 보기)용 */
     stopAll: function (c) { if (!api.on() || api.isOpen(c)) return false; sheet(c, null); return true; },
     /** 결제가 확인된 뒤에만 불러요 */
@@ -182,9 +207,11 @@
     var box = el('div', 'width:100%;max-width:440px;background:#fffaf0;color:#22180f;border-radius:24px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;font:16px/1.55 Pretendard,system-ui,sans-serif;box-shadow:0 -6px 30px rgba(0,0,0,.25)');
     box.appendChild(el('div', 'font-size:44px;line-height:1', '🔒'));
     box.appendChild(el('h2', 'margin:10px 0 6px;font:400 24px/1.25 Jua,Pretendard,sans-serif',
-      day == null ? '과정을 열면 모두 볼 수 있어요' : (day + 1) + '일째부터는 과정을 열어야 해요'));
+      day == null ? '과정을 열면 모두 볼 수 있어요'
+        : (trialList().length >= FREE_DAYS ? '무료 체험 ' + FREE_DAYS + '일을 모두 썼어요' : (day + 1) + '일째부터는 과정을 열어야 해요')));
     box.appendChild(el('p', 'margin:0 0 6px;color:#5d4f42',
-      '1~' + FREE_DAYS + '일째는 무료로 해 볼 수 있어요. ' + info.title + ' 과정을 열면 남은 날을 모두 풀 수 있어요.'));
+      '미리쏙은 모든 과정을 합쳐 처음 ' + FREE_DAYS + '일을 무료로 체험할 수 있어요(지금 ' + Math.min(trialList().length, FREE_DAYS) + '일 사용). ' +
+      info.title + ' 과정을 열면 모든 날을 풀 수 있어요.'));
     box.appendChild(el('p', 'margin:0 0 16px;font-weight:700', '가격: ' + (info.price || PRICE)));
     var msg = el('p', 'margin:0 0 12px;color:#a0441c;font-size:14px;min-height:1em', '');
     msg.id = 'miriLockMsg';
@@ -217,7 +244,7 @@
         .catch(function (e) {
           buy.disabled = false;
           msg.textContent = (e && e.name === 'AbortError')
-            ? '결제가 취소됐어요. 지금은 1~' + FREE_DAYS + '일째를 무료로 해 볼 수 있어요.'
+            ? '결제가 취소됐어요. 이미 체험한 날은 언제든 다시 볼 수 있어요.'
             : ((e && e.message) || '결제를 마치지 못했어요. 잠시 뒤 다시 해 보세요.');
         });
     }
