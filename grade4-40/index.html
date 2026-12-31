@@ -57,6 +57,8 @@ img{max-width:100%;display:block}
 .subj-row{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;border:1px solid var(--line);background:var(--card)}
 .subj-btn{position:relative;min-height:48px;padding:10px 2px 8px;border-radius:0;font-weight:700;font-size:15.5px;color:var(--sub);border-left:1px solid var(--line)}
 .subj-btn:first-child{border-left:0}
+.subj-n{margin-left:3px;font-size:12px;font-weight:800;opacity:.75}
+.bk-hint{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#FFF6D6;color:#5d4a00;font-size:14px;font-weight:700}
 .subj-btn::before{content:"";position:absolute;top:0;left:18%;right:18%;height:4px;background:var(--line)}
 .subj-btn[data-id="kor"]::before{background:#2E7D5B}
 .subj-btn[data-id="math"]::before{background:#2A5DB0}
@@ -462,6 +464,8 @@ let quiz = null;
 function loadDay(){
   currentDay = parseInt(lsGet('view-day') || '1', 10) || 1;
   if(currentDay < 1 || currentDay > 40) currentDay = 1;
+  /* 보던 날을 이미 끝냈으면 다음에 안 한 날로 열어요 */
+  if(getDayDone(currentDay)){ for(let k = 1; k < 40; k++){ const nd = ((currentDay - 1 + k) % 40) + 1; if(!getDayDone(nd)){ currentDay = nd; break; } } }
   if(isLocked(currentDay)) currentDay = 1;
   /* 무료 체험 5일을 다 썼으면 처음 화면에서도 잠금 안내를 띄워요(체험 기록은 남기지 않아요) */
   if(ML() && ML().guard) ML().guard(C().course, currentDay - 1);
@@ -484,13 +488,18 @@ function applyTheme(){
   $('#appTitle').textContent = c.icon + ' ' + G.grade + '학년 ' + G.sems[sem].label + ' ' + c.name;
   $('#appSub').textContent = '40일 선행 · 하루 10분 · 5문제 · ' + c.units.length + '개 ' + (c.id === 'int' ? '주제' : '단원');
   $('#semSeg').innerHTML = Object.keys(G.sems).map(s => '<button type="button" data-s="' + s + '" class="' + (s === sem ? 'active' : '') + '">' + G.sems[s].label + '<small class="vac">' + (s === '1' ? '겨울방학 선행' : '여름방학 선행') + '</small></button>').join('');
-  $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.name + '</button>').join('');
+  $('#subjRow').innerHTML = G.sems[sem].subjects.map(x => '<button type="button" class="subj-btn' + (x.id === c.id ? ' active' : '') + '" data-id="' + x.id + '">' + x.name + subjN(x) + '</button>').join('');
   $$('#semSeg button').forEach(b => b.onclick = () => { if(b.dataset.s !== sem){ sem = b.dataset.s; gSet('sem', sem); switchCourse(); } });
   $$('#subjRow button').forEach(b => b.onclick = () => { if(b.dataset.id !== subjId){ subjId = b.dataset.id; gSet('subj', subjId); switchCourse(); } });
 }
+/* 과목 버튼에 끝낸 날 수를 작게 보여 줘요 */
+function subjDone(x){ let n = 0; for(let d = 1; d <= x.days.length; d++) if(gGet('s' + sem + '-' + x.id + '-day-' + d) === '1') n++; return n; }
+function subjN(x){ const n = subjDone(x); return n ? '<small class="subj-n">' + n + '</small>' : ''; }
+function refreshSubjN(){ G.sems[sem].subjects.forEach(x => { const b = $('#subjRow button[data-id="' + x.id + '"]'); if(b) b.innerHTML = x.name + subjN(x); }); }
 function switchCourse(){ quiz = null; loadDay(); applyTheme(); setTab(currentTab === 'quiz' ? 'today' : currentTab); }
 
 function updatePills(){
+  refreshSubjN();
   const done = DAYS().filter((_, i) => getDayDone(i + 1)).length;
   $('#streakPill').innerHTML = '연속 <b>' + getStreak() + '일</b>';
   $('#progPill').innerHTML = '진행 <b>' + done + '/40</b>';
@@ -501,7 +510,8 @@ function updatePills(){
     $('#progBarWrap').setAttribute('aria-valuenow', done);
     $('#progText').textContent = done >= 40 ? '40일 모두 끝냈어요! 정말 대단해요.'
       : done === 0 ? '아직 시작 전이에요. 오늘 Day ' + currentDay + ' 공부를 끝내면 첫 칸이 채워져요!'
-      : done + '일 끝냈어요. 오늘 Day ' + currentDay + '도 이어서 해 봐요!';
+      : getDayDone(currentDay) ? done + '일 끝냈어요. 지금은 Day ' + currentDay + ' 다시 보기 중이에요.'
+      : done + '일 끝냈어요. 오늘은 Day ' + currentDay + ' 차례예요!';
   }
 }
 
@@ -550,6 +560,7 @@ if(window.ResizeObserver){
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const tc = document.getElementById('toonCard'); if(tc && !tc.classList.contains('hide')) fitToon(tc); });
 function renderToday(){
   updatePills();
+  try{ localStorage.setItem('miri_last', JSON.stringify({ p: 'grade' + G.grade + '-40/', t: G.grade + '학년 ' + G.sems[sem].label + ' ' + C().name + ' Day ' + currentDay })); }catch(e){}
   const D = DAYS(), d = D[currentDay - 1], c = C();
   $('#unitStrip').innerHTML = c.units.map((name, i) => '<button type="button" class="unit-chip' + (d.u === i + 1 ? ' on' : '') + '" data-u="' + (i + 1) + '">' + esc(name) + '</button>').join('');
   $$('#unitStrip .unit-chip').forEach(b => b.onclick = () => {
@@ -743,6 +754,7 @@ function renderParentCheck(){
 }
 function renderQuizResult(){
   const total = quiz.items.length, ok = quiz.score >= Math.ceil(total / 2);
+  const nextD = (quiz.mode === 'day' && getDayDone(quiz.day) && quiz.day < 40) ? quiz.day + 1 : 0;
   $('#quizCount').textContent = quiz.score + ' / ' + total;
   $('#quizBody').innerHTML = '<div class="quiz-card result ' + (ok ? 'good' : 'soso') + '">' +
     '<span class="ox" role="img" aria-label="' + (ok ? '잘했어요' : '다시 도전') + '">' + (ok ? 'O' : '△') + '</span>' +
@@ -750,11 +762,17 @@ function renderQuizResult(){
     '<p>' + (quiz.score === total ? '완벽해요! 오늘 내용을 다 알았어요 🎉' : ok ? '잘했어요! 틀린 문제는 오답 노트에서 다시 풀어 봐요.' : '괜찮아요! 해설을 읽고 오답 노트에서 한 번 더 도전해 봐요.') + '</p>' +
     '<div class="row">' +
       '<button type="button" id="quizRetry">다시 풀기 🔁</button>' +
-      '<button type="button" class="primary" id="quizToday">오늘로 돌아가기</button>' +
-    '</div></div>';
+      (nextD ? '<button type="button" class="primary" id="quizNextDay">Day ' + nextD + ' 시작 →</button>'
+             : '<button type="button" class="primary" id="quizToday">오늘로 돌아가기</button>') +
+    '</div>' + (backupHint() ? '<p class="bk-hint">💾 기록이 ' + gradeDoneCount() + '일 쌓였어요. 맨 아래 \'백업 코드 내보내기\'를 눌러 한 번 저장해 두세요.</p>' : '') + '</div>';
   $('#quizRetry').onclick = () => { if(quiz.mode === 'day') startDayQuiz(quiz.day); else { quiz = null; startReviewQuiz(); } };
-  $('#quizToday').onclick = () => { quiz = null; setTab('today'); };
+  if($('#quizToday')) $('#quizToday').onclick = () => { quiz = null; setTab('today'); };
+  if($('#quizNextDay')) $('#quizNextDay').onclick = () => { quiz = null; if(goDay(nextD)) setTab('today'); window.scrollTo(0, 0); };
 }
+/* 이 학년에서 끝낸 날 수(모든 학기·과목) */
+function gradeDoneCount(){ let n = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf(PREFIX) === 0 && /-day-\d+$/.test(k) && localStorage.getItem(k) === '1') n++; } }catch(e){} return n; }
+/* 5일 끝낼 때마다, 오늘 백업하지 않았으면 백업 안내 */
+function backupHint(){ if(!quiz || quiz.mode !== 'day') return false; const n = gradeDoneCount(); let last = null; try{ last = localStorage.getItem('miri_backup_at'); }catch(e){} return n > 0 && n % 5 === 0 && last !== dateStr(0); }
 
 /* ── 오답 노트 ── */
 function renderWrong(){
@@ -1033,6 +1051,8 @@ function decodeBackup(code){
 function isPaidKey(k){ return typeof k === 'string' && (k.indexOf('miri_course_open_') === 0 || k.indexOf('miri_store_mode') === 0 || k.indexOf('miri_trial_used') === 0); } /* 무료 체험 기록도 백업으로 되돌릴 수 없어요 */
 var ta = document.getElementById('backupCode'), msg = document.getElementById('backupMsg');
 var exBtn = document.getElementById('backupExport'), imBtn = document.getElementById('backupImport');
+try{ var bat = localStorage.getItem('miri_backup_at'); if(bat && msg && /^\d{4}-\d{2}-\d{2}$/.test(bat)) msg.textContent = '마지막 백업: ' + bat; }catch(e){}
+function markBackup(){ try{ var d = new Date(); localStorage.setItem('miri_backup_at', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); }catch(e){} }
 if(exBtn) exBtn.onclick = function(){
   try{
     var data = {};
@@ -1043,6 +1063,7 @@ if(exBtn) exBtn.onclick = function(){
     }
     ta.value = encodeBackup({ app:'mirissok', v:1, exportedAt:new Date().toISOString(), data:data });
     ta.focus(); ta.select();
+    markBackup();
     msg.textContent = '백업 코드를 만들었어요. 복사해서 안전한 곳에 보관하세요.';
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(function(){ msg.textContent = '백업 코드를 복사했어요. 안전한 곳에 붙여넣어 보관하세요.'; }, function(){});
   }catch(e){ msg.textContent = '백업 코드를 만들지 못했어요.'; }
