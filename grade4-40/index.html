@@ -453,6 +453,8 @@ function loadDay(){
   currentDay = parseInt(lsGet('view-day') || '1', 10) || 1;
   if(currentDay < 1 || currentDay > 40) currentDay = 1;
   if(isLocked(currentDay)) currentDay = 1;
+  /* 무료 체험 5일을 다 썼으면 처음 화면에서도 잠금 안내를 띄워요(체험 기록은 남기지 않아요) */
+  if(ML() && ML().guard) ML().guard(C().course, currentDay - 1);
 }
 function isLocked(d){ return !!(ML() && ML().locked(C().course, d - 1)); }
 /** 날을 바꿀 때는 여기로만: 판매용 앱에서 잠긴 날이면 안내만 띄워요 */
@@ -988,7 +990,7 @@ function decodeBackup(code){
   return JSON.parse(decodeURIComponent(escape(bin)));
 }
 /* 구매로 열린 과정(miri_course_open_*)과 판매 모드 표시는 백업으로 옮기지 않아요. 구매는 구글 플레이 결제 복원으로만 열려요. */
-function isPaidKey(k){ return typeof k === 'string' && (k.indexOf('miri_course_open_') === 0 || k.indexOf('miri_store_mode') === 0); }
+function isPaidKey(k){ return typeof k === 'string' && (k.indexOf('miri_course_open_') === 0 || k.indexOf('miri_store_mode') === 0 || k.indexOf('miri_trial_used') === 0); } /* 무료 체험 기록도 백업으로 되돌릴 수 없어요 */
 var ta = document.getElementById('backupCode'), msg = document.getElementById('backupMsg');
 var exBtn = document.getElementById('backupExport'), imBtn = document.getElementById('backupImport');
 if(exBtn) exBtn.onclick = function(){
