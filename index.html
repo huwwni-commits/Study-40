@@ -19,9 +19,21 @@ header{background:var(--main);color:#fff;padding:max(30px,env(safe-area-inset-to
 header .logo{width:84px;height:84px;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.25);display:inline-block}
 h1{font:800 30px/1.2 "Jua","Black Han Sans","Pretendard",sans-serif;margin:14px 0 6px;letter-spacing:-.5px}
 header p{margin:0;opacity:.9;font-size:15px}
+header .price{margin:10px 0 0;font-size:16px;font-weight:800;color:#ffe27a;opacity:1}
 header .free{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;background:#f2b705;color:#4a3200;font-size:14px;font-weight:800}
 main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
 .section{margin-bottom:30px}
+.home{display:grid;gap:14px;margin-bottom:30px}
+.big{display:flex;align-items:center;gap:14px;min-height:104px;padding:18px 18px;border-radius:24px;background:#fff;border:3px solid var(--main);box-shadow:0 4px 0 var(--line);text-decoration:none;color:var(--ink)}
+.big.grade{border-color:#c0462b}.big.hist{border-color:var(--hist)}.big.vocab{border-color:var(--vocab)}
+.big-ico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:38px;background:#fdecc8;flex:none}
+.big-img{width:64px;height:64px;border-radius:18px;object-fit:cover;flex:none}
+.big-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.big-txt b{font:800 26px/1.2 "Jua","Black Han Sans",Pretendard,sans-serif}
+.big-txt small{color:var(--sub);font-size:14px;margin-top:4px}
+.big-go{font-size:34px;color:var(--muted);flex:none}
+.back{display:inline-block;margin:0 4px 14px;font-weight:800;color:var(--main);text-decoration:none;font-size:16px}
 .section-head{display:flex;align-items:center;gap:10px;margin:0 4px 12px}
 .section-head .who{font-size:28px;line-height:1}
 .section-head h2{margin:0;font:800 22px/1.2 "Jua","Black Han Sans",Pretendard,sans-serif;letter-spacing:-.3px}
@@ -74,11 +86,31 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
   <img class="logo" src="icon-192.png" alt="미리쏙 아이콘">
   <h1>미리쏙</h1>
   <p>다음 학기를 미리 쏙! 매일 하나씩 웹툰과 퀴즈로 배워요</p>
-  <span class="free">🎉 처음 5일 무료 체험 · 이후 과정당 4,500원</span>
+  <p class="price">처음 5일 무료 체험 · 이후 과정당 4,500원</p>
 </header>
 <main>
 
 
+  <section id="home" class="home" aria-label="미리쏙 고르기">
+    <a class="big grade" href="#grades">
+      <span class="big-ico" aria-hidden="true">🎒</span>
+      <span class="big-txt"><b>학년 선택</b><small>1~6학년 · 학기별 40일 선행</small></span>
+      <span class="big-go" aria-hidden="true">›</span>
+    </a>
+    <a class="big hist" href="../history-6/">
+      <img class="big-img" src="../history-6/icon-192.png" alt="">
+      <span class="big-txt"><b>한국사</b><small>구석기부터 근현대사까지 12화 웹툰</small></span>
+      <span class="big-go" aria-hidden="true">›</span>
+    </a>
+    <a class="big vocab" href="../vocab-80/">
+      <img class="big-img" src="../vocab-80/icon-192.png" alt="">
+      <span class="big-txt"><b>영단어</b><small>초등 필수 100단어 · 하루 2단어 50일</small></span>
+      <span class="big-go" aria-hidden="true">›</span>
+    </a>
+  </section>
+
+  <div id="grades" hidden>
+    <a class="back" href="#">← 처음 화면</a>
   <section class="section pre" aria-labelledby="sec-pre">
     <div class="section-head">
       <span class="who" aria-hidden="true">🚀</span>
@@ -129,29 +161,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
       <span class="go">6학년 선행 열기 →</span>
     </a>
   </section>
+  </div>
 
-  <section class="section bonus" aria-labelledby="sec-bonus">
-    <div class="section-head">
-      <span class="who" aria-hidden="true">🎁</span>
-      <h2 id="sec-bonus">한국사 · 영단어</h2>
-      <span class="stage">과정당 4,500원</span>
-    </div>
-    <p class="section-note">한국사와 영단어도 미리쏙 과정이에요. 무료 체험 5일은 모든 과정을 합쳐서 세요.</p>
-
-    <a class="card live hist" href="../history-6/">
-      <span class="tag">새 과정</span>
-      <h3><img class="ico" src="../history-6/icon-192.png" alt="">한국사 탐험</h3>
-      <p>초등 5·6학년용: 구석기부터 근현대사까지 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴봐요.</p>
-      <span class="go">한국사 열기 →</span>
-    </a>
-
-    <a class="card live vocab" href="../vocab-80/">
-      <span class="tag">새 과정</span>
-      <h3><img class="ico" src="../vocab-80/icon-192.png" alt="">영단어 · 초등100</h3>
-      <p>초등 필수 영단어 100개를 하루 2단어씩 50일 동안 상황에 적용해 쉽게 익혀요.</p>
-      <span class="go">영단어 열기 →</span>
-    </a>
-  </section>
 
   <h3 class="tip-h">📲 휴대폰 홈 화면에 앱처럼 설치하기</h3>
   <ol class="tip">
@@ -165,5 +176,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
 </main>
 <!-- 판매용 앱(TWA)은 이 첫 화면을 ?store=1 로 열어요. 여기서 판매 모드를 켜야 학년 화면에도 이어져요. 공개 웹도 과정마다 5일 무료 뒤 잠기고, 결제는 앱에서만 해요(과정당 4,500원). 무료 체험은 앱 전체에서 5일(한국사 탐험·영단어 초등100 포함, 같은 주소라 기록을 함께 써요). -->
 <script src="miri/lock.js"></script>
+<script>
+/* 첫 화면: 큰 버튼 3개(학년 선택·한국사·영단어). 학년 선택을 누르면 #grades 화면에서 1~6학년을 골라요. */
+(function(){
+  var home = document.getElementById('home'), grades = document.getElementById('grades');
+  var tip = document.querySelector('h3.tip-h'), tipList = document.querySelector('ol.tip');
+  function show(){
+    var g = location.hash === '#grades';
+    home.hidden = g; grades.hidden = !g;
+    if (tip) tip.hidden = g; if (tipList) tipList.hidden = g;
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', show); show();
+})();
+</script>
 </body>
 </html>
