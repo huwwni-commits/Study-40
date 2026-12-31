@@ -406,7 +406,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 /* ── 판매용 잠금에 과정 이름 알려 주기 ── */
 Object.keys(G.sems).forEach(s => G.sems[s].subjects.forEach(c => {
-  if(ML() && ML().COURSES && !ML().COURSES[c.course]) ML().COURSES[c.course] = { title: c.title, productId: 'course_' + c.course.replace(/-/g, '_'), price: '4,500원' };
+  if(ML() && ML().COURSES && !ML().COURSES[c.course]) ML().COURSES[c.course] = { title: c.title, productId: 'course_' + c.course.replace(/-/g, '_'), price: '3,300원' };
 }));
 
 /* ── 저장 (전체) ── */
