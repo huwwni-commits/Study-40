@@ -1,5 +1,5 @@
 /** 5학년 40일 선행 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'grade5-40-v24';
+const CACHE = 'grade5-40-v25';
 const IMG_CACHE = 'grade5-40-img-v1';
 const FONT_CACHE = 'mirissok-fonts-v1';
 const CORE = [
