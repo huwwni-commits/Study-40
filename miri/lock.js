@@ -1,13 +1,13 @@
-/* 미리쏙 과정 잠금 — 과정마다 1~5일차는 무료, 6일차부터는 과정을 열어야 해요(2026-12-31 정훈님 결정: 5일 무료 뒤 과정당 3,300원).
+/* 미리쏙 과정 잠금 — 과정마다 1~5일차는 무료, 6일차부터는 과정을 열어야 해요(2026-12-31 정훈님 결정: 5일 무료 뒤 과정당 4,500원, 한국사·영단어는 무료 보너스).
    ▸ PAID_MODE를 false로 바꾸면 잠금·결제 버튼·가격 문구가 모두 꺼지고 모든 과정이 무료가 돼요(2026-12-30 무료 출시 때 쓴 방식).
    ▸ 유료 모드에서는 공개 웹(브라우저로 여는 미리쏙)과 판매용 앱(구글 플레이 TWA) 모두 잠가요.
      · 판매용 앱: 앱 시작 주소에 ?store=1 을 붙여 열어요. 그 창(탭)에서만 '앱 모드'가 켜지고(sessionStorage),
        잠금 화면에서 구글 플레이 결제로 과정을 사요. ?store=0 같은 해제 파라미터는 무시해요.
        빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
      · 공개 웹: 웹에서는 플레이 결제가 안 되니, 잠금 화면에서 구글 플레이 앱 안내로 보내요.
-   ▸ 가격은 과정 단건 3,300원, 무료는 5일차까지예요.
+   ▸ 가격은 과정 단건 4,500원, 무료는 5일차까지예요.
    ▸ 실제 결제: 판매용 앱(TWA) 안에서 Digital Goods API + Payment Request API로
-     구글 플레이 일회성 상품(과정마다 하나, 3,300원)을 사요. 구독이 아니에요.
+     구글 플레이 일회성 상품(과정마다 하나, 4,500원)을 사요. 구독이 아니에요.
      앱을 열 때 listPurchases()로 이미 산 과정을 찾아 다시 열어 줘요(구매 복원).
      주의: 구매 승인(acknowledge)은 원래 서버(Play Developer API)에서 해야 하고,
      3일 안에 승인하지 않으면 구글이 환불·취소해요. 서버가 생기기 전까지는
@@ -18,64 +18,64 @@
 (function () {
   'use strict';
 
-  var PAID_MODE = true; // 유료(5일 무료 뒤 과정당 3,300원). false로 바꾸면 잠금·결제·가격 표시를 모두 꺼요.
+  var PAID_MODE = true; // 유료(5일 무료 뒤 과정당 4,500원). false로 바꾸면 잠금·결제·가격 표시를 모두 꺼요.
   var FREE_DAYS = 5; // 유료 모드에서 과정마다 무료로 열어 두는 날 수
-  var PRICE = '3,300원'; // 과정 단건 가격
+  var PRICE = '4,500원'; // 과정 단건 가격
 
   // 과정 목록 52개: 1·2학년 국어·수학·통합, 3~6학년 국어·수학·사회·과학·영어, 각 1·2학기
   var COURSES = {
-    'kor-1-1': { title: '1학년 1학기 국어 40일', productId: 'course_kor_1_1', price: '3,300원' },
-    'math-1-1': { title: '1학년 1학기 수학 40일', productId: 'course_math_1_1', price: '3,300원' },
-    'int-1-1': { title: '1학년 1학기 통합 40일', productId: 'course_int_1_1', price: '3,300원' },
-    'kor-1-2': { title: '1학년 2학기 국어 40일', productId: 'course_kor_1_2', price: '3,300원' },
-    'math-1-2': { title: '1학년 2학기 수학 40일', productId: 'course_math_1_2', price: '3,300원' },
-    'int-1-2': { title: '1학년 2학기 통합 40일', productId: 'course_int_1_2', price: '3,300원' },
-    'kor-2-1': { title: '2학년 1학기 국어 40일', productId: 'course_kor_2_1', price: '3,300원' },
-    'math-2-1': { title: '2학년 1학기 수학 40일', productId: 'course_math_2_1', price: '3,300원' },
-    'int-2-1': { title: '2학년 1학기 통합 40일', productId: 'course_int_2_1', price: '3,300원' },
-    'kor-2-2': { title: '2학년 2학기 국어 40일', productId: 'course_kor_2_2', price: '3,300원' },
-    'math-2-2': { title: '2학년 2학기 수학 40일', productId: 'course_math_2_2', price: '3,300원' },
-    'int-2-2': { title: '2학년 2학기 통합 40일', productId: 'course_int_2_2', price: '3,300원' },
-    'kor-3-1': { title: '3학년 1학기 국어 40일', productId: 'course_kor_3_1', price: '3,300원' },
-    'math-3-1': { title: '3학년 1학기 수학 40일', productId: 'course_math_3_1', price: '3,300원' },
-    'soc-3-1': { title: '3학년 1학기 사회 40일', productId: 'course_soc_3_1', price: '3,300원' },
-    'sci-3-1': { title: '3학년 1학기 과학 40일', productId: 'course_sci_3_1', price: '3,300원' },
-    'eng-3-1': { title: '3학년 1학기 영어 40일', productId: 'course_eng_3_1', price: '3,300원' },
-    'kor-3-2': { title: '3학년 2학기 국어 40일', productId: 'course_kor_3_2', price: '3,300원' },
-    'math-3-2': { title: '3학년 2학기 수학 40일', productId: 'course_math_3_2', price: '3,300원' },
-    'soc-3-2': { title: '3학년 2학기 사회 40일', productId: 'course_soc_3_2', price: '3,300원' },
-    'sci-3-2': { title: '3학년 2학기 과학 40일', productId: 'course_sci_3_2', price: '3,300원' },
-    'eng-3-2': { title: '3학년 2학기 영어 40일', productId: 'course_eng_3_2', price: '3,300원' },
-    'kor-4-1': { title: '4학년 1학기 국어 40일', productId: 'course_kor_4_1', price: '3,300원' },
-    'math-4-1': { title: '4학년 1학기 수학 40일', productId: 'course_math_4_1', price: '3,300원' },
-    'soc-4-1': { title: '4학년 1학기 사회 40일', productId: 'course_soc_4_1', price: '3,300원' },
-    'sci-4-1': { title: '4학년 1학기 과학 40일', productId: 'course_sci_4_1', price: '3,300원' },
-    'eng-4-1': { title: '4학년 1학기 영어 40일', productId: 'course_eng_4_1', price: '3,300원' },
-    'kor-4-2': { title: '4학년 2학기 국어 40일', productId: 'course_kor_4_2', price: '3,300원' },
-    'math-4-2': { title: '4학년 2학기 수학 40일', productId: 'course_math_4_2', price: '3,300원' },
-    'soc-4-2': { title: '4학년 2학기 사회 40일', productId: 'course_soc_4_2', price: '3,300원' },
-    'sci-4-2': { title: '4학년 2학기 과학 40일', productId: 'course_sci_4_2', price: '3,300원' },
-    'eng-4-2': { title: '4학년 2학기 영어 40일', productId: 'course_eng_4_2', price: '3,300원' },
-    'kor-5-1': { title: '5학년 1학기 국어 40일', productId: 'course_kor_5_1', price: '3,300원' },
-    'math-5-1': { title: '5학년 1학기 수학 40일', productId: 'course_math_5_1', price: '3,300원' },
-    'soc-5-1': { title: '5학년 1학기 사회 40일', productId: 'course_soc_5_1', price: '3,300원' },
-    'sci-5-1': { title: '5학년 1학기 과학 40일', productId: 'course_sci_5_1', price: '3,300원' },
-    'eng-5-1': { title: '5학년 1학기 영어 40일', productId: 'course_eng_5_1', price: '3,300원' },
-    'kor-5-2': { title: '5학년 2학기 국어 40일', productId: 'course_kor_5_2', price: '3,300원' },
-    'math-5-2': { title: '5학년 2학기 수학 40일', productId: 'course_math_5_2', price: '3,300원' },
-    'soc-5-2': { title: '5학년 2학기 사회 40일', productId: 'course_soc_5_2', price: '3,300원' },
-    'sci-5-2': { title: '5학년 2학기 과학 40일', productId: 'course_sci_5_2', price: '3,300원' },
-    'eng-5-2': { title: '5학년 2학기 영어 40일', productId: 'course_eng_5_2', price: '3,300원' },
-    'kor-6-1': { title: '6학년 1학기 국어 40일', productId: 'course_kor_6_1', price: '3,300원' },
-    'math-6-1': { title: '6학년 1학기 수학 40일', productId: 'course_math_6_1', price: '3,300원' },
-    'soc-6-1': { title: '6학년 1학기 사회 40일', productId: 'course_soc_6_1', price: '3,300원' },
-    'sci-6-1': { title: '6학년 1학기 과학 40일', productId: 'course_sci_6_1', price: '3,300원' },
-    'eng-6-1': { title: '6학년 1학기 영어 40일', productId: 'course_eng_6_1', price: '3,300원' },
-    'kor-6-2': { title: '6학년 2학기 국어 40일', productId: 'course_kor_6_2', price: '3,300원' },
-    'math-6-2': { title: '6학년 2학기 수학 40일', productId: 'course_math_6_2', price: '3,300원' },
-    'soc-6-2': { title: '6학년 2학기 사회 40일', productId: 'course_soc_6_2', price: '3,300원' },
-    'sci-6-2': { title: '6학년 2학기 과학 40일', productId: 'course_sci_6_2', price: '3,300원' },
-    'eng-6-2': { title: '6학년 2학기 영어 40일', productId: 'course_eng_6_2', price: '3,300원' }
+    'kor-1-1': { title: '1학년 1학기 국어 40일', productId: 'course_kor_1_1', price: '4,500원' },
+    'math-1-1': { title: '1학년 1학기 수학 40일', productId: 'course_math_1_1', price: '4,500원' },
+    'int-1-1': { title: '1학년 1학기 통합 40일', productId: 'course_int_1_1', price: '4,500원' },
+    'kor-1-2': { title: '1학년 2학기 국어 40일', productId: 'course_kor_1_2', price: '4,500원' },
+    'math-1-2': { title: '1학년 2학기 수학 40일', productId: 'course_math_1_2', price: '4,500원' },
+    'int-1-2': { title: '1학년 2학기 통합 40일', productId: 'course_int_1_2', price: '4,500원' },
+    'kor-2-1': { title: '2학년 1학기 국어 40일', productId: 'course_kor_2_1', price: '4,500원' },
+    'math-2-1': { title: '2학년 1학기 수학 40일', productId: 'course_math_2_1', price: '4,500원' },
+    'int-2-1': { title: '2학년 1학기 통합 40일', productId: 'course_int_2_1', price: '4,500원' },
+    'kor-2-2': { title: '2학년 2학기 국어 40일', productId: 'course_kor_2_2', price: '4,500원' },
+    'math-2-2': { title: '2학년 2학기 수학 40일', productId: 'course_math_2_2', price: '4,500원' },
+    'int-2-2': { title: '2학년 2학기 통합 40일', productId: 'course_int_2_2', price: '4,500원' },
+    'kor-3-1': { title: '3학년 1학기 국어 40일', productId: 'course_kor_3_1', price: '4,500원' },
+    'math-3-1': { title: '3학년 1학기 수학 40일', productId: 'course_math_3_1', price: '4,500원' },
+    'soc-3-1': { title: '3학년 1학기 사회 40일', productId: 'course_soc_3_1', price: '4,500원' },
+    'sci-3-1': { title: '3학년 1학기 과학 40일', productId: 'course_sci_3_1', price: '4,500원' },
+    'eng-3-1': { title: '3학년 1학기 영어 40일', productId: 'course_eng_3_1', price: '4,500원' },
+    'kor-3-2': { title: '3학년 2학기 국어 40일', productId: 'course_kor_3_2', price: '4,500원' },
+    'math-3-2': { title: '3학년 2학기 수학 40일', productId: 'course_math_3_2', price: '4,500원' },
+    'soc-3-2': { title: '3학년 2학기 사회 40일', productId: 'course_soc_3_2', price: '4,500원' },
+    'sci-3-2': { title: '3학년 2학기 과학 40일', productId: 'course_sci_3_2', price: '4,500원' },
+    'eng-3-2': { title: '3학년 2학기 영어 40일', productId: 'course_eng_3_2', price: '4,500원' },
+    'kor-4-1': { title: '4학년 1학기 국어 40일', productId: 'course_kor_4_1', price: '4,500원' },
+    'math-4-1': { title: '4학년 1학기 수학 40일', productId: 'course_math_4_1', price: '4,500원' },
+    'soc-4-1': { title: '4학년 1학기 사회 40일', productId: 'course_soc_4_1', price: '4,500원' },
+    'sci-4-1': { title: '4학년 1학기 과학 40일', productId: 'course_sci_4_1', price: '4,500원' },
+    'eng-4-1': { title: '4학년 1학기 영어 40일', productId: 'course_eng_4_1', price: '4,500원' },
+    'kor-4-2': { title: '4학년 2학기 국어 40일', productId: 'course_kor_4_2', price: '4,500원' },
+    'math-4-2': { title: '4학년 2학기 수학 40일', productId: 'course_math_4_2', price: '4,500원' },
+    'soc-4-2': { title: '4학년 2학기 사회 40일', productId: 'course_soc_4_2', price: '4,500원' },
+    'sci-4-2': { title: '4학년 2학기 과학 40일', productId: 'course_sci_4_2', price: '4,500원' },
+    'eng-4-2': { title: '4학년 2학기 영어 40일', productId: 'course_eng_4_2', price: '4,500원' },
+    'kor-5-1': { title: '5학년 1학기 국어 40일', productId: 'course_kor_5_1', price: '4,500원' },
+    'math-5-1': { title: '5학년 1학기 수학 40일', productId: 'course_math_5_1', price: '4,500원' },
+    'soc-5-1': { title: '5학년 1학기 사회 40일', productId: 'course_soc_5_1', price: '4,500원' },
+    'sci-5-1': { title: '5학년 1학기 과학 40일', productId: 'course_sci_5_1', price: '4,500원' },
+    'eng-5-1': { title: '5학년 1학기 영어 40일', productId: 'course_eng_5_1', price: '4,500원' },
+    'kor-5-2': { title: '5학년 2학기 국어 40일', productId: 'course_kor_5_2', price: '4,500원' },
+    'math-5-2': { title: '5학년 2학기 수학 40일', productId: 'course_math_5_2', price: '4,500원' },
+    'soc-5-2': { title: '5학년 2학기 사회 40일', productId: 'course_soc_5_2', price: '4,500원' },
+    'sci-5-2': { title: '5학년 2학기 과학 40일', productId: 'course_sci_5_2', price: '4,500원' },
+    'eng-5-2': { title: '5학년 2학기 영어 40일', productId: 'course_eng_5_2', price: '4,500원' },
+    'kor-6-1': { title: '6학년 1학기 국어 40일', productId: 'course_kor_6_1', price: '4,500원' },
+    'math-6-1': { title: '6학년 1학기 수학 40일', productId: 'course_math_6_1', price: '4,500원' },
+    'soc-6-1': { title: '6학년 1학기 사회 40일', productId: 'course_soc_6_1', price: '4,500원' },
+    'sci-6-1': { title: '6학년 1학기 과학 40일', productId: 'course_sci_6_1', price: '4,500원' },
+    'eng-6-1': { title: '6학년 1학기 영어 40일', productId: 'course_eng_6_1', price: '4,500원' },
+    'kor-6-2': { title: '6학년 2학기 국어 40일', productId: 'course_kor_6_2', price: '4,500원' },
+    'math-6-2': { title: '6학년 2학기 수학 40일', productId: 'course_math_6_2', price: '4,500원' },
+    'soc-6-2': { title: '6학년 2학기 사회 40일', productId: 'course_soc_6_2', price: '4,500원' },
+    'sci-6-2': { title: '6학년 2학기 과학 40일', productId: 'course_sci_6_2', price: '4,500원' },
+    'eng-6-2': { title: '6학년 2학기 영어 40일', productId: 'course_eng_6_2', price: '4,500원' }
   };
 
   var K_MODE = 'miri_store_mode';  // sessionStorage: 판매용 모드(이 창에서만)
@@ -125,7 +125,7 @@
           }
           var request = new PaymentRequest(
             [{ supportedMethods: BILLING, data: { sku: info.productId } }],
-            { total: { label: info.title, amount: { currency: 'KRW', value: '3300' } } }
+            { total: { label: info.title, amount: { currency: 'KRW', value: '4500' } } }
           );
           return request.show().then(function (response) {
             var token = response.details && response.details.purchaseToken;
