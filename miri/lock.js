@@ -125,7 +125,7 @@
           }
           var request = new PaymentRequest(
             [{ supportedMethods: BILLING, data: { sku: info.productId } }],
-            { total: { label: info.title, amount: { currency: 'KRW', value: '4500' } } }
+            { total: { label: info.title, amount: { currency: 'KRW', value: '3300' } } }
           );
           return request.show().then(function (response) {
             var token = response.details && response.details.purchaseToken;
