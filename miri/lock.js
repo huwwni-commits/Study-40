@@ -1,35 +1,19 @@
-/* 미리쏙 잠금 — 앱 전체에서 처음 5일만 무료 체험, 그다음부터는 학년 이용권을 사야 해요
-   (2026-12-31 정훈님 결정: 어느 과정이든 합쳐서 5일을 하면 그다음부터 유료.
-    학년 이용권 4,500원 = 그 학년 1·2학기 전과목 + 한국사 탐험(history-6)·영단어 초등100(vocab-80).
-    어느 학년이든 이용권 하나를 사면 한국사·영단어도 열려요. 한국사·영단어도 같은 체험 5일에 들어가요).
-   ▸ 무료 체험은 각 과정의 1~5일차 안에서만, 모든 과정을 합쳐 서로 다른 날 5개까지예요.
-     한 번 체험한 날은 계속 다시 볼 수 있어요. 기록은 이 기기(같은 주소의 localStorage)에만 남아서,
-     앱 데이터를 지우거나 다시 설치하면 체험이 처음부터 다시 생겨요(서버·로그인이 생기면 막을 수 있어요).
-   ▸ PAID_MODE를 false로 바꾸면 잠금·결제 버튼·가격 문구가 모두 꺼지고 모든 과정이 무료가 돼요(2026-12-30 무료 출시 때 쓴 방식).
-   ▸ 유료 모드에서는 공개 웹(브라우저로 여는 미리쏙)과 판매용 앱(구글 플레이 TWA) 모두 잠가요.
-     · 판매용 앱: 앱 시작 주소에 ?store=1 을 붙여 열어요. 그 창(탭)에서만 '앱 모드'가 켜지고(sessionStorage),
-       잠금 화면에서 구글 플레이 결제로 과정을 사요. ?store=0 같은 해제 파라미터는 무시해요.
-       빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
-     · 공개 웹: 웹에서는 플레이 결제가 안 되니, 잠금 화면에서 구글 플레이 앱 안내로 보내요.
-   ▸ 가격은 학년 이용권 4,500원(상품 grade_1~grade_6), 무료 체험은 앱 전체에서 5일이에요.
-   ▸ 실제 결제: 판매용 앱(TWA) 안에서 Digital Goods API + Payment Request API로
-     구글 플레이 일회성 상품(학년마다 하나, 4,500원)을 사요. 구독이 아니에요.
-     앱을 열 때 listPurchases()로 이미 산 이용권을 찾아 다시 열어 줘요(구매 복원).
-     주의: 구매 승인(acknowledge)은 원래 서버(Play Developer API)에서 해야 하고,
-     3일 안에 승인하지 않으면 구글이 환불·취소해요. 서버가 생기기 전까지는
-     클라이언트에 acknowledge 메서드가 있을 때만 호출해요(구형 API).
-   ▸ 구매 버튼을 누르면 부모 확인용 계산 문제를 먼저 풀어야 결제 단계로 넘어가요.
+/* 미리쏙 과정 열림 관리 — 지금은 모두 무료예요(2026-12-31 정훈님 결정).
+   PAID_MODE=false인 동안 모든 과정·모든 날이 열리고, 아래 코드는 꺼진 채로만 남아 있어요.
+   ▸ 기록은 이 기기(같은 주소의 localStorage)에만 남아요.
+   ▸ 앱(TWA)은 시작 주소에 ?store=1 을 붙여 열어요. 그 창(탭)에서만 '앱 모드'가 켜져요(sessionStorage).
+     빌드에서 직접 켜려면 이 파일보다 먼저 window.MIRI_STORE = true 를 넣어도 돼요.
    ▸ 새 과정을 붙일 때: 앱에 <script src="../miri/lock.js"></script> 를 넣고,
      하루를 여는 함수 맨 앞에 if (window.MiriLock && MiriLock.stop('과정ID', 날짜번호0부터)) return; */
 (function () {
   'use strict';
 
-  // 2026-12-31 정훈님 결정 "1번 완전 무료": 지금은 모두 무료예요. true로만 바꾸면 5일 체험 뒤 학년 이용권 4,500원(한국사·영단어 포함)이 다시 켜져요.
-  var PAID_MODE = false; // false면 잠금·결제·가격 표시·테스터 코드 칸이 모두 꺼져요.
-  var FREE_DAYS = 5; // 유료 모드에서 앱 전체 무료 체험 날 수(각 과정 1~5일차 안에서, 모든 과정 합쳐서)
-  var PRICE = '4,500원'; // 학년 이용권 가격(한국사·영단어 포함)
+  // 2026-12-31 정훈님 결정 "1번 완전 무료": 지금은 모두 무료예요.
+  var PAID_MODE = false; // false면 모든 과정이 무료로 열려요.
+  var FREE_DAYS = 5;
+  var PRICE = '4,500원';
 
-  // 과정 목록(선행 52 + 한국사·영단어 2): 이름만 적어요. 파는 단위는 아래 PASSES(학년 이용권)예요.
+  // 과정 목록(선행 52 + 한국사·영단어 2): 이름만 적어요.
   var COURSES = {
     'kor-1-1': { title: '1학년 1학기 국어 40일' },
     'math-1-1': { title: '1학년 1학기 수학 40일' },
@@ -83,27 +67,27 @@
     'soc-6-2': { title: '6학년 2학기 사회 40일' },
     'sci-6-2': { title: '6학년 2학기 과학 40일' },
     'eng-6-2': { title: '6학년 2학기 영어 40일' },
-    // 같은 주소의 다른 앱 두 개: 어느 학년 이용권이든 하나 있으면 열려요. 날짜 번호 = 한국사 화(0부터), 영단어 Day(0부터)
+    // 같은 주소의 다른 앱 두 개. 날짜 번호 = 한국사 화(0부터), 영단어 Day(0부터)
     'history-6': { title: '한국사 탐험 12화' },
     'vocab-80': { title: '영단어 초등100 50일' }
   };
 
-  // 학년 이용권(파는 상품 6개). 상품 ID는 Play Console에 똑같이 만들어야 해요.
+  // 학년별 항목 6개. ID는 그대로 둬요.
   var PASSES = {};
   for (var g = 1; g <= 6; g++) PASSES[g] = { title: g + '학년 이용권', productId: 'grade_' + g, price: PRICE };
   var BONUS = { 'history-6': 1, 'vocab-80': 1 };
   /** 과정 ID에서 학년 번호를 찾아요. 'kor-3-1' → 3, 한국사·영단어는 0 */
   function gradeOf(c) { var m = /-(\d)-\d$/.exec(String(c || '')); return m ? parseInt(m[1], 10) : 0; }
 
-  var K_MODE = 'miri_store_mode';  // sessionStorage: 판매용 모드(이 창에서만)
-  var K_OPEN = 'miri_course_open_'; // localStorage: 열린 이용권(miri_course_open_grade_3 처럼)
+  var K_MODE = 'miri_store_mode';  // sessionStorage: 앱 모드(이 창에서만)
+  var K_OPEN = 'miri_course_open_'; // localStorage: 열린 학년(miri_course_open_grade_3 처럼)
   // 테스터 코드(2026-12-31 정훈님 결정): 비공개 테스트 동안 코드를 넣으면 모든 과정이 열려요.
   // 코드는 이 해시로만 확인해요(코드 원문은 파일에 없음). 정식 출시 때는 TESTER_ON을 false로 바꾸면
   // 이미 코드를 넣은 기기도 다시 잠겨요. 코드를 바꾸려면 testerHash('새코드') 값으로 TESTER_HASH를 바꿔요.
   var TESTER_ON = true;
   var TESTER_HASH = 'wr9ae';
   var K_TESTER = 'miri_course_open__tester'; // miri_course_open_ 로 시작해서 백업 코드에 들어가지 않아요
-  var K_TRIAL = 'miri_trial_used';  // localStorage: 무료 체험으로 쓴 날 목록 ["과정ID:날짜번호", ...]
+  var K_TRIAL = 'miri_trial_used';  // localStorage: 쓴 날 목록 ["과정ID:날짜번호", ...]
 
   function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
@@ -120,7 +104,7 @@
   try {
     var q = new URLSearchParams(location.search).get('store');
     if (q === '1') sSet(K_MODE, '1');
-    // ?store=0 등 해제 파라미터는 무시해요(판매 모드 우회 방지).
+    // ?store=0 등 해제 파라미터는 무시해요.
   } catch (e) {}
 
   var api = {
@@ -130,11 +114,11 @@
     COURSES: COURSES,
     PASSES: PASSES,
     gradeOf: gradeOf,
-    /** 잠금이 켜져 있나요? 공개 웹과 판매용 앱 모두 켜져요(PAID_MODE=false면 꺼져요). */
+    /** 제한이 켜져 있나요? PAID_MODE=false면 꺼져 있어요. */
     on: function () { return PAID_MODE; },
-    /** 판매용 앱(구글 플레이) 안인가요? 결제·구매 복원은 여기서만 해요. */
+    /** 앱(구글 플레이) 안인가요? */
     app: function () { return PAID_MODE && (window.MIRI_STORE === true || sGet(K_MODE) === '1'); },
-    /** 이 과정이 열려 있나요? 학년 과정은 그 학년 이용권, 한국사·영단어는 아무 학년 이용권이면 열려요. */
+    /** 이 과정이 열려 있나요? */
     isOpen: function (c) {
       if (isTester()) return true;
       if (BONUS[c]) return anyPass();
@@ -147,30 +131,29 @@
       if (!TESTER_ON || !s || testerHash(s) !== TESTER_HASH) return false;
       lSet(K_TESTER, '1'); return true;
     },
-    /** 무료 체험으로 쓴 날 수(모든 과정 합쳐서) */
+    /** 쓴 날 수(모든 과정 합쳐서) */
     trialUsed: function () { return trialList().length; },
     /** day: 0부터 센 날짜 번호. 잠긴 날이면 true.
-        열린 과정·이미 체험한 날은 열려 있고, 1~5일차는 체험이 남아 있을 때만 열려요. */
+        열린 과정·이미 쓴 날은 열려 있어요. */
     locked: function (c, day) {
       if (!api.on() || api.isOpen(c) || trialHas(c, day)) return false;
       return day >= FREE_DAYS || trialList().length >= FREE_DAYS;
     },
-    /** 날을 열 때 불러요. 잠긴 날이면 잠금 안내를 띄우고 true를 돌려줘요(호출한 쪽은 그대로 return).
-        열 수 있으면 그날을 무료 체험 하루로 기록해요. */
+    /** 날을 열 때 불러요. 열 수 없으면 안내를 띄우고 true를 돌려줘요(호출한 쪽은 그대로 return). */
     stop: function (c, day) {
       if (api.locked(c, day)) { sheet(c, day); return true; }
       if (api.on() && !api.isOpen(c)) trialAdd(c, day);
       return false;
     },
-    /** 기록하지 않고 잠금만 확인해요(처음 화면을 그릴 때). 잠겼으면 안내를 띄우고 true */
+    /** 기록하지 않고 열림만 확인해요(처음 화면을 그릴 때). */
     guard: function (c, day) { if (!api.locked(c, day)) return false; sheet(c, day); return true; },
     /** 모든 날을 한 번에 보여 주는 화면(전체 보기)용 */
     stopAll: function (c) { if (!api.on() || api.isOpen(c)) return false; sheet(c, null); return true; },
-    /** 결제가 확인된 뒤에만 불러요. g: 학년 번호 1~6 */
+    /** 학년을 열어요. g: 학년 번호 1~6 */
     openPass: function (g) { if (PASSES[g]) lSet(K_OPEN + 'grade_' + g, '1'); },
-    /** 이미 산 과정들을 플레이에서 찾아 다시 열어 줘요(판매용 앱에서만) */
+    /** 플레이에서 찾아 다시 열어 줘요(앱에서만) */
     restorePurchases: function () { return restorePurchases(); },
-    /** 구글 플레이 일회성 상품으로 학년 이용권을 사요(g: 1~6). 성공하면 true */
+    /** 학년을 여는 함수(g: 1~6). 성공하면 true */
     buy: function (g) {
       if (!PAID_MODE) return Promise.reject(new Error('지금은 무료로 이용할 수 있어요.'));
       var info = PASSES[g];
@@ -198,7 +181,7 @@
   };
 
   var BILLING = 'https://play.google.com/billing';
-  // 공개 웹 잠금 화면에서 보내는 구글 플레이 상세 주소. 출시 전에는 아직 열리지 않을 수 있어요.
+  // 구글 플레이 상세 주소. 출시 전에는 아직 열리지 않을 수 있어요.
   var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.ssokssoklab.mirissok';
   var servicePromise = null;
   function billingService() {
@@ -231,7 +214,7 @@
   function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 
   function sheet(c, day) {
-    if (!PAID_MODE) return; // 무료 출시에서는 잠금·결제 화면을 띄우지 않아요.
+    if (!PAID_MODE) return; // 모두 무료인 동안 안내 화면을 띄우지 않아요.
     var info = COURSES[c] || { title: '이 과정' };
     var g0 = gradeOf(c); // 한국사·영단어면 0 → 학년을 고르게 해요
     var old = document.getElementById('miriLock'); if (old) old.remove();
@@ -311,7 +294,7 @@
     };
     gateIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') gateBtn.click(); });
     if (!api.app()) {
-      // 공개 웹: 결제 대신 구글 플레이 앱 안내
+      // 공개 웹: 구글 플레이 앱 안내
       msg.style.color = '#5d4f42';
       msg.textContent = '웹에서는 결제할 수 없어요. 구글 플레이에서 미리쏙 앱을 받아 이용권을 사 주세요.';
       buy.textContent = '구글 플레이에서 미리쏙 받기';
@@ -336,8 +319,8 @@
 
   window.MiriLock = api;
 
-  // 판매용 앱으로 열었으면 이미 산 이용권을 찾아 열어 줘요. 새로 열린 이용권이 있으면
-  // 잠금 표시를 새로고침해요(한 창에서 한 번만).
+  // 앱으로 열었으면 플레이에서 찾아 열어 줘요. 새로 열린 게 있으면
+  // 표시를 새로고침해요(한 창에서 한 번만).
   if (api.app()) {
     restorePurchases().then(function (newly) {
       if (newly.length && sGet('miri_restore_reloaded') !== '1') {
