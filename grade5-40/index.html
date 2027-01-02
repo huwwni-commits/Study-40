@@ -531,7 +531,7 @@ function setTab(tab, fromInit){
 }
 
 /* ── 오늘 ── */
-/* 웹툰 말풍선 글씨 맞추기: 말풍선 안에 들어갈 때까지 글씨를 줄이고, 9px보다 작아져야 하면 컷 아래 자막으로 보여 줘요. */
+/* 웹툰 말풍선 글씨 맞추기: 말풍선 안에 들어갈 때까지 글씨를 줄이되, 11px보다 작게는 줄이지 않아요(390px 화면 기준 최소 글씨). */
 function fitToon(root){
   root.querySelectorAll('.tcut').forEach(cut => {
     const fb = cut.parentNode.querySelector('.tfb'), spans = fb ? fb.children : [];
@@ -541,7 +541,7 @@ function fitToon(root){
       el.style.fontSize = el.dataset.fs; el.classList.remove('tiny');
       let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
       const over = () => s.scrollWidth > el.clientWidth + 1 || s.offsetHeight > el.clientHeight + 1;
-      while(over() && fs > 9 && n++ < 60){ fs *= 0.94; el.style.fontSize = fs.toFixed(2) + 'px'; }
+      while(over() && fs > 11 && n++ < 60){ fs *= 0.94; el.style.fontSize = fs.toFixed(2) + 'px'; }
       const bad = over();
       el.classList.toggle('tiny', bad);
       if(spans[k]) spans[k].classList.toggle('on', bad);
